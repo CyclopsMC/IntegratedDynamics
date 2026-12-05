@@ -1,4 +1,5 @@
 { "sources": [
+  { "type": "minecraft:directory", "source": "aspect", "prefix": "aspect/" },
   { "type": "minecraft:single", "resource": "integrateddynamics:models/drying_basin" },
   { "type": "minecraft:single", "resource": "integrateddynamics:models/squeezer" },
   { "type": "minecraft:single", "resource": "integrateddynamics:item/bucket_menril_resin" },
