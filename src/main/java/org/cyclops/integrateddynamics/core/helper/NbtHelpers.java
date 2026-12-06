@@ -21,7 +21,7 @@ public class NbtHelpers {
      * Check if the first tag is a subset of the second tag.
      * @param a An NBT tag.
      * @param b An NBT tag.
-     * @param recursive If tags and list should be checked recursively. (list must be in the same order)
+     * @param recursive If tags and list should be checked recursively. (each list element of a must match an element of b, regardless of order)
      * @return If tag a is a subset (or equal) of tag b.
      */
     public static boolean nbtMatchesSubset(CompoundTag a, CompoundTag b, boolean recursive) {
@@ -42,21 +42,8 @@ public class NbtHelpers {
                     if (!(valueB instanceof ListTag)) {
                         return false;
                     }
-                    ListTag tagA = (ListTag) valueA;
-                    ListTag tagB = (ListTag) valueB;
-                    for (int i = 0; i < tagA.size(); i++) {
-                        CompoundTag subTagA = tagA.getCompound(i);
-                        boolean foundA = false;
-                        for (int j = 0; j < tagB.size(); j++) {
-                            CompoundTag subTagB = tagB.getCompound(j);
-                            if (nbtMatchesSubset(subTagA, subTagB, recursive)) {
-                                foundA = true;
-                                break;
-                            }
-                        }
-                        if (!foundA) {
-                            return false;
-                        }
+                    if (!listMatchesSubset((ListTag) valueA, (ListTag) valueB)) {
+                        return false;
                     }
                 }
             } else {
@@ -66,6 +53,38 @@ public class NbtHelpers {
             }
         }
         return true;
+    }
+
+    /**
+     * Check if each element of the first list recursively matches an element of the second list.
+     */
+    private static boolean listMatchesSubset(ListTag a, ListTag b) {
+        for (Tag elementA : a) {
+            boolean foundA = false;
+            for (Tag elementB : b) {
+                if (tagMatchesSubset(elementA, elementB)) {
+                    foundA = true;
+                    break;
+                }
+            }
+            if (!foundA) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Recursive subset check for compound and list tags, equality for all other tags.
+     */
+    private static boolean tagMatchesSubset(Tag a, Tag b) {
+        if (a instanceof CompoundTag compoundA) {
+            return b instanceof CompoundTag compoundB && nbtMatchesSubset(compoundA, compoundB, true);
+        }
+        if (a instanceof ListTag listA) {
+            return b instanceof ListTag listB && listMatchesSubset(listA, listB);
+        }
+        return a.equals(b);
     }
 
     /**

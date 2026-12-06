@@ -1166,6 +1166,64 @@ public class TestNbtOperators {
         assertThat("subset(some, all) = true", ((ValueTypeBoolean.ValueBoolean) res3).getRawValue(), is(true));
     }
 
+    private static DummyVariableNbt nbtWithList(Tag... elements) {
+        ListTag list = new ListTag();
+        for (Tag element : elements) {
+            list.add(element);
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.put("list", list);
+        return new DummyVariableNbt(ValueTypeNbt.ValueNbt.of(tag));
+    }
+
+    private static boolean subset(DummyVariableNbt a, DummyVariableNbt b) throws EvaluationException {
+        return ((ValueTypeBoolean.ValueBoolean) Operators.NBT_COMPOUND_SUBSET.evaluate(new IVariable[]{a, b})).getRawValue();
+    }
+
+    @Test
+    public void testNbtSubsetListOfPrimitives() throws EvaluationException {
+        DummyVariableNbt l12 = nbtWithList(IntTag.valueOf(1), IntTag.valueOf(2));
+        DummyVariableNbt l123 = nbtWithList(IntTag.valueOf(1), IntTag.valueOf(2), IntTag.valueOf(3));
+        DummyVariableNbt l14 = nbtWithList(IntTag.valueOf(1), IntTag.valueOf(4));
+
+        assertThat("subset({list:[1,2]}, {list:[1,2,3]}) = true", subset(l12, l123), is(true));
+        assertThat("subset({list:[1,2,3]}, {list:[1,2]}) = false", subset(l123, l12), is(false));
+        assertThat("subset({list:[1,4]}, {list:[1,2,3]}) = false", subset(l14, l123), is(false));
+        assertThat("subset({list:[a]}, {list:[b]}) = false",
+                subset(nbtWithList(StringTag.valueOf("a")), nbtWithList(StringTag.valueOf("b"))), is(false));
+        assertThat("subset({list:[a]}, {list:[b,a]}) = true",
+                subset(nbtWithList(StringTag.valueOf("a")), nbtWithList(StringTag.valueOf("b"), StringTag.valueOf("a"))), is(true));
+    }
+
+    @Test
+    public void testNbtSubsetListOfMixedTypes() throws EvaluationException {
+        CompoundTag compound = new CompoundTag();
+        compound.putString("hello", "world");
+
+        assertThat("subset({list:[{hello:world}]}, {list:[1]}) = false",
+                subset(nbtWithList(compound), nbtWithList(IntTag.valueOf(1))), is(false));
+        assertThat("subset({list:[1]}, {list:[{hello:world}]}) = false",
+                subset(nbtWithList(IntTag.valueOf(1)), nbtWithList(compound)), is(false));
+        assertThat("subset({list:[{}]}, {list:[1]}) = false",
+                subset(nbtWithList(new CompoundTag()), nbtWithList(IntTag.valueOf(1))), is(false));
+    }
+
+    @Test
+    public void testNbtSubsetListOfLists() throws EvaluationException {
+        ListTag list1 = new ListTag();
+        list1.add(IntTag.valueOf(1));
+        ListTag list12 = new ListTag();
+        list12.add(IntTag.valueOf(1));
+        list12.add(IntTag.valueOf(2));
+        ListTag list3 = new ListTag();
+        list3.add(IntTag.valueOf(3));
+
+        assertThat("subset({list:[[1]]}, {list:[[1,2]]}) = true",
+                subset(nbtWithList(list1), nbtWithList(list12)), is(true));
+        assertThat("subset({list:[[3]]}, {list:[[1,2]]}) = false",
+                subset(nbtWithList(list3), nbtWithList(list12)), is(false));
+    }
+
     @Test(expected = EvaluationException.class)
     public void testInvalidInputNbtSubsetSizeLarge() throws EvaluationException {
         Operators.NBT_COMPOUND_SUBSET.evaluate(new IVariable[]{nempty, nempty, nempty});

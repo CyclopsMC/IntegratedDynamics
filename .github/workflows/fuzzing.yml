@@ -59,6 +59,8 @@ jobs:
         if: failure() && steps.fuzzing.outcome == 'failure'
         uses: actions/github-script@v7
         with:
+          # Events from GITHUB_TOKEN don't trigger workflows, so the issue would skip the project board workflow.
+          github-token: ${{ secrets.PAT }}
           script: |
             const fs = require('fs');
             const path = require('path');
