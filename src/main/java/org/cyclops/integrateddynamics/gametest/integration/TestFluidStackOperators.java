@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.cyclops.cyclopscore.helper.IModHelpersNeoForge;
+import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.evaluate.EvaluationException;
 import org.cyclops.integrateddynamics.api.evaluate.variable.IValue;
 import org.cyclops.integrateddynamics.api.evaluate.variable.IVariable;
@@ -162,6 +163,12 @@ public class TestFluidStackOperators {
 
         IValue res2 = Operators.OBJECT_FLUIDSTACK_DRAG.evaluate(new IVariable[]{eBucketWater});
         TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res2).getRawValue(), (double) 0.8F, "drag(water) = 0.8");
+
+        IValue res3 = Operators.OBJECT_FLUIDSTACK_DRAG.evaluate(new IVariable[]{new DummyVariableFluidStack(ValueObjectTypeFluidStack.ValueFluidStack.of(new FluidStack(RegistryEntries.FLUID_MENRIL_RESIN.get(), 1)))});
+        TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res3).getRawValue(), (double) 0.5F, "drag(menril resin) = 0.5");
+
+        IValue res4 = Operators.OBJECT_FLUIDSTACK_DRAG.evaluate(new IVariable[]{new DummyVariableFluidStack(ValueObjectTypeFluidStack.ValueFluidStack.of(new FluidStack(RegistryEntries.FLUID_LIQUID_CHORUS.get(), 1)))});
+        TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res4).getRawValue(), (double) 0.5F, "drag(liquid chorus) = 0.5");
     }
 
     @IntegrationTest(expected = EvaluationException.class)

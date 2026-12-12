@@ -24,6 +24,7 @@ public class FluidLiquidChorusConfig extends FluidConfigNeoForge {
                                 .rarity(Rarity.EPIC)
                                 .supportsBoating(true)
                                 .canHydrate(true)
+                                .drag(0.5F)
                                 .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
                                 .descriptionId("block.integrateddynamics.block_liquid_chorus"),
                         RegistryEntries.BLOCK_FLUID_LIQUID_CHORUS::get)

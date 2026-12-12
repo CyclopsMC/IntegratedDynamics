@@ -24,6 +24,7 @@ public class FluidMenrilResinConfig extends FluidConfigNeoForge {
                                 .rarity(Rarity.RARE)
                                 .supportsBoating(true)
                                 .canHydrate(true)
+                                .drag(0.5F)
                                 .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
                                 .descriptionId("block.integrateddynamics.block_menril_resin"),
                         RegistryEntries.BLOCK_FLUID_MENRIL_RESIN::get)
