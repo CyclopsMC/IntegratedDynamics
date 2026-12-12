@@ -15,7 +15,6 @@ import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -192,13 +191,12 @@ public class Codecs {
         return new HolderLookup.Provider() {
             @Override
             public Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() {
-                return (Stream) BuiltInRegistries.WRITABLE_REGISTRY.registryKeySet().stream();
+                return (Stream) BuiltInRegistries.REGISTRY.registryKeySet().stream();
             }
 
             @Override
             public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
-                WritableRegistry<T> registry = (WritableRegistry) BuiltInRegistries.WRITABLE_REGISTRY.getValue((ResourceKey) key);
-                return Optional.of(registry);
+                return Optional.ofNullable((HolderLookup.RegistryLookup<T>) BuiltInRegistries.REGISTRY.getValue((ResourceKey) key));
             }
         };
     }

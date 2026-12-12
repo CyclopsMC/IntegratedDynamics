@@ -5,7 +5,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockConfigCommon;
@@ -30,7 +30,7 @@ public class BlockMenrilTorchWallConfig extends BlockConfigCommon<IntegratedDyna
                             .noCollision()
                             .strength(0)
                             .lightLevel((blockState) -> 14)
-                            .sound(SoundType.WOOD)) {
+                            .sound(BlockSoundSets.WOOD)) {
                         @Override
                         public void animateTick(BlockState stateIn, Level worldIn, BlockPos pos, RandomSource rand) {
                             // No particles

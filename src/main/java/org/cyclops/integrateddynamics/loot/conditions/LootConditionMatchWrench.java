@@ -8,10 +8,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
 import org.cyclops.integrateddynamics.core.helper.WrenchHelpers;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A loot condition testing if a wrench is used.
@@ -30,6 +32,15 @@ public class LootConditionMatchWrench implements LootItemCondition {
                 && itemInstance instanceof ItemStack itemStack
                 && entity instanceof Player
                 && WrenchHelpers.isWrench((Player) entity, itemStack, entity.level(), BlockPos.containing(origin), null);
+    }
+
+    @Override
+    public void validate(ValidationContext context) {
+    }
+
+    @Override
+    public @Nullable Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
+        return null;
     }
 
     @Override

@@ -207,7 +207,7 @@ public class ExpressionValueEditor {
         if (!valueField.isVisible()) {
             return;
         }
-        valueField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        valueField.extractRenderState(guiGraphics);
         int x = X + valueField.getWidth() + 3;
         // In line with the text in the field
         int y = Y + 1 + (HEIGHT - 8) / 2;
@@ -219,7 +219,7 @@ public class ExpressionValueEditor {
                 typeSelector.setActiveElement(type);
                 typeSelector.setListener(this::onTypeSelected);
             }
-            typeSelector.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            typeSelector.extractRenderState(guiGraphics);
         } else {
             // The type that the slot expects, or why the typed value does not fit it
             Component hint = error != null ? error : Component.translatable(editor.getExpectedType(element.getSelectedSlot()).getTranslationKey());

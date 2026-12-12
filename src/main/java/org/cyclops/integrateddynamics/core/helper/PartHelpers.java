@@ -456,7 +456,7 @@ public class PartHelpers {
     public static InteractionResult openContainerPart(ServerPlayer player, PartPos pos, IPartType<?, ?> partType) {
         return partType.getContainerProvider(pos)
                 .<InteractionResult>map(containerProvider -> {
-                    player.openMenu(containerProvider, packetBuffer -> partType.writeExtraGuiData(packetBuffer, pos, player));
+                    IModHelpersNeoForge.get().getMinecraftHelpers().openMenuRegistryFriendly(player, containerProvider, packetBuffer -> partType.writeExtraGuiData(packetBuffer, pos, player));
                     return InteractionResult.SUCCESS;
                 })
                 .orElse(InteractionResult.PASS);
@@ -472,7 +472,7 @@ public class PartHelpers {
     public static boolean openContainerPartSettings(ServerPlayer player, PartPos pos, IPartType<?, ?> partType) {
         return partType.getContainerProviderSettings(pos)
                 .map(containerProvider -> {
-                    player.openMenu(containerProvider, packetBuffer -> partType.writeExtraGuiDataSettings(packetBuffer, pos, player));
+                    IModHelpersNeoForge.get().getMinecraftHelpers().openMenuRegistryFriendly(player, containerProvider, packetBuffer -> partType.writeExtraGuiDataSettings(packetBuffer, pos, player));
                     return true;
                 })
                 .orElse(false);
@@ -485,7 +485,7 @@ public class PartHelpers {
      * @param aspect The aspect for which to show the settings.
      */
     public static void openContainerAspectSettings(ServerPlayer player, PartPos pos, IAspect<?, ?> aspect) {
-        player.openMenu(aspect.getPropertiesContainerProvider(pos),
+        IModHelpersNeoForge.get().getMinecraftHelpers().openMenuRegistryFriendly(player, aspect.getPropertiesContainerProvider(pos),
                 packetBuffer -> packetBuffer.writeUtf(aspect.getUniqueName().toString()));
     }
 
@@ -499,7 +499,7 @@ public class PartHelpers {
     public static boolean openContainerPartOffsets(ServerPlayer player, PartPos pos, IPartType<?, ?> partType) {
         return partType.getContainerProviderOffsets(pos)
                 .map(containerProvider -> {
-                    player.openMenu(containerProvider, packetBuffer -> partType.writeExtraGuiDataOffsets(packetBuffer, pos, player));
+                    IModHelpersNeoForge.get().getMinecraftHelpers().openMenuRegistryFriendly(player, containerProvider, packetBuffer -> partType.writeExtraGuiDataOffsets(packetBuffer, pos, player));
                     return true;
                 })
                 .orElse(false);

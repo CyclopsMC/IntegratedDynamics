@@ -208,9 +208,8 @@ public class GameTestsFuzzing {
         int layers = Math.max(1, (cableCount + CABLE_GRID_X * CABLE_GRID_Z - 1) / (CABLE_GRID_X * CABLE_GRID_Z));
         Vec3i size = new Vec3i(CABLE_GRID_X + 3, layers + 2, CABLE_GRID_Z + 2);
 
-        StructureTemplate template = new StructureTemplate();
         BlockPos captureFrom = startPos.offset(-1, -1, -1);
-        template.fillFromWorld(level, captureFrom, size, true, List.of());
+        StructureTemplate template = StructureTemplate.createFromWorld(level, captureFrom, size, "", true, List.of());
 
         CompoundTag tag = template.save(new CompoundTag());
         Path crashDir = Paths.get(CRASHES_DIR);

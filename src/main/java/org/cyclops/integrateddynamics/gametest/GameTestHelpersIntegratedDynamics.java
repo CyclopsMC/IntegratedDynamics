@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.Pair;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.cyclopscore.inventory.SimpleInventory;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.RegistryEntries;
@@ -129,7 +130,7 @@ public class GameTestHelpersIntegratedDynamics {
     }
 
     public static void placeVariableInWriter(GameTestHelper helper, Level level, PartPos partPos, final IAspectWrite<?, ?> aspect, ItemStack variableAspect) {
-        placeVariableInWriter(helper, level, partPos, aspect, variableAspect, helper.makeMockPlayer(GameType.SURVIVAL));
+        placeVariableInWriter(helper, level, partPos, aspect, variableAspect, GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL));
     }
 
     public static void placeVariableInWriter(GameTestHelper helper, Level level, PartPos partPos, final IAspectWrite<?, ?> aspect, ItemStack variableAspect, @Nullable Player player) {

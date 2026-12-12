@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -179,7 +178,7 @@ public class BlockEntityDelay extends BlockEntityProxy implements MenuProvider {
     }
 
     protected static int clampCapacity(int capacity) {
-        return Mth.clamp(capacity, 1, BlockDelayConfig.maxHistoryCapacity);
+        return Math.clamp(capacity, 1, BlockDelayConfig.maxHistoryCapacity);
     }
 
     public Queue<IValue> getValues() {

@@ -13,6 +13,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import org.cyclops.cyclopscore.datastructure.DimPos;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.GeneralConfig;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.evaluate.EvaluationException;
@@ -73,7 +74,7 @@ public class GameTestsValueEncoding {
     protected static ItemStack decodeIntoCard(GameTestHelper helper, String encoded) throws ValueEncodingHelpers.ValueEncodingException {
         DecodeLPElement element = new DecodeLPElement();
         element.setValue(ValueEncodingHelpers.decode(context(helper), encoded, MAX_LENGTH));
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         return element.writeElement(player, new ItemStack(RegistryEntries.ITEM_VARIABLE.get()));
     }
 

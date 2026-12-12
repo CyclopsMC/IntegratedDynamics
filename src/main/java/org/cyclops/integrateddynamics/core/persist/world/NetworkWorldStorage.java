@@ -112,11 +112,10 @@ public class NetworkWorldStorage extends WorldStorage<NetworkWorldStorage> {
         public Access(ModBaseNeoForge<?> mod) {
             super(new SavedDataType<NetworkWorldStorage>(
                     Identifier.fromNamespaceAndPath(mod.getModId(), "networks"),
-                    (ctx) -> new NetworkWorldStorage(Lists.newArrayList()),
-                    ctx -> RecordCodecBuilder.create(instance -> instance.group(
-                            RecordCodecBuilder.point(ctx.getLevel()),
+                    () -> new NetworkWorldStorage(Lists.newArrayList()),
+                    RecordCodecBuilder.create(instance -> instance.group(
                             Codec.list(NetworkParams.CODEC).fieldOf("networks").forGetter(data -> data.getNetworkParams())
-                    ).apply(instance, (level, networkParams) -> new NetworkWorldStorage(networkParams)))
+                    ).apply(instance, NetworkWorldStorage::new))
             ), mod);
         }
     }

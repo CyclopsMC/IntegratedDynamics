@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.part.IPartType;
 import org.cyclops.integrateddynamics.api.part.PartPos;
@@ -365,7 +366,7 @@ public class GameTestsOffsets {
         boolean changedOffsetReader = setOffset(posReader, new Vec3i(-2, 0, 0));
 
         // Remove redstone reader with pickaxe
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove part!
         facePlayerToPart(player, posReader);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
@@ -391,7 +392,7 @@ public class GameTestsOffsets {
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS.above()), Direction.WEST, PartTypes.REDSTONE_READER, new ItemStack(PartTypes.REDSTONE_READER.getItem()));
 
         // Remove redstone reader with pickaxe
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove part!
         facePlayerToPart(player, posReader);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
@@ -405,7 +406,7 @@ public class GameTestsOffsets {
     }
 
     public static void increaseMaxOffset(GameTestHelper helper, PartPos partPos, int offset) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_ENHANCEMENT_OFFSET.value());
         RegistryEntries.ITEM_ENHANCEMENT_OFFSET.value().setEnhancementValue(itemStack, offset);
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);

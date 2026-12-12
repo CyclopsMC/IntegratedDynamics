@@ -86,9 +86,8 @@ public class TestEntityOperators {
         eZombieBurning = new DummyVariableEntity(makeEntity(zombieBurning));
         Zombie zombieWet = new Zombie(world) {
             @Override
-            protected void registerGoals() {
-                super.registerGoals();
-                this.wasTouchingWater = true;
+            public boolean isInWater() {
+                return true;
             }
         };
         eZombieWet = new DummyVariableEntity(makeEntity(zombieWet));

@@ -55,7 +55,7 @@ public record RecipeDisplaySqueezer(
     public SlotDisplay result() {
         if (outputItems().isEmpty()) {
             FluidStack fluidStack = outputFluid();
-            return new SlotDisplay.ItemSlotDisplay(outputFluid().getFluidType().getBucket(fluidStack).getItem());
+            return new SlotDisplay.ItemSlotDisplay(outputFluid().getFluid().getBucket(fluidStack).getItem());
         }
         return outputItems().getFirst().getLeft();
     }

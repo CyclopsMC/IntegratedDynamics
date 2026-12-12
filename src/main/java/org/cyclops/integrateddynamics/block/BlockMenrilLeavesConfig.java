@@ -3,7 +3,7 @@ package org.cyclops.integrateddynamics.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
@@ -26,15 +26,15 @@ public class BlockMenrilLeavesConfig extends BlockConfigCommon<IntegratedDynamic
                         .replaceable()
                         .strength(0.2F)
                         .randomTicks()
-                        .sound(SoundType.GRASS)
+                        .sound(BlockSoundSets.GRASS)
                         .noOcclusion()) {
                     @Override
-                    public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+                    public int getIgniteOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
                         return 5;
                     }
 
                     @Override
-                    public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+                    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
                         return 20;
                     }
                 },

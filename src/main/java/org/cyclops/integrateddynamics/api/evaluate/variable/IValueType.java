@@ -43,6 +43,13 @@ public interface IValueType<V extends IValue> {
     public String getTypeName();
 
     /**
+     * @return The prefix for global interact names of operators that take this type as first input.
+     */
+    public default String getGlobalInteractNamePrefix() {
+        return getTypeName();
+    }
+
+    /**
      * @return The unique name for this value type, only used for internal storage.
      */
     public Identifier getUniqueName();

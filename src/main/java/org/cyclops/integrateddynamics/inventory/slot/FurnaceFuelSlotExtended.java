@@ -13,7 +13,7 @@ import org.cyclops.integrateddynamics.core.helper.FuelHelpers;
 public class FurnaceFuelSlotExtended extends Slot {
 
     public FurnaceFuelSlotExtended(Container inventory, int index, int xPosition, int yPosition) {
-        super(inventory, index, xPosition, yPosition);
+        super(inventory, index, xPosition, yPosition, Section.FUEL);
     }
 
     @Override

@@ -24,8 +24,8 @@ public class BlockEntityEnergyBatteryConfig extends BlockEntityConfigCommon<Bloc
     }
 
     @Override
-    public void onRegistered() {
-        super.onRegistered();
+    public void onRegistryRegistered() {
+        super.onRegistryRegistered();
         if (getMod().getModHelpers().getMinecraftHelpers().isClientSide()) {
             new BlockEntityEnergyBatteryConfigClient().onRegistered(this);
         }

@@ -38,12 +38,12 @@ public class ContainerMechanicalSqueezer extends ContainerMechanicalMachine<Bloc
         this.variableFluidCapacity = registerSyncedVariable(Integer.class, () -> getTileSupplier().get().getTank().getCapacity());
         this.variableAutoEject = registerSyncedVariable(Boolean.class, () -> getTileSupplier().get().isAutoEjectFluids());
 
-        addSlot(new Slot(inventory, 0, 44, 37));
+        addSlot(new Slot(inventory, 0, 44, 37, Slot.Section.INPUT));
 
-        addSlot(new SlotRemoveOnly(inventory, 1, 98, 29));
-        addSlot(new SlotRemoveOnly(inventory, 2, 116, 29));
-        addSlot(new SlotRemoveOnly(inventory, 3, 98, 47));
-        addSlot(new SlotRemoveOnly(inventory, 4, 116, 47));
+        addSlot(new SlotRemoveOnly(inventory, 1, 98, 29, Slot.Section.RESULT));
+        addSlot(new SlotRemoveOnly(inventory, 2, 116, 29, Slot.Section.RESULT));
+        addSlot(new SlotRemoveOnly(inventory, 3, 98, 47, Slot.Section.RESULT));
+        addSlot(new SlotRemoveOnly(inventory, 4, 116, 47, Slot.Section.RESULT));
 
         addPlayerInventory(playerInventory, offsetX + 8, offsetY + 86);
 

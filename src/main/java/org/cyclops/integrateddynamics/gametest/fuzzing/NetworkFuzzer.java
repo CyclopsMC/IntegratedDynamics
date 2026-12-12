@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 import org.cyclops.cyclopscore.datastructure.DimPos;
@@ -726,7 +727,7 @@ public class NetworkFuzzer {
         if (level.getBlockEntity(pos) instanceof BlockEntityDryingBasin dryingBasin) {
             // Pick a random non-empty fluid from the minecraft namespace
             List<Fluid> fluids = BuiltInRegistries.FLUID.stream()
-                    .filter(fluid -> !fluid.isSame(net.minecraft.world.level.material.Fluids.EMPTY)
+                    .filter(fluid -> fluid != Fluids.EMPTY
                             && BuiltInRegistries.FLUID.getKey(fluid)
                                 .getNamespace().equals("minecraft"))
                     .toList();

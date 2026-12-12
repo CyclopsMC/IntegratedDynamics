@@ -32,7 +32,7 @@ public class FluidValueTypeWorldRenderer implements IValueTypeWorldRenderer {
                             int combinedLight, int combinedOverlay, float alpha) {
         FluidStack fluidStack = ((ValueObjectTypeFluidStack.ValueFluidStack) value).getRawValue();
         if (!fluidStack.isEmpty()) {
-            int brightness = Math.max(combinedLight, fluidStack.getFluid().getFluidType().getLightLevel(fluidStack));
+            int brightness = Math.max(combinedLight, fluidStack.getFluid().getLightEmission());
             int l2 = brightness >> 0x10 & 0xFFFF;
             int i3 = brightness & 0xFFFF;
 

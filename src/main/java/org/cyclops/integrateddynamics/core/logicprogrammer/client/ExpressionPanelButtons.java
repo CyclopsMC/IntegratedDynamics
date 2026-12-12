@@ -86,7 +86,7 @@ public class ExpressionPanelButtons {
     public void layout(int guiLeft, int guiTop) {
         int x = guiLeft + PANEL_X + PANEL_WIDTH;
         for (ButtonIcon button : List.of(copy, format, redo, undo)) {
-            if (button.visible) {
+            if (button.isVisible()) {
                 x -= button.getWidth();
                 button.setPosition(x, guiTop + BUTTONS_Y);
                 x -= 2;

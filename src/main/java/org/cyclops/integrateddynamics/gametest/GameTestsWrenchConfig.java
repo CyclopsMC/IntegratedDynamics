@@ -13,6 +13,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.cyclopscore.inventory.SimpleInventory;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.evaluate.variable.ValueDeseralizationContext;
@@ -209,7 +210,7 @@ public class GameTestsWrenchConfig {
         placeVariableInWriter(helper, helper.getLevel(), source, Aspects.Write.Redstone.BOOLEAN,
                 createVariableForValue(helper.getLevel(), ValueTypes.BOOLEAN, ValueTypeBoolean.ValueBoolean.of(true)));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG);
         // The wrench occupies the selected hotbar slot, so it must be given before the blank variable cards
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
@@ -242,7 +243,7 @@ public class GameTestsWrenchConfig {
 
         int updateInterval = ((IPartType) partType(target)).getUpdateInterval(partState(target));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG);
         clickPart(helper, player, wrench, source, true);
         clickPart(helper, player, wrench, target, false);
@@ -270,7 +271,7 @@ public class GameTestsWrenchConfig {
         int sourceId = getVariableId(helper, sourceVariable);
         int ejectedId = getVariableId(helper, targetVariable);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG);
         // The wrench occupies the selected hotbar slot, so it must be given before the blank variable cards
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
@@ -300,7 +301,7 @@ public class GameTestsWrenchConfig {
                 createVariableForValue(helper.getLevel(), ValueTypes.INTEGER, ValueTypeInteger.ValueInteger.of(5)));
         Direction rotation = ((PartTypePanelVariableDriven.State<?, ?>) partState(target)).getFacingRotation();
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG);
         // The wrench occupies the selected hotbar slot, so it must be given before the blank variable cards
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
@@ -328,7 +329,7 @@ public class GameTestsWrenchConfig {
         placeVariableInWriter(helper, helper.getLevel(), target, Aspects.Write.Redstone.BOOLEAN, targetVariable);
         int targetId = getVariableId(helper, targetVariable);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         giveBlankVariables(player, 1);
         PartConfigApplyResult result = applyConfig(helper, target, snapshotConfig(helper, source), player);
 
@@ -362,7 +363,7 @@ public class GameTestsWrenchConfig {
         int sourceId = getVariableId(helper, sourceVariable);
         int ejectedId = getVariableId(helper, targetVariable);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG_ASPECT);
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
         giveBlankVariables(player, 3);
@@ -394,7 +395,7 @@ public class GameTestsWrenchConfig {
         int sourceId = getVariableId(helper, sourceVariable);
         int ejectedId = getVariableId(helper, targetVariable);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG_SETTINGS);
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
         giveBlankVariables(player, 3);
@@ -433,7 +434,7 @@ public class GameTestsWrenchConfig {
                 ValueTypeBoolean.ValueBoolean.of(true));
         placeVariableInWriter(helper, helper.getLevel(), source, Aspects.Write.Redstone.BOOLEAN, sourceVariable);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         PartConfigApplyResult result = applyConfig(helper, target, snapshotConfig(helper, source), player);
 
         helper.succeedWhen(() -> {
@@ -453,7 +454,7 @@ public class GameTestsWrenchConfig {
         placeVariableInWriter(helper, helper.getLevel(), source, Aspects.Write.Redstone.BOOLEAN,
                 createVariableForValue(helper.getLevel(), ValueTypes.BOOLEAN, ValueTypeBoolean.ValueBoolean.of(true)));
 
-        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.CREATIVE);
         PartConfigApplyResult result = applyConfig(helper, target, snapshotConfig(helper, source), player);
 
         helper.succeedWhen(() -> {
@@ -471,7 +472,7 @@ public class GameTestsWrenchConfig {
         // The target part has no offset enhancements, so the copied offset can not be applied
         configurePart(helper, source, new Vec3i(3, 0, 0));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         PartConfigApplyResult result = applyConfig(helper, target, snapshotConfig(helper, source), player);
 
         helper.succeedWhen(() -> {
@@ -532,7 +533,7 @@ public class GameTestsWrenchConfig {
         // This gives the source part a maximum offset of 4, and an offset within it
         configurePart(helper, source, new Vec3i(3, 0, 0));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         giveOffsetEnhancements(player, 1, 4);
         PartConfigApplyResult result = applyConfig(helper, target, snapshotConfig(helper, source), player);
 
@@ -554,7 +555,7 @@ public class GameTestsWrenchConfig {
         PartPos target = placePart(helper, POS_TARGET, PartTypes.REDSTONE_WRITER);
         configurePart(helper, source, new Vec3i(3, 0, 0));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         giveOffsetEnhancements(player, 1, 1);
         PartConfigApplyResult result = applyConfig(helper, target, snapshotConfig(helper, source), player);
 
@@ -573,7 +574,7 @@ public class GameTestsWrenchConfig {
         PartPos target = placePart(helper, POS_TARGET, PartTypes.REDSTONE_WRITER);
         configurePart(helper, source, new Vec3i(3, 0, 0));
 
-        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.CREATIVE);
         PartConfigApplyResult result = applyConfig(helper, target, snapshotConfig(helper, source), player);
 
         helper.succeedWhen(() -> {
@@ -590,7 +591,7 @@ public class GameTestsWrenchConfig {
         configurePart(helper, source, new Vec3i(3, 0, 0));
         GameTestsOffsets.increaseMaxOffset(helper, target, 8);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         giveOffsetEnhancements(player, 1, 4);
         PartConfigApplyResult result = applyConfig(helper, target, snapshotConfig(helper, source), player);
 
@@ -607,7 +608,7 @@ public class GameTestsWrenchConfig {
         PartPos target = placePart(helper, POS_TARGET, PartTypes.REDSTONE_WRITER);
         configurePart(helper, source, new Vec3i(3, 0, 0));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         giveOffsetEnhancements(player, 1, 4);
         PartConfigSnapshot snapshot = snapshotConfig(helper, source);
         PartConfigApplyResult result = applyConfigSections(helper, target, snapshot, player,
@@ -797,7 +798,7 @@ public class GameTestsWrenchConfig {
 
         PartConfigSnapshot snapshot = snapshotConfig(helper, source).withEntryEnabled(
                 PartConfigEntry.idPartSetting(PartConfigSnapshot.SETTING_UPDATE_INTERVAL), false);
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         applyConfig(helper, target, snapshot, player);
 
         helper.succeedWhen(() -> {
@@ -821,7 +822,7 @@ public class GameTestsWrenchConfig {
         PartConfigSnapshot snapshot = snapshotConfig(helper, source).withEntryEnabled(
                 PartConfigEntry.idAspectProperty(Aspects.Write.Redstone.BOOLEAN.getUniqueName(),
                         AspectWriteBuilders.Redstone.PROP_STRONG_POWER.getTranslationKey()), false);
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         PartConfigApplyResult result = applyConfig(helper, target, snapshot, player);
 
         helper.succeedWhen(() -> {
@@ -843,7 +844,7 @@ public class GameTestsWrenchConfig {
 
         PartConfigSnapshot snapshot = snapshotConfig(helper, source).withEntryEnabled(
                 PartConfigEntry.idVariableCard(PartConfigSnapshot.INVENTORY_NAME_ACTIVE, 0), false);
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         giveBlankVariables(player, 1);
         PartConfigApplyResult result = applyConfig(helper, target, snapshot, player);
 
@@ -866,7 +867,7 @@ public class GameTestsWrenchConfig {
             snapshot = snapshot.withEntryEnabled(entry.id(), false);
         }
         int updateInterval = ((IPartType) partType(target)).getUpdateInterval(partState(target));
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         PartConfigApplyResult result = applyConfig(helper, target, snapshot, player);
         PartConfigSnapshot empty = snapshot;
 
@@ -888,7 +889,7 @@ public class GameTestsWrenchConfig {
                 .snapshotConfig(ValueDeseralizationContext.of(helper.getLevel()), partState(source),
                         PartConfigSection.ALL);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         IPartType targetPartType = (IPartType) withExtraConfig(partType(target), EXTRA_KEY, 0, applied);
         IPartState targetState = partState(target);
         PartConfigApplyResult result = targetPartType.applyConfig(
@@ -918,7 +919,7 @@ public class GameTestsWrenchConfig {
                 .snapshotConfig(ValueDeseralizationContext.of(helper.getLevel()), partState(source),
                         ItemWrench.Mode.CONFIG_ASPECT.getConfigSections());
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         IPartType targetPartType = (IPartType) withExtraConfig(partType(target), EXTRA_KEY, 0, applied);
         IPartState targetState = partState(target);
         targetPartType.applyConfig(ValueDeseralizationContext.of(helper.getLevel()), null, null,
@@ -941,7 +942,7 @@ public class GameTestsWrenchConfig {
         placeVariableInWriter(helper, helper.getLevel(), source, Aspects.Write.Redstone.BOOLEAN,
                 createVariableForValue(helper.getLevel(), ValueTypes.BOOLEAN, ValueTypeBoolean.ValueBoolean.of(true)));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG_SETTINGS);
         clickPart(helper, player, wrench, source, true);
         clickPart(helper, player, wrench, target, false);
@@ -968,7 +969,7 @@ public class GameTestsWrenchConfig {
                 createVariableForValue(helper.getLevel(), ValueTypes.BOOLEAN, ValueTypeBoolean.ValueBoolean.of(true)));
         int updateInterval = ((IPartType) partType(target)).getUpdateInterval(partState(target));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG_ASPECT);
         clickPart(helper, player, wrench, source, true);
         clickPart(helper, player, wrench, target, false);
@@ -990,7 +991,7 @@ public class GameTestsWrenchConfig {
         placeVariableInWriter(helper, helper.getLevel(), source, Aspects.Write.Redstone.BOOLEAN,
                 createVariableForValue(helper.getLevel(), ValueTypes.BOOLEAN, ValueTypeBoolean.ValueBoolean.of(true)));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG_ASPECT);
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
         giveBlankVariables(player, 1);
@@ -1011,7 +1012,7 @@ public class GameTestsWrenchConfig {
         setOffsetVariable(source, 0,
                 createVariableForValue(helper.getLevel(), ValueTypes.INTEGER, ValueTypeInteger.ValueInteger.of(1)));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG_SETTINGS);
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
         giveBlankVariables(player, 1);
@@ -1031,7 +1032,7 @@ public class GameTestsWrenchConfig {
         setOffsetVariable(source, 0,
                 createVariableForValue(helper.getLevel(), ValueTypes.INTEGER, ValueTypeInteger.ValueInteger.of(1)));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG_ASPECT);
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
         giveBlankVariables(player, 1);
@@ -1050,7 +1051,7 @@ public class GameTestsWrenchConfig {
         PartPos target = placePart(helper, POS_TARGET, PartTypes.REDSTONE_READER);
         configurePart(helper, source, Vec3i.ZERO);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG_SETTINGS);
         clickPart(helper, player, wrench, source, true);
         clickPart(helper, player, wrench, target, false);
@@ -1068,7 +1069,7 @@ public class GameTestsWrenchConfig {
     public void testWrenchConfigSneakDoesNotRemovePart(GameTestHelper helper) {
         PartPos partPos = placePart(helper, POS_SOURCE, PartTypes.REDSTONE_WRITER);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         clickPart(helper, player, createWrench(ItemWrench.Mode.CONFIG), partPos, true);
 
         helper.succeedWhen(() -> {
@@ -1082,7 +1083,7 @@ public class GameTestsWrenchConfig {
         // A freshly placed part has nothing configured, so there is nothing to copy
         PartPos source = placePart(helper, POS_SOURCE, PartTypes.REDSTONE_WRITER);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG);
         clickPart(helper, player, wrench, source, true);
 
@@ -1101,7 +1102,7 @@ public class GameTestsWrenchConfig {
         // While the target part has a priority that the source part does not have
         partState(target).setPriority(7);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG);
         clickPart(helper, player, wrench, source, true);
         clickPart(helper, player, wrench, target, false);
@@ -1119,7 +1120,7 @@ public class GameTestsWrenchConfig {
         PartPos partPos = placePart(helper, POS_SOURCE, PartTypes.REDSTONE_WRITER);
         configurePart(helper, partPos, Vec3i.ZERO);
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = createWrench(ItemWrench.Mode.CONFIG);
         clickPart(helper, player, wrench, partPos, true);
         for (int i = 0; i < ItemWrench.Mode.values().length; i++) {
@@ -1142,7 +1143,7 @@ public class GameTestsWrenchConfig {
         IPartType partType = partType(partPos);
         int updateInterval = partType.getUpdateInterval(partState(partPos));
 
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         clickPart(helper, player, createWrench(ItemWrench.Mode.CONFIG), partPos, false);
 
         helper.succeedWhen(() -> {

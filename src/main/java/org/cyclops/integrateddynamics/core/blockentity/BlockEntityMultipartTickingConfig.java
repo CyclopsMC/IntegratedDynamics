@@ -31,8 +31,8 @@ public class BlockEntityMultipartTickingConfig extends BlockEntityConfigCommon<B
     }
 
     @Override
-    public void onRegistered() {
-        super.onRegistered();
+    public void onRegistryRegistered() {
+        super.onRegistryRegistered();
         if(IModHelpers.get().getMinecraftHelpers().isClientSide()) {
             new BlockEntityMultipartTickingConfigClient().onRegistered(this);
         }

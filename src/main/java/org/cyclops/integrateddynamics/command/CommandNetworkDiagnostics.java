@@ -1,11 +1,12 @@
 package org.cyclops.integrateddynamics.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
@@ -22,7 +23,7 @@ import org.cyclops.integrateddynamics.network.packet.NetworkDiagnosticsTriggerCl
  */
 public class CommandNetworkDiagnostics implements Command<CommandSourceStack> {
 
-    public static final PermissionCheck PERMISSION = Commands.LEVEL_GAMEMASTERS;
+    public static final PermissionCheck PERMISSION = CommandPermissionLevels.LEVEL_GAMEMASTERS;
 
     private final boolean operationArg;
     private final boolean portArg;
@@ -35,7 +36,7 @@ public class CommandNetworkDiagnostics implements Command<CommandSourceStack> {
     @Override
     public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         StartStop operation = this.operationArg ? ArgumentTypeEnum.getValue(context, "operation", StartStop.class) : StartStop.START;
-        int port = this.portArg ? IntegerArgumentType.getInteger(context, "port") : GeneralConfig.diagnosticsWebServerPort;
+        int port = this.portArg ? IntegerArgument.getInteger(context, "port") : GeneralConfig.diagnosticsWebServerPort;
         IntegratedDynamics._instance.getPacketHandler().sendToPlayer
                 (new NetworkDiagnosticsTriggerClient(operation == StartStop.START, port),
                 context.getSource().getPlayerOrException()
@@ -49,15 +50,15 @@ public class CommandNetworkDiagnostics implements Command<CommandSourceStack> {
                 .executes(new CommandNetworkDiagnostics(false, false));
 
         // Add the operation/port subcommand chain
-        builder.then(Commands.argument("operation", new ArgumentTypeEnum(StartStop.class))
+        builder.then(Commands.argument("operation", new ArgumentTypeEnum<>(StartStop.class).toBrigadier())
                 .executes(new CommandNetworkDiagnostics(true, false))
-                .then(Commands.argument("port", IntegerArgumentType.integer())
+                .then(Commands.argument("port", IntegerArgument.integer())
                     .executes(new CommandNetworkDiagnostics(true, true))));
 
         // Add the measure subcommand
         builder.then(Commands.literal("measure")
                 .executes(new CommandMeasure(false))
-                .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 600))
+                .then(Commands.argument("seconds", IntegerArgument.integer(1, 600))
                         .executes(new CommandMeasure(true))));
 
         return builder;
@@ -88,7 +89,7 @@ public class CommandNetworkDiagnostics implements Command<CommandSourceStack> {
 
         @Override
         public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-            int seconds = hasSecondsArg ? IntegerArgumentType.getInteger(context, "seconds") : 10;
+            int seconds = hasSecondsArg ? IntegerArgument.getInteger(context, "seconds") : 10;
             NetworkDiagnostics.getInstance().startMeasurement(context.getSource().getPlayerOrException(), seconds);
             return 0;
         }

@@ -110,7 +110,7 @@ public class RenderBlockEntitySqueezer implements BlockEntityRenderer<BlockEntit
             int combinedLightCorrected = LightCoordsUtil.getLightCoords(renderState.level, renderState.blockPos.offset(Direction.UP.getUnitVec3i()));
             IModHelpersNeoForge.get().getRenderHelpers().renderFluidContext(fluid, poseStack, () -> {
                 float height = Math.max(0.0625F - OFFSET, fluid.getAmount() * 0.0625F / IModHelpersNeoForge.get().getFluidHelpers().getBucketVolume() + 0.0625F - OFFSET);
-                int brightness = Math.max(combinedLightCorrected, fluid.getFluid().getFluidType().getLightLevel(fluid));
+                int brightness = Math.max(combinedLightCorrected, fluid.getFluid().getLightEmission());
                 int l2 = brightness >> 0x10 & 0xFFFF;
                 int i3 = brightness & 0xFFFF;
 

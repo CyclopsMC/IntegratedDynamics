@@ -4,7 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.SaplingBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -24,7 +24,6 @@ public class BlockMenrilSaplingConfig extends BlockConfigCommon<IntegratedDynami
     public static final ResourceKey<Feature> MENTRIL_TREE = ResourceKey
             .create(Registries.FEATURE, Identifier.fromNamespaceAndPath(Reference.MOD_ID, "tree_menril"));
     public static final TreeGrower MENRIL_TREE_GROWER = new TreeGrower(
-            Reference.MOD_ID + ":menril_sapling",
             WeightedList.of(MENTRIL_TREE),
             WeightedList.of(), // Mega trees
             WeightedList.of(), // Flower trees
@@ -39,7 +38,7 @@ public class BlockMenrilSaplingConfig extends BlockConfigCommon<IntegratedDynami
                         .noCollision()
                         .randomTicks()
                         .strength(0)
-                        .sound(SoundType.GRASS)),
+                        .sound(BlockSoundSets.GRASS)),
                 getDefaultItemConstructor(IntegratedDynamics._instance,
                         properties -> properties.compostable(ContextIntProviders.COMPOSTABLE_LOW))
         );

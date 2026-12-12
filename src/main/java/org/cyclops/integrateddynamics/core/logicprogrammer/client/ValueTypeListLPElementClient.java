@@ -218,7 +218,7 @@ public class ValueTypeListLPElementClient extends ValueTypeLPElementBaseClient<V
         public void renderBg(GuiGraphicsExtractor guiGraphics, int guiLeft, int guiTop, TextureManager textureManager, Font fontRenderer, float partialTicks, int mouseX, int mouseY) {
             super.renderBg(guiGraphics, guiLeft, guiTop, textureManager, fontRenderer, partialTicks, mouseX, mouseY);
 
-            valueTypeSelector.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            valueTypeSelector.extractRenderState(guiGraphics);
 
             if (element.getActiveElement() >= 0) {
                 int x = guiLeft + getX() + 10;

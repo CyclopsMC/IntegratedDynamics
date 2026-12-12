@@ -38,12 +38,12 @@ public class ContainerMechanicalDryingBasin extends ContainerMechanicalMachine<B
         this.variableOutputFluidStack = registerSyncedVariable(FluidStack.class, () -> getTileSupplier().get().getTankOutput().getFluid());
         this.variableOutputFluidCapacity = registerSyncedVariable(Integer.class, () -> getTileSupplier().get().getTankOutput().getCapacity());
 
-        addSlot(new Slot(inventory, 0, 54, 37));
+        addSlot(new Slot(inventory, 0, 54, 37, Slot.Section.INPUT));
 
-        addSlot(new SlotRemoveOnly(inventory, 1, 108, 29));
-        addSlot(new SlotRemoveOnly(inventory, 2, 126, 29));
-        addSlot(new SlotRemoveOnly(inventory, 3, 108, 47));
-        addSlot(new SlotRemoveOnly(inventory, 4, 126, 47));
+        addSlot(new SlotRemoveOnly(inventory, 1, 108, 29, Slot.Section.RESULT));
+        addSlot(new SlotRemoveOnly(inventory, 2, 126, 29, Slot.Section.RESULT));
+        addSlot(new SlotRemoveOnly(inventory, 3, 108, 47, Slot.Section.RESULT));
+        addSlot(new SlotRemoveOnly(inventory, 4, 126, 47, Slot.Section.RESULT));
 
         addPlayerInventory(playerInventory, offsetX + 8, offsetY + 86);
     }

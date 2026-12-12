@@ -38,7 +38,7 @@ public class ButtonIcon extends ButtonExtended {
 
     @Override
     protected void drawButtonInner(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        int color = !active ? COLOR_INACTIVE : isHoveredOrFocused() ? COLOR_HOVERED : COLOR;
+        int color = !active ? COLOR_INACTIVE : isHighlighted() ? COLOR_HOVERED : COLOR;
         Image image = this.icon.get().getImage();
         int x = getX() + (width - image.getWidth()) / 2;
         int y = getY() + (height - image.getHeight()) / 2;

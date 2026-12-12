@@ -1,6 +1,6 @@
 package org.cyclops.integrateddynamics.block;
 
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 import org.cyclops.cyclopscore.config.ConfigurablePropertyCommon;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockConfigCommon;
@@ -23,7 +23,7 @@ public class BlockMenrilLogFilledConfig extends BlockConfigCommon<IntegratedDyna
                 (eConfig, properties) -> new BlockMenrilLogFilled(properties
                         .mapColor(MapColor.COLOR_CYAN)
                         .strength(2.0F)
-                        .sound(SoundType.WOOD)),
+                        .sound(BlockSoundSets.WOOD)),
                 getDefaultItemConstructor(IntegratedDynamics._instance)
         );
     }

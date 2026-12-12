@@ -64,8 +64,8 @@ public class ContainerScreenPartWriter<P extends IPartTypeWriter<P, S>, S extend
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         ContainerPartWriter<?, ?> container = getMenu();
         IModHelpers.get().getRenderHelpers().drawScaledCenteredString(guiGraphics, font, container.getWriteValue().getString(), this.leftPos + offsetX + 53,
                 this.topPos + offsetY + 132, 70, ARGB.opaque(container.getWriteValueColor()), false, Font.DisplayMode.NORMAL);

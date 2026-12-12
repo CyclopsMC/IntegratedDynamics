@@ -1,6 +1,6 @@
 package org.cyclops.integrateddynamics.block;
 
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import org.cyclops.cyclopscore.config.ConfigurablePropertyCommon;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockConfigCommon;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
@@ -21,7 +21,7 @@ public class BlockDelayConfig extends BlockConfigCommon<IntegratedDynamics> {
             "delay",
                 (eConfig, properties) -> new BlockDelay(properties
                     .strength(2.0F, 5.0F)
-                    .sound(SoundType.METAL)),
+                    .sound(BlockSoundSets.METAL)),
                 (eConfig, block) -> new ItemBlockDelay(block, eConfig.createDefaultItemProperties())
         );
     }

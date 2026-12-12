@@ -36,7 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
@@ -45,6 +45,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.IShearable;
 import net.neoforged.neoforge.common.SoundActions;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -1378,7 +1379,7 @@ public final class Operators {
             .symbol("break_sound").operatorName("breaksound").interactName("breakSound")
             .function(new IterativeFunction(Lists.newArrayList(
                     OperatorBuilders.BLOCK_SOUND,
-                    (Optional<SoundType> sound) -> sound.isPresent() ? sound.get().getBreakSound().location().toString() : "",
+                    (Optional<BlockSoundSet> sound) -> sound.flatMap(BlockSoundSet::breakSound).map(soundEvent -> soundEvent.value().location().toString()).orElse(""),
                     OperatorBuilders.PROPAGATOR_STRING_VALUE
             ))).build());
     /**
@@ -1388,7 +1389,7 @@ public final class Operators {
             .symbol("place_sound").operatorName("placesound").interactName("placeSound")
             .function(new IterativeFunction(Lists.newArrayList(
                     OperatorBuilders.BLOCK_SOUND,
-                    (Optional<SoundType> sound) -> sound.isPresent() ? sound.get().getPlaceSound().location().toString() : "",
+                    (Optional<BlockSoundSet> sound) -> sound.flatMap(BlockSoundSet::placeSound).map(soundEvent -> soundEvent.value().location().toString()).orElse(""),
                     OperatorBuilders.PROPAGATOR_STRING_VALUE
             ))).build());
     /**
@@ -1398,7 +1399,7 @@ public final class Operators {
             .symbol("step_sound").operatorName("stepsound").interactName("stepSound")
             .function(new IterativeFunction(Lists.newArrayList(
                     OperatorBuilders.BLOCK_SOUND,
-                    (Optional<SoundType> sound) -> sound.isPresent() ? sound.get().getStepSound().location().toString() : "",
+                    (Optional<BlockSoundSet> sound) -> sound.flatMap(BlockSoundSet::stepSound).map(soundEvent -> soundEvent.value().location().toString()).orElse(""),
                     OperatorBuilders.PROPAGATOR_STRING_VALUE
             ))).build());
 
@@ -2709,7 +2710,7 @@ public final class Operators {
             .function(variables -> {
                 ValueObjectTypeFluidStack.ValueFluidStack valueFluidStack = variables.getValue(0, ValueTypes.OBJECT_FLUIDSTACK);
                 FluidStack a = valueFluidStack.getRawValue();
-                return ValueObjectTypeBlock.ValueBlock.of(!a.isEmpty() ? a.getFluid().getFluidType().getStateForPlacement(null, null, a).createLegacyBlock() : null);
+                return ValueObjectTypeBlock.ValueBlock.of(!a.isEmpty() ? a.getFluid().getStateForPlacement(null, null, a).createLegacyBlock() : null);
             }).build());
 
     /**
@@ -2718,16 +2719,34 @@ public final class Operators {
     public static final IOperator OBJECT_FLUIDSTACK_LIGHT_LEVEL = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
             .output(ValueTypes.INTEGER).symbolOperator("light_level").interactName("lightLevel")
             .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_INT.build(
-                fluidStack -> fluidStack.getFluid().getFluidType().getLightLevel(fluidStack)
+                fluidStack -> fluidStack.getFluid().getLightEmission()
             )).build());
 
     /**
-     * The fluidstack density
+     * The fluidstack drag
      */
-    public static final IOperator OBJECT_FLUIDSTACK_DENSITY = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
-            .output(ValueTypes.INTEGER).symbolOperatorInteract("density")
-            .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_INT.build(
-                fluidStack -> fluidStack.getFluid().getFluidType().getDensity(fluidStack)
+    public static final IOperator OBJECT_FLUIDSTACK_DRAG = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
+            .output(ValueTypes.DOUBLE).symbolOperatorInteract("drag")
+            .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_DOUBLE.build(
+                fluidStack -> (double) fluidStack.getFluid().getDrag()
+            )).build());
+
+    /**
+     * The fluidstack explosion resistance
+     */
+    public static final IOperator OBJECT_FLUIDSTACK_EXPLOSION_RESISTANCE = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
+            .output(ValueTypes.DOUBLE).symbolOperator("explosion_resistance").interactName("explosionResistance")
+            .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_DOUBLE.build(
+                fluidStack -> (double) fluidStack.getFluid().defaultFluidState().getExplosionResistance()
+            )).build());
+
+    /**
+     * The fluidstack fall distance multiplier
+     */
+    public static final IOperator OBJECT_FLUIDSTACK_FALL_DISTANCE_MULTIPLIER = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
+            .output(ValueTypes.DOUBLE).symbolOperator("fall_distance_multiplier").interactName("fallDistanceMultiplier")
+            .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_DOUBLE.build(
+                fluidStack -> (double) fluidStack.getFluid().getFallDistanceMultiplier()
             )).build());
 
     /**
@@ -2736,16 +2755,7 @@ public final class Operators {
     public static final IOperator OBJECT_FLUIDSTACK_TEMPERATURE = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
             .output(ValueTypes.INTEGER).symbolOperatorInteract("temperature")
             .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_INT.build(
-                    fluidStack -> fluidStack.getFluid().getFluidType().getTemperature(fluidStack)
-            )).build());
-
-    /**
-     * The fluidstack viscosity
-     */
-    public static final IOperator OBJECT_FLUIDSTACK_VISCOSITY = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
-            .output(ValueTypes.INTEGER).symbolOperatorInteract("viscosity")
-            .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_INT.build(
-                fluidStack -> fluidStack.getFluid().getFluidType().getViscosity(fluidStack)
+                    fluidStack -> IModHelpersNeoForge.get().getFluidHelpers().getTemperature(fluidStack.getFluid())
             )).build());
 
     /**
@@ -2754,7 +2764,7 @@ public final class Operators {
     public static final IOperator OBJECT_FLUIDSTACK_IS_LIGHTER_THAN_AIR = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
             .output(ValueTypes.BOOLEAN).symbolOperator("lighter_than_air").interactName("isLighterThanAir")
             .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_BOOLEAN.build(
-                fluidStack -> fluidStack.getFluid().getFluidType().isLighterThanAir()
+                fluidStack -> fluidStack.is(Tags.Fluids.LIGHTER_THAN_AIR)
             )).build());
 
     /**
@@ -2765,7 +2775,7 @@ public final class Operators {
             .function(variables -> {
                 ValueObjectTypeFluidStack.ValueFluidStack valueFluidStack = variables.getValue(0, ValueTypes.OBJECT_FLUIDSTACK);
                 FluidStack a = valueFluidStack.getRawValue();
-                return ValueTypeString.ValueString.of(a.getFluid().getFluidType().getRarity(a).name());
+                return ValueTypeString.ValueString.of(a.getFluid().getRarity().name());
             }).build());
 
     /**
@@ -2776,7 +2786,7 @@ public final class Operators {
             .function(variables -> {
                 ValueObjectTypeFluidStack.ValueFluidStack valueFluidStack = variables.getValue(0, ValueTypes.OBJECT_FLUIDSTACK);
                 FluidStack a = valueFluidStack.getRawValue();
-                return ValueTypeString.ValueString.of(Optional.ofNullable(a.getFluid().getFluidType().getSound(a, SoundActions.BUCKET_EMPTY))
+                return ValueTypeString.ValueString.of(Optional.ofNullable(a.getFluid().getSound(SoundActions.BUCKET_EMPTY))
                         .map(soundEvent -> soundEvent.location().toString())
                         .orElse(""));
             }).build());
@@ -2789,7 +2799,7 @@ public final class Operators {
             .function(variables -> {
                 ValueObjectTypeFluidStack.ValueFluidStack valueFluidStack = variables.getValue(0, ValueTypes.OBJECT_FLUIDSTACK);
                 FluidStack a = valueFluidStack.getRawValue();
-                return ValueTypeString.ValueString.of(Optional.ofNullable(a.getFluid().getFluidType().getSound(a, SoundActions.FLUID_VAPORIZE))
+                return ValueTypeString.ValueString.of(Optional.ofNullable(a.getFluid().getSound(SoundActions.FLUID_VAPORIZE))
                         .map(soundEvent -> soundEvent.location().toString())
                         .orElse(""));
             }).build());
@@ -2802,7 +2812,7 @@ public final class Operators {
             .function(variables -> {
                 ValueObjectTypeFluidStack.ValueFluidStack valueFluidStack = variables.getValue(0, ValueTypes.OBJECT_FLUIDSTACK);
                 FluidStack a = valueFluidStack.getRawValue();
-                return ValueTypeString.ValueString.of(Optional.ofNullable(a.getFluid().getFluidType().getSound(a, SoundActions.BUCKET_FILL))
+                return ValueTypeString.ValueString.of(a.getFluid().getPickupSound()
                         .map(soundEvent -> soundEvent.location().toString())
                         .orElse(""));
             }).build());
@@ -2815,7 +2825,7 @@ public final class Operators {
             .function(variables -> {
                 ValueObjectTypeFluidStack.ValueFluidStack valueFluidStack = variables.getValue(0, ValueTypes.OBJECT_FLUIDSTACK);
                 FluidStack a = valueFluidStack.getRawValue();
-                return ValueObjectTypeItemStack.ValueItemStack.of(a.getFluid().getFluidType().getBucket(a));
+                return ValueObjectTypeItemStack.ValueItemStack.of(a.getFluid().getBucket(a));
             }).build());
 
     /**

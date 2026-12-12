@@ -13,6 +13,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.blockentity.BlockEntityDryingBasin;
 
@@ -76,7 +77,7 @@ public class GameTestsDryingBasin {
         BlockEntityDryingBasin machine = helper.getBlockEntity(POS, BlockEntityDryingBasin.class);
 
         // Player right-clicks empty basin with a single item
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 1));
 
         BlockState blockState = helper.getLevel().getBlockState(helper.absolutePos(POS));
@@ -95,7 +96,7 @@ public class GameTestsDryingBasin {
         BlockEntityDryingBasin machine = helper.getBlockEntity(POS, BlockEntityDryingBasin.class);
 
         // Player right-clicks empty basin with a stack of 5 items
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 5));
 
         BlockState blockState = helper.getLevel().getBlockState(helper.absolutePos(POS));

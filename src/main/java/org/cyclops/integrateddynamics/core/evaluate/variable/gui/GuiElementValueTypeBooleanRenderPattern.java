@@ -53,7 +53,7 @@ public class GuiElementValueTypeBooleanRenderPattern<S extends ISubGuiBox, G ext
     @Override
     public void renderBg(GuiGraphicsExtractor guiGraphics, int guiLeft, int guiTop, TextureManager textureManager, Font fontRenderer, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, guiLeft, guiTop, textureManager, fontRenderer, partialTicks, mouseX, mouseY);
-        this.checkbox.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        this.checkbox.extractRenderState(guiGraphics);
     }
 
     @Override

@@ -126,16 +126,16 @@ public class OperatorLPElementRenderPattern extends RenderPattern<OperatorLPElem
         if (buttons == null) {
             return;
         }
-        buttons.addParameter.visible = panel;
+        buttons.addParameter.setVisible(panel);
         // Undo also reverts typed text that is not applied yet
-        buttons.undo.visible = panel;
+        buttons.undo.setVisible(panel);
         buttons.undo.active = draft || container.getExpressionHistory().canUndo();
-        buttons.redo.visible = panel;
+        buttons.redo.setVisible(panel);
         buttons.redo.active = !draft && container.getExpressionHistory().canRedo();
         // Typed text is shown as typed, until it is formatted
-        buttons.format.visible = panel;
+        buttons.format.setVisible(panel);
         buttons.format.active = draft ? text.parseText() != null : panel && editor.getText() != null;
-        buttons.copy.visible = panel;
+        buttons.copy.setVisible(panel);
         buttons.layout(guiLeft, guiTop);
         if (editor != null) {
             int[] button = ExpressionParameterChips.layout(Minecraft.getInstance().font, editor.getExpression().parameters(),

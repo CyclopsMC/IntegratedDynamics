@@ -18,17 +18,16 @@ public class FluidMenrilResinConfig extends FluidConfigNeoForge {
         super(
                 IntegratedDynamics._instance,
                 "menril_resin",
-                fluidConfig -> getDefaultFluidProperties(fluidConfig, builder -> builder
-                                .density(1500)
-                                .viscosity(3000)
+                fluidConfig -> createDefaultFluid(properties -> properties
+                                .bucketItem(RegistryEntries.ITEM_BUCKET_MENRIL_RESIN.key())
+                                .soundEvent(SoundEvents.BUCKET_FILL)
                                 .rarity(Rarity.RARE)
                                 .supportsBoating(true)
                                 .canHydrate(true)
-                                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                                .drag(0.5F)
                                 .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
-                                .descriptionId("block.integrateddynamics.block_menril_resin"))
-                        .bucket(RegistryEntries.ITEM_BUCKET_MENRIL_RESIN::get)
-                        .block(RegistryEntries.BLOCK_FLUID_MENRIL_RESIN::get)
+                                .descriptionId("block.integrateddynamics.block_menril_resin"),
+                        RegistryEntries.BLOCK_FLUID_MENRIL_RESIN::get)
         );
     }
 }

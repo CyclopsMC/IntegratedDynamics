@@ -6,10 +6,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -75,6 +78,8 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
     protected int relativeStep = -1;
     protected boolean swallowNextCharacter = false;
     private ButtonText resetButton;
+    private int lastMouseX;
+    private int lastMouseY;
     private ButtonText expressionPanelButton;
 
     /**
@@ -115,7 +120,7 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
             }
         }));
         this.resetButton.setHeight(12);
-        resetButton.visible = container.getActiveElement() != null;
+        resetButton.setVisible(container.getActiveElement() != null);
 
         // Button to show or hide the expression side panel
         addRenderableWidget(this.expressionPanelButton = new ButtonText(this.leftPos + 238, this.topPos + 4, 12, 12,
@@ -182,15 +187,15 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
     }
 
     @Override
-    protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, ContainerInput clickType) {
-        if (slot != null && getMenu().isWriteSlot(slot)) {
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int mouseButton, ContainerInput clickType) {
+        if (slotWidget != null && getMenu().isWriteSlot(slotWidget.slot())) {
             // The card gets the typed text, which is otherwise only applied once typing pauses, and the server reads it first
             applyPendingText();
             if (getExpressionDraftError() != null) {
                 return;
             }
         }
-        super.slotClicked(slot, slotId, mouseButton, clickType);
+        super.slotClicked(slotWidget, slotId, mouseButton, clickType);
     }
 
     protected int getScrollX() {
@@ -241,7 +246,10 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTicks = guiGraphics.partialTicks();
         drawBackgroundTexture(guiGraphics, mouseX, mouseY, partialTicks);
         subGuiHolder.renderBg(guiGraphics, this.leftPos, this.topPos, getMinecraft().getTextureManager(), font, partialTicks, mouseX, mouseY);
         expressionStartPanel.render(guiGraphics, font, mouseX, mouseY, partialTicks);
@@ -269,12 +277,12 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
                 );
 
                 // Background
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + offsetX + ITEM_POSITION.x,
+                guiGraphics.blit(GuiPipeline.TEXTURED, texture, leftPos + offsetX + ITEM_POSITION.x,
                         topPos + offsetY + ITEM_POSITION.y + boxHeight * i, 19, 18, ITEM_POSITION.width, ITEM_POSITION.height, 256, 256, color);
 
                 // Arrow
                 if(hover) {
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + offsetX + ITEM_POSITION.x,
+                    guiGraphics.blit(GuiPipeline.TEXTURED, texture, leftPos + offsetX + ITEM_POSITION.x,
                             topPos + offsetY + ITEM_POSITION.y + boxHeight * i, 0, 240, 3, 16, 256, 256, color);
                 }
 
@@ -288,7 +296,7 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
         }
 
         // Draw arrow on write slot
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + offsetX + ContainerLogicProgrammerBase.OUTPUT_X - 4,
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, leftPos + offsetX + ContainerLogicProgrammerBase.OUTPUT_X - 4,
                 topPos + offsetY + ContainerLogicProgrammerBase.OUTPUT_Y - 4, subGuiHolder.isEmpty() ? 7 : 3, 240, 4, 4, 256, 256);
     }
 
@@ -300,7 +308,7 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
         // The texture at its own width, and not that of the gui with the panel
         int imageWidthWithPanel = imageWidth;
         imageWidth = 256 + 2 * offsetX;
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractBackground(guiGraphics);
         imageWidth = imageWidthWithPanel;
         if (isExpressionPanelOpen()) {
             int x = leftPos + offsetX;
@@ -308,7 +316,7 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
             drawPanel(guiGraphics, x + ContainerLogicProgrammerBase.EXPRESSION_PANEL_X, y + ContainerLogicProgrammerBase.EXPRESSION_PANEL_Y,
                     ContainerLogicProgrammerBase.EXPRESSION_PANEL_WIDTH, ContainerLogicProgrammerBase.EXPRESSION_PANEL_HEIGHT);
             // The edge of the texture covers the left of the panel
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + ContainerLogicProgrammerBase.EXPRESSION_PANEL_X, y,
+            guiGraphics.blit(GuiPipeline.TEXTURED, texture, x + ContainerLogicProgrammerBase.EXPRESSION_PANEL_X, y,
                     ContainerLogicProgrammerBase.EXPRESSION_PANEL_X, 0, 256 - ContainerLogicProgrammerBase.EXPRESSION_PANEL_X, 240, 256, 256);
         }
     }
@@ -354,32 +362,49 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
     }
 
     @Override
-    protected void drawCurrentScreen(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawCurrentScreen(guiGraphics, mouseX, mouseY, partialTicks);
+    protected void drawCurrentScreen(GuiGraphicsExtractor guiGraphics) {
+        lastMouseX = guiGraphics.mouseX();
+        lastMouseY = guiGraphics.mouseY();
+        super.drawCurrentScreen(guiGraphics);
         guiGraphics.nextStratum();
         // The list or signature shown while typing an expression, over everything but tooltips
         ExpressionTextController.getTextField(getMenu()).renderPopups(guiGraphics);
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        // Not for slots below the list or signature shown while typing
-        if (!ExpressionTextController.getTextField(getMenu()).isOverPopups(mouseX, mouseY)) {
-            super.extractTooltip(guiGraphics, mouseX, mouseY);
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = Lists.newArrayList();
+        SlotWidget.TooltipProvider tooltipProvider = new SlotWidget.TooltipProvider() {
+            @Override
+            public Tooltip forFilledSlot(Slot slot, ItemStack contents) {
+                return Tooltip.createForItem(getSlotTooltipLines(slot, contents), contents);
+            }
+
+            @Override
+            public @Nullable Tooltip forSlot(Slot slot) {
+                // Not for slots below the list or signature shown while typing
+                if (ExpressionTextController.getTextField(getMenu()).isOverPopups(lastMouseX, lastMouseY)) {
+                    return null;
+                }
+                return SlotWidget.TooltipProvider.super.forSlot(slot);
+            }
+        };
+        for (Slot slot : menu.slots) {
+            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltipProvider));
         }
+        setSlotWidgets(widgets);
     }
 
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack itemStack) {
-        List<Component> lines = super.getTooltipFromContainerItem(itemStack);
+    protected List<Component> getSlotTooltipLines(Slot hoveredSlot, ItemStack itemStack) {
+        List<Component> lines = Screen.getTooltipFromItem(minecraft, itemStack);
         // Why the card can not be taken
         ExpressionParseException draftError = getExpressionDraftError();
-        if (hoveredSlot != null && getMenu().isWriteSlot(hoveredSlot) && draftError != null) {
+        if (getMenu().isWriteSlot(hoveredSlot) && draftError != null) {
             lines = Lists.newArrayList(lines);
             lines.add(getDraftErrorMessage(draftError).withStyle(ChatFormatting.RED));
         }
         // A constant that its item does not show exactly, such as the amount of a fluid in a bucket
-        if (hoveredSlot != null && hoveredSlot.container == getMenu().getTemporaryInputSlots()
+        if (hoveredSlot.container == getMenu().getTemporaryInputSlots()
                 && getMenu().getActiveElement() instanceof OperatorLPElement element) {
             IValue value = element.getValueNotShownByItem(hoveredSlot.getContainerSlot());
             if (value != null) {
@@ -391,7 +416,9 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         // super.drawGuiContainerForegroundLayer(matrixStack, mouseX, mouseY);
         subGuiHolder.drawGuiContainerForegroundLayer(guiGraphics, this.leftPos, this.topPos, getMinecraft().getTextureManager(), font, mouseX, mouseY);
 
@@ -485,7 +512,7 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
                 onActivateElement(element);
             }
         }
-        resetButton.visible = newActive != null;
+        resetButton.setVisible(newActive != null);
         if (activate || deselect) {
             container.setActiveElement(newActive,
                     operatorConfigPattern == null ? 0 : operatorConfigPattern.getX(),
@@ -601,7 +628,7 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
             return true;
         }
 
-        return expressionStartPanel.charTyped(evt) || subGuiHolder.charTyped(evt) || handleKeyCode(new KeyEvent(evt.codepoint(), 0, 0))
+        return expressionStartPanel.charTyped(evt) || subGuiHolder.charTyped(evt) || handleKeyCode(new KeyEvent(evt.codepoint(), 0, 0, false))
                 || super.charTyped(evt);
     }
 
@@ -795,7 +822,7 @@ public class ContainerScreenLogicProgrammerBase<C extends ContainerLogicProgramm
         @Override
         public void renderBg(GuiGraphicsExtractor guiGraphics, int guiLeft, int guiTop, TextureManager textureManager, Font font, float partialTicks, int mouseX, int mouseY) {
             super.renderBg(guiGraphics, guiLeft, guiTop, textureManager, font, partialTicks, mouseX, mouseY);
-            this.searchField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            this.searchField.extractRenderState(guiGraphics);
         }
 
         @Override

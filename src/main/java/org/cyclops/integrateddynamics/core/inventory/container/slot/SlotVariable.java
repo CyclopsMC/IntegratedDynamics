@@ -24,7 +24,7 @@ public class SlotVariable extends SlotSingleItem {
      * @param y         Y coordinate.
      */
     public SlotVariable(Container inventory, int index, int x, int y) {
-        super(inventory, index, x, y, RegistryEntries.ITEM_VARIABLE.get());
+        super(inventory, index, x, y, Section.CONTAINER, RegistryEntries.ITEM_VARIABLE.get());
         if (IModHelpers.get().getMinecraftHelpers().isClientSide()) {
             setBackground(SlotVariable.VARIABLE_EMPTY);
         }

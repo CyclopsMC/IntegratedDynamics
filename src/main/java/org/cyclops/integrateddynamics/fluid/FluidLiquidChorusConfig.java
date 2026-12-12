@@ -18,17 +18,16 @@ public class FluidLiquidChorusConfig extends FluidConfigNeoForge {
         super(
                 IntegratedDynamics._instance,
                 "liquid_chorus",
-                fluidConfig -> getDefaultFluidProperties(fluidConfig, builder -> builder
-                                .density(1500)
-                                .viscosity(3000)
+                fluidConfig -> createDefaultFluid(properties -> properties
+                                .bucketItem(RegistryEntries.ITEM_BUCKET_LIQUID_CHORUS.key())
+                                .soundEvent(SoundEvents.BUCKET_FILL)
                                 .rarity(Rarity.EPIC)
                                 .supportsBoating(true)
                                 .canHydrate(true)
-                                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                                .drag(0.5F)
                                 .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
-                                .descriptionId("block.integrateddynamics.block_liquid_chorus"))
-                        .bucket(RegistryEntries.ITEM_BUCKET_LIQUID_CHORUS::get)
-                        .block(RegistryEntries.BLOCK_FLUID_LIQUID_CHORUS::get)
+                                .descriptionId("block.integrateddynamics.block_liquid_chorus"),
+                        RegistryEntries.BLOCK_FLUID_LIQUID_CHORUS::get)
         );
     }
 

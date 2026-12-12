@@ -4,13 +4,12 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import org.cyclops.cyclopscore.config.extendedconfig.ItemClientConfig;
 import org.cyclops.cyclopscore.config.extendedconfig.ItemConfigCommon;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
@@ -24,12 +23,8 @@ import org.jetbrains.annotations.Nullable;
 public class ItemFacadeConfigClient extends ItemClientConfig<IntegratedDynamics> {
     public ItemFacadeConfigClient(ItemConfigCommon<IntegratedDynamics> itemConfig) {
         super(itemConfig);
-        IntegratedDynamics._instance.getModEventBus().addListener(this::onRegisterColors);
-        itemConfig.getMod().getModEventBus().addListener((RegisterItemModelsEvent event) -> event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "facade"), ItemModelFacade.Unbaked.MAP_CODEC));
-    }
-
-    public void onRegisterColors(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(getItemConfig().getResourceKey().identifier(), Color.MAP_CODEC);
+        itemConfig.getMod().getConfigHandler().registerToRegistry(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, itemConfig.getResourceKey().identifier(), () -> Color.MAP_CODEC);
+        itemConfig.getMod().getConfigHandler().registerToRegistry(BuiltInClientRegistries.ITEM_MODEL_TYPE, Identifier.fromNamespaceAndPath(Reference.MOD_ID, "facade"), () -> ItemModelFacade.Unbaked.MAP_CODEC);
     }
 
     public static class Color implements ItemTintSource {

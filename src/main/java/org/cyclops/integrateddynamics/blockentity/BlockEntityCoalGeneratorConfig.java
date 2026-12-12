@@ -15,7 +15,7 @@ import org.cyclops.integrateddynamics.RegistryEntries;
  */
 public class BlockEntityCoalGeneratorConfig extends BlockEntityConfigCommon<BlockEntityCoalGenerator, IntegratedDynamics> {
 
-    @ConfigurablePropertyCommon(category = "machine", comment = "The energy production rate (in RF/t) of the coal generator.", minimalValue = 1, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "machine", comment = "The energy production rate (in RF/t) of the coal generator.", minimalValue = 1, configLocation = ModConfigLocation.SYNCED)
     public static int energyPerTick = 20;
 
     public BlockEntityCoalGeneratorConfig() {

@@ -8,7 +8,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import org.cyclops.integrateddynamics.Reference;
@@ -41,7 +41,7 @@ public abstract class SubGuiBox implements ISubGuiBox {
 
     public void drawScreen(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         for (int i = 0; i < this.buttonList.size(); ++i) {
-            this.buttonList.get(i).extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            this.buttonList.get(i).extractRenderState(guiGraphics);
         }
     }
 
@@ -63,10 +63,10 @@ public abstract class SubGuiBox implements ISubGuiBox {
             int ty = type.getY();
 
             // Corners
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, tx, tx, 1, 1, 256, 256); // top left
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + width - 1, y, tx + textureWidth - 1, ty, 1, 1, 256, 256); // top right
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + height - 1, 0, tx + textureHeight - 1, ty + 1, 1, 256, 256); // bottom left
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + width - 1, y + height - 1, tx + textureWidth - 1, ty + textureHeight - 1, 1, 1, 256, 256); // bottom right
+            guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, tx, tx, 1, 1, 256, 256); // top left
+            guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + width - 1, y, tx + textureWidth - 1, ty, 1, 1, 256, 256); // top right
+            guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + height - 1, 0, tx + textureHeight - 1, ty + 1, 1, 256, 256); // bottom left
+            guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + width - 1, y + height - 1, tx + textureWidth - 1, ty + textureHeight - 1, 1, 1, 256, 256); // bottom right
 
             int i, j;
 
@@ -74,16 +74,16 @@ public abstract class SubGuiBox implements ISubGuiBox {
             i = 1;
             while (i < width - 1) {
                 int currentWidth = Math.max(1, Math.min(width - i, textureWidth - 2) - 1);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + i, y, tx + 1, ty, currentWidth, 1, 256, 256);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + i, y + height - 1, tx + 1, ty + textureHeight - 1, currentWidth, 1, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + i, y, tx + 1, ty, currentWidth, 1, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + i, y + height - 1, tx + 1, ty + textureHeight - 1, currentWidth, 1, 256, 256);
                 i += currentWidth;
             }
 
             i = 1;
             while (i < height - 1) {
                 int currentHeight = Math.max(1, Math.min(height - i, textureHeight - 2) - 1);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + i, tx, ty + 1, 1, currentHeight, 256, 256);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + width - 1, y + i, tx + textureWidth - 1, ty + 1, 1, currentHeight, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + i, tx, ty + 1, 1, currentHeight, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + width - 1, y + i, tx + textureWidth - 1, ty + 1, 1, currentHeight, 256, 256);
                 i += currentHeight;
             }
 
@@ -94,7 +94,7 @@ public abstract class SubGuiBox implements ISubGuiBox {
                 j = 1;
                 while (j < height - 1) {
                     int currentHeight = Math.max(1, Math.min(height - j, textureHeight - 2) - 1);
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + i, y + j, tx + 1, ty + 1, currentWidth, currentHeight, 256, 256);
+                    guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + i, y + j, tx + 1, ty + 1, currentWidth, currentHeight, 256, 256);
                     j += currentHeight;
                 }
                 i += currentWidth;

@@ -3,7 +3,7 @@ package org.cyclops.integrateddynamics.core.logicprogrammer.client;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -49,7 +49,7 @@ public class RenderPattern<E extends IGuiInputElement, G extends Screen, C exten
     }
 
     protected void drawSlot(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SubGuiBox.TEXTURE, x, y, 19, 0, 18, 18, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, SubGuiBox.TEXTURE, x, y, 19, 0, 18, 18, 256, 256);
     }
 
     @Override
