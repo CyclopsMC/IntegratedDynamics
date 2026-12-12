@@ -151,6 +151,93 @@ public class TestFluidStackOperators {
     }
 
     /**
+     * ----------------------------------- DRAG -----------------------------------
+     */
+
+    @IntegrationTest
+    public void testDrag() throws EvaluationException {
+        IValue res1 = Operators.OBJECT_FLUIDSTACK_DRAG.evaluate(new IVariable[]{eBucketLava});
+        Asserts.check(res1 instanceof ValueTypeDouble.ValueDouble, "result is a double");
+        TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res1).getRawValue(), (double) 0.5F, "drag(lava) = 0.5");
+
+        IValue res2 = Operators.OBJECT_FLUIDSTACK_DRAG.evaluate(new IVariable[]{eBucketWater});
+        TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res2).getRawValue(), (double) 0.8F, "drag(water) = 0.8");
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputSizeDragLarge() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_DRAG.evaluate(new IVariable[]{eBucketLava, eBucketLava});
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputSizeDragSmall() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_DRAG.evaluate(new IVariable[]{});
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputTypeDrag() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_DRAG.evaluate(new IVariable[]{DUMMY_VARIABLE});
+    }
+
+    /**
+     * ----------------------------------- EXPLOSION_RESISTANCE -----------------------------------
+     */
+
+    @IntegrationTest
+    public void testExplosionResistance() throws EvaluationException {
+        IValue res1 = Operators.OBJECT_FLUIDSTACK_EXPLOSION_RESISTANCE.evaluate(new IVariable[]{eBucketLava});
+        Asserts.check(res1 instanceof ValueTypeDouble.ValueDouble, "result is a double");
+        TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res1).getRawValue(), (double) 100.0F, "explosionResistance(lava) = 100.0");
+
+        IValue res2 = Operators.OBJECT_FLUIDSTACK_EXPLOSION_RESISTANCE.evaluate(new IVariable[]{eBucketWater});
+        TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res2).getRawValue(), (double) 100.0F, "explosionResistance(water) = 100.0");
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputSizeExplosionResistanceLarge() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_EXPLOSION_RESISTANCE.evaluate(new IVariable[]{eBucketLava, eBucketLava});
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputSizeExplosionResistanceSmall() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_EXPLOSION_RESISTANCE.evaluate(new IVariable[]{});
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputTypeExplosionResistance() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_EXPLOSION_RESISTANCE.evaluate(new IVariable[]{DUMMY_VARIABLE});
+    }
+
+    /**
+     * ----------------------------------- FALL_DISTANCE_MULTIPLIER -----------------------------------
+     */
+
+    @IntegrationTest
+    public void testFallDistanceMultiplier() throws EvaluationException {
+        IValue res1 = Operators.OBJECT_FLUIDSTACK_FALL_DISTANCE_MULTIPLIER.evaluate(new IVariable[]{eBucketLava});
+        Asserts.check(res1 instanceof ValueTypeDouble.ValueDouble, "result is a double");
+        TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res1).getRawValue(), (double) 0.5F, "fallDistanceMultiplier(lava) = 0.5");
+
+        IValue res2 = Operators.OBJECT_FLUIDSTACK_FALL_DISTANCE_MULTIPLIER.evaluate(new IVariable[]{eBucketWater});
+        TestHelpers.assertEqual(((ValueTypeDouble.ValueDouble) res2).getRawValue(), (double) 0.0F, "fallDistanceMultiplier(water) = 0.0");
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputSizeFallDistanceMultiplierLarge() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_FALL_DISTANCE_MULTIPLIER.evaluate(new IVariable[]{eBucketLava, eBucketLava});
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputSizeFallDistanceMultiplierSmall() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_FALL_DISTANCE_MULTIPLIER.evaluate(new IVariable[]{});
+    }
+
+    @IntegrationTest(expected = EvaluationException.class)
+    public void testInvalidInputTypeFallDistanceMultiplier() throws EvaluationException {
+        Operators.OBJECT_FLUIDSTACK_FALL_DISTANCE_MULTIPLIER.evaluate(new IVariable[]{DUMMY_VARIABLE});
+    }
+
+    /**
      * ----------------------------------- TEMPERATURE -----------------------------------
      */
 

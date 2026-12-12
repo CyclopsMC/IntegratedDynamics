@@ -2723,6 +2723,33 @@ public final class Operators {
             )).build());
 
     /**
+     * The fluidstack drag
+     */
+    public static final IOperator OBJECT_FLUIDSTACK_DRAG = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
+            .output(ValueTypes.DOUBLE).symbolOperatorInteract("drag")
+            .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_DOUBLE.build(
+                fluidStack -> (double) fluidStack.getFluid().getDrag()
+            )).build());
+
+    /**
+     * The fluidstack explosion resistance
+     */
+    public static final IOperator OBJECT_FLUIDSTACK_EXPLOSION_RESISTANCE = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
+            .output(ValueTypes.DOUBLE).symbolOperator("explosion_resistance").interactName("explosionResistance")
+            .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_DOUBLE.build(
+                fluidStack -> (double) fluidStack.getFluid().defaultFluidState().getExplosionResistance()
+            )).build());
+
+    /**
+     * The fluidstack fall distance multiplier
+     */
+    public static final IOperator OBJECT_FLUIDSTACK_FALL_DISTANCE_MULTIPLIER = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
+            .output(ValueTypes.DOUBLE).symbolOperator("fall_distance_multiplier").interactName("fallDistanceMultiplier")
+            .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_DOUBLE.build(
+                fluidStack -> (double) fluidStack.getFluid().getFallDistanceMultiplier()
+            )).build());
+
+    /**
      * The fluidstack temperature
      */
     public static final IOperator OBJECT_FLUIDSTACK_TEMPERATURE = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG

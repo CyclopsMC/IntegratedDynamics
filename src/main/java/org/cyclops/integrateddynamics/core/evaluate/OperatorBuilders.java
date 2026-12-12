@@ -207,6 +207,8 @@ public class OperatorBuilders {
             FUNCTION_FLUIDSTACK.appendPost(PROPAGATOR_INTEGER_VALUE);
     public static final IterativeFunction.PrePostBuilder<FluidStack, Boolean> FUNCTION_FLUIDSTACK_TO_BOOLEAN =
             FUNCTION_FLUIDSTACK.appendPost(PROPAGATOR_BOOLEAN_VALUE);
+    public static final IterativeFunction.PrePostBuilder<FluidStack, Double> FUNCTION_FLUIDSTACK_TO_DOUBLE =
+            FUNCTION_FLUIDSTACK.appendPost(PROPAGATOR_DOUBLE_VALUE);
 
     // --------------- Operator builders ---------------
     public static final IterativeFunction.PrePostBuilder<Pair<IOperator, OperatorBase.SafeVariablesGetter>, IValue> FUNCTION_OPERATOR_TAKE_OPERATOR = IterativeFunction.PrePostBuilder.begin()
