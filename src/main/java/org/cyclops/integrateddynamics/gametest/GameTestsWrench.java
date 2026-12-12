@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.RegistryEntries;
 
 public class GameTestsWrench {
@@ -28,7 +29,7 @@ public class GameTestsWrench {
                 .setValue(BlockStateProperties.FACING, barrelDirectionStart));
 
         // Right click with wrench
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         InteractionResult result = itemStack.useOn(new UseOnContext(player, player.getUsedItemHand(), new BlockHitResult(Vec3.atCenterOf(POS), facingDirection, helper.absolutePos(POS), false)));

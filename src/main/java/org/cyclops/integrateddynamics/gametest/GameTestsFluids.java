@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.RegistryEntries;
 
 /**
@@ -35,7 +36,7 @@ public class GameTestsFluids {
 
         // Place a solid block where the fluid is using a player with an ItemStack,
         // which triggers the replaceable check
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack dirtStack = new ItemStack(Items.DIRT);
         player.setItemInHand(InteractionHand.MAIN_HAND, dirtStack);
         helper.placeAt(player, dirtStack, POS.south(), Direction.NORTH);
@@ -81,7 +82,7 @@ public class GameTestsFluids {
 
         // Place a solid block where the fluid is using a player with an ItemStack,
         // which triggers the replaceable check
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack dirtStack = new ItemStack(Items.DIRT);
         player.setItemInHand(InteractionHand.MAIN_HAND, dirtStack);
         helper.placeAt(player, dirtStack, POS.south(), Direction.NORTH);

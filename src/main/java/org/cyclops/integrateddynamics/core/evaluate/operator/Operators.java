@@ -76,7 +76,6 @@ import org.cyclops.integrateddynamics.core.evaluate.expression.tree.ExpressionOp
 import org.cyclops.integrateddynamics.core.evaluate.IOperatorValuePropagator;
 import org.cyclops.integrateddynamics.core.evaluate.OperatorBuilders;
 import org.cyclops.integrateddynamics.core.evaluate.variable.*;
-import org.cyclops.integrateddynamics.core.helper.FluidHelpers;
 import org.cyclops.integrateddynamics.core.helper.FuelHelpers;
 import org.cyclops.integrateddynamics.core.helper.Helpers;
 import org.cyclops.integrateddynamics.core.helper.L10NValues;
@@ -2729,7 +2728,7 @@ public final class Operators {
     public static final IOperator OBJECT_FLUIDSTACK_TEMPERATURE = REGISTRY.register(OperatorBuilders.FLUIDSTACK_1_SUFFIX_LONG
             .output(ValueTypes.INTEGER).symbolOperatorInteract("temperature")
             .function(OperatorBuilders.FUNCTION_FLUIDSTACK_TO_INT.build(
-                    fluidStack -> FluidHelpers.getTemperature(fluidStack.getFluid())
+                    fluidStack -> IModHelpersNeoForge.get().getFluidHelpers().getTemperature(fluidStack.getFluid())
             )).build());
 
     /**

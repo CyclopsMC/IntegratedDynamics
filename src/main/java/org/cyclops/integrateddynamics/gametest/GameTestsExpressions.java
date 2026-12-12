@@ -26,6 +26,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.evaluate.EvaluationException;
@@ -422,7 +423,7 @@ public class GameTestsExpressions {
 
     @GameTest(template = TEMPLATE_EMPTY)
     public void testLogicProgrammerSlotItemsOfOtherTypes(GameTestHelper helper) {
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
 
         // A bucket in a fluid slot gives its fluid, as in the element of fluids
         OperatorLPElement fluidElement = new OperatorLPElement(Operators.OBJECT_FLUIDSTACK_AMOUNT);
@@ -483,7 +484,7 @@ public class GameTestsExpressions {
 
     @GameTest(template = TEMPLATE_EMPTY)
     public void testLogicProgrammerCompatibility(GameTestHelper helper) {
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack variableA = createVariableForValue(helper.getLevel(), ValueTypes.INTEGER, ValueTypeInteger.ValueInteger.of(1));
         ItemStack variableB = createVariableForValue(helper.getLevel(), ValueTypes.INTEGER, ValueTypeInteger.ValueInteger.of(2));
 
@@ -530,7 +531,7 @@ public class GameTestsExpressions {
 
     @GameTest(template = TEMPLATE_EMPTY)
     public void testLogicProgrammerLoadKeepsReferenceTypes(GameTestHelper helper) {
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack variableString = createVariableForValue(helper.getLevel(), ValueTypes.STRING,
                 ValueTypeString.ValueString.of("abc"));
         int idString = getVariableFacade(helper.getLevel(), variableString).getId();
@@ -574,7 +575,7 @@ public class GameTestsExpressions {
 
     @GameTest(template = TEMPLATE_EMPTY)
     public void testLogicProgrammerTypeError(GameTestHelper helper) {
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack variableString = createVariableForValue(helper.getLevel(), ValueTypes.STRING,
                 ValueTypeString.ValueString.of("abc"));
 
@@ -664,7 +665,7 @@ public class GameTestsExpressions {
         display(helper, original.copy());
 
         // Copy the source panel and paste it onto the target panel
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack wrench = GameTestsWrenchConfig.createWrench(ItemWrench.Mode.CONFIG);
         // The wrench occupies the selected hotbar slot, so it must be given before the blank variable card
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);

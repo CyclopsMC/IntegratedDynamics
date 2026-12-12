@@ -37,7 +37,6 @@ import org.cyclops.cyclopscore.recipe.type.IInventoryFluid;
 import org.cyclops.cyclopscore.recipe.type.InventoryFluid;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.RegistryEntries;
-import org.cyclops.integrateddynamics.core.helper.FluidHelpers;
 import org.cyclops.integrateddynamics.core.recipe.handler.RecipeHandlerDryingBasin;
 import org.cyclops.integrateddynamics.core.recipe.type.RecipeDryingBasin;
 
@@ -214,7 +213,7 @@ public class BlockEntityDryingBasin extends CyclopsBlockEntity {
             super.update(level, pos, blockState, blockEntity);
 
             Optional<RecipeHolder<RecipeDryingBasin>> currentRecipe = blockEntity.getCurrentRecipe();
-            if (!blockEntity.getTank().isEmpty() && FluidHelpers.getTemperature(blockEntity.getTank().getFluid().getFluid()) >= WOOD_IGNITION_TEMPERATURE) {
+            if (!blockEntity.getTank().isEmpty() && IModHelpersNeoForge.get().getFluidHelpers().getTemperature(blockEntity.getTank().getFluid().getFluid()) >= WOOD_IGNITION_TEMPERATURE) {
                 blockEntity.setFire(blockEntity.getFire() + 1);
                 if (blockEntity.getFire() >= 100) {
                     level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());

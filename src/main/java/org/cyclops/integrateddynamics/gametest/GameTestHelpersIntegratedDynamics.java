@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.Pair;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.cyclopscore.inventory.SimpleInventory;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.RegistryEntries;
@@ -61,14 +62,6 @@ import java.util.function.Supplier;
  * @author rubensworks
  */
 public class GameTestHelpersIntegratedDynamics {
-
-    public static Player makeMockPlayer(GameTestHelper helper, GameType gameType) {
-        Player player = helper.makeMockPlayer(gameType);
-        // Living entities spawn with a random yaw, which breaks ray traces from the player
-        player.setYRot(0);
-        player.setXRot(0);
-        return player;
-    }
 
     public static void assertValueEqual(GameTestHelper helper, IValue value1, IValue value2) {
         if (!Objects.equals(value1, value2)) {
@@ -137,7 +130,7 @@ public class GameTestHelpersIntegratedDynamics {
     }
 
     public static void placeVariableInWriter(GameTestHelper helper, Level level, PartPos partPos, final IAspectWrite<?, ?> aspect, ItemStack variableAspect) {
-        placeVariableInWriter(helper, level, partPos, aspect, variableAspect, makeMockPlayer(helper, GameType.SURVIVAL));
+        placeVariableInWriter(helper, level, partPos, aspect, variableAspect, GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL));
     }
 
     public static void placeVariableInWriter(GameTestHelper helper, Level level, PartPos partPos, final IAspectWrite<?, ?> aspect, ItemStack variableAspect, @Nullable Player player) {

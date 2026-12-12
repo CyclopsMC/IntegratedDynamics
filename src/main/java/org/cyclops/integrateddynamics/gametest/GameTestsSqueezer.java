@@ -15,6 +15,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.cyclops.cyclopscore.datastructure.Wrapper;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.blockentity.BlockEntitySqueezer;
 
@@ -52,7 +53,7 @@ public class GameTestsSqueezer {
         BlockEntitySqueezer machine = helper.getBlockEntity(POS, BlockEntitySqueezer.class);
 
         // Player right-clicks empty squeezer with a single item
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 1));
 
         BlockState blockState = helper.getLevel().getBlockState(helper.absolutePos(POS));
@@ -71,7 +72,7 @@ public class GameTestsSqueezer {
         BlockEntitySqueezer machine = helper.getBlockEntity(POS, BlockEntitySqueezer.class);
 
         // Player right-clicks empty squeezer with a stack of 5 items
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 5));
 
         BlockState blockState = helper.getLevel().getBlockState(helper.absolutePos(POS));

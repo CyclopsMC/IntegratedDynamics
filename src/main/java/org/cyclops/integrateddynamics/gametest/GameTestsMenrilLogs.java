@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.RegistryEntries;
 
 public class GameTestsMenrilLogs {
@@ -54,7 +55,7 @@ public class GameTestsMenrilLogs {
 
     protected void testStripsTo(GameTestHelper helper, Block log, Block stripped) {
         helper.setBlock(POS, log);
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
 
         helper.useBlock(POS, player);

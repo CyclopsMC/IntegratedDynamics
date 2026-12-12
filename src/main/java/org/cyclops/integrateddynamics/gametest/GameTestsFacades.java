@@ -12,6 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.network.INetwork;
 import org.cyclops.integrateddynamics.core.helper.CableHelpers;
@@ -30,7 +31,7 @@ public class GameTestsFacades {
         helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
 
         // Place facade as player
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStackFacade = new ItemStack(RegistryEntries.ITEM_FACADE.value());
         RegistryEntries.ITEM_FACADE.value().writeFacadeBlock(itemStackFacade, Blocks.COPPER_BLOCK.weathering().exposed().defaultBlockState());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStackFacade);
@@ -50,7 +51,7 @@ public class GameTestsFacades {
         helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
 
         // Place facade as player
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStackFacade = new ItemStack(RegistryEntries.ITEM_FACADE.value());
         RegistryEntries.ITEM_FACADE.value().writeFacadeBlock(itemStackFacade, Blocks.COPPER_BLOCK.weathering().exposed().defaultBlockState());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStackFacade);
@@ -105,7 +106,7 @@ public class GameTestsFacades {
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.SOUTH, PartTypes.REDSTONE_READER, new ItemStack(PartTypes.REDSTONE_READER.getItem()));
 
         // Place facade as player
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStackFacade = new ItemStack(RegistryEntries.ITEM_FACADE.value());
         RegistryEntries.ITEM_FACADE.value().writeFacadeBlock(itemStackFacade, Blocks.COPPER_BLOCK.weathering().exposed().defaultBlockState());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStackFacade);
@@ -125,7 +126,7 @@ public class GameTestsFacades {
         helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
 
         // Place facade as player
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStackFacade = new ItemStack(RegistryEntries.ITEM_FACADE.value());
         RegistryEntries.ITEM_FACADE.value().writeFacadeBlock(itemStackFacade, Blocks.COPPER_BLOCK.weathering().exposed().defaultBlockState());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStackFacade);

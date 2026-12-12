@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import org.apache.commons.lang3.tuple.Triple;
 import org.cyclops.cyclopscore.gametest.GameTest;
+import org.cyclops.cyclopscore.gametest.GameTestHelpers;
 import org.cyclops.cyclopscore.helper.ValueNotifierHelpers;
 import org.cyclops.cyclopscore.inventory.IValueNotifier;
 import org.cyclops.cyclopscore.inventory.SimpleInventory;
@@ -99,7 +100,7 @@ public class GameTestsAspectVariables {
      * in the same way as it is constructed when a player opens the aspect settings gui.
      */
     protected static ContainerAspectSettings openAspectSettings(GameTestHelper helper, PartPos partPos, IAspect<?, ?> aspect) {
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         AbstractContainerMenu menu = aspect.getPropertiesContainerProvider(partPos).createMenu(1, player.getInventory(), player);
         if (!(menu instanceof ContainerAspectSettings container)) {
             throw new GameTestAssertException(Component.literal("The aspect settings container could not be created"), (int) helper.getTick());
@@ -112,7 +113,7 @@ public class GameTestsAspectVariables {
      * in the same way as it is constructed when a player opens the part gui.
      */
     protected static ContainerMultipartAspects openPartGui(GameTestHelper helper, PartPos partPos, IPartType<?, ?> partType) {
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         AbstractContainerMenu menu = partType.getContainerProvider(partPos)
                 .orElseThrow(() -> new GameTestAssertException(Component.literal("The part has no gui container"), (int) helper.getTick()))
                 .createMenu(1, player.getInventory(), player);
@@ -175,7 +176,7 @@ public class GameTestsAspectVariables {
      * when a player opens the part gui, but with all value syncing recorded in-memory.
      */
     protected static RecordingContainerPartWriter openPartGuiWriter(GameTestHelper helper, PartPos partPos) {
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         Triple<IPartContainer, PartTypeBase, PartTarget> data = PartHelpers.getContainerPartConstructionData(partPos);
         IPartStateWriter partState = (IPartStateWriter) data.getLeft().getPartState(data.getRight().getCenter().getSide());
         return new RecordingContainerPartWriter(1, player.getInventory(), partState.getInventory(),
@@ -1051,7 +1052,7 @@ public class GameTestsAspectVariables {
                 createVariableForValue(helper.getLevel(), ValueTypes.INTEGER, ValueTypeInteger.ValueInteger.of(2)));
 
         // Remove the part with a pickaxe
-        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
+        Player player = GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove part!
         GameTestsOffsets.facePlayerToPart(player, partPos);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
@@ -1124,7 +1125,7 @@ public class GameTestsAspectVariables {
         }
 
         // Page to the last property, as the gui does when the player presses the next button
-        container.clickMenuButton(GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL), propertyCount - 1);
+        container.clickMenuButton(GameTestHelpers.makeMockPlayer(helper, GameType.SURVIVAL), propertyCount - 1);
         helper.assertFalse(container.slots.get(0).isActive(), "Only the active property slot may be visible");
         helper.assertTrue(container.slots.get(propertyCount - 1).isActive(), "The active property slot must be visible");
 
