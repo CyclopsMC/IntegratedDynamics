@@ -19,7 +19,6 @@ public class EntityItemTargettedConfig extends EntityConfigCommon<IntegratedDyna
                 "item_targetted",
                 eConfig -> EntityType.Builder.<EntityItemTargetted>of(EntityItemTargetted::new, MobCategory.MISC)
                         .fireImmune()
-                        .setShouldReceiveVelocityUpdates(true)
                         .sized(0.25F, 0.25F)
         );
     }

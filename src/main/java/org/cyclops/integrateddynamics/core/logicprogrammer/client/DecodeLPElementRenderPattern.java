@@ -60,7 +60,7 @@ public class DecodeLPElementRenderPattern extends RenderPattern<DecodeLPElement,
     @Override
     public void renderBg(GuiGraphicsExtractor guiGraphics, int guiLeft, int guiTop, TextureManager textureManager, Font fontRenderer, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, guiLeft, guiTop, textureManager, fontRenderer, partialTicks, mouseX, mouseY);
-        textField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        textField.extractRenderState(guiGraphics);
 
         // Below the text field, show what the pasted value is, why it is invalid, or what to do
         int centerX = guiLeft + getX() + getWidth() / 2;

@@ -55,7 +55,7 @@ public record RecipeDisplayDryingBasin(
     public SlotDisplay result() {
         if (outputItem() == SlotDisplay.Empty.INSTANCE) {
             FluidStack fluidStack = outputFluid();
-            return new SlotDisplay.ItemSlotDisplay(outputFluid().getFluidType().getBucket(fluidStack).getItem());
+            return new SlotDisplay.ItemSlotDisplay(outputFluid().getFluid().getBucket(fluidStack).getItem());
         }
         return outputItem();
     }

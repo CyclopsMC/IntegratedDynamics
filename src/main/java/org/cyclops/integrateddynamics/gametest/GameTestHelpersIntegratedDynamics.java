@@ -62,6 +62,14 @@ import java.util.function.Supplier;
  */
 public class GameTestHelpersIntegratedDynamics {
 
+    public static Player makeMockPlayer(GameTestHelper helper, GameType gameType) {
+        Player player = helper.makeMockPlayer(gameType);
+        // Living entities spawn with a random yaw, which breaks ray traces from the player
+        player.setYRot(0);
+        player.setXRot(0);
+        return player;
+    }
+
     public static void assertValueEqual(GameTestHelper helper, IValue value1, IValue value2) {
         if (!Objects.equals(value1, value2)) {
             throw new GameTestAssertException(Component.literal(String.format("Value %s does not equal value %s", value1, value2)), (int) helper.getTick());
@@ -129,7 +137,7 @@ public class GameTestHelpersIntegratedDynamics {
     }
 
     public static void placeVariableInWriter(GameTestHelper helper, Level level, PartPos partPos, final IAspectWrite<?, ?> aspect, ItemStack variableAspect) {
-        placeVariableInWriter(helper, level, partPos, aspect, variableAspect, helper.makeMockPlayer(GameType.SURVIVAL));
+        placeVariableInWriter(helper, level, partPos, aspect, variableAspect, makeMockPlayer(helper, GameType.SURVIVAL));
     }
 
     public static void placeVariableInWriter(GameTestHelper helper, Level level, PartPos partPos, final IAspectWrite<?, ?> aspect, ItemStack variableAspect, @Nullable Player player) {

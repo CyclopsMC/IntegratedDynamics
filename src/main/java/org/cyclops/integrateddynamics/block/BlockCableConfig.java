@@ -1,6 +1,6 @@
 package org.cyclops.integrateddynamics.block;
 
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import org.cyclops.cyclopscore.config.ConfigurablePropertyCommon;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockClientConfig;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockConfigCommon;
@@ -24,7 +24,7 @@ public class BlockCableConfig extends BlockConfigCommon<IntegratedDynamics> {
                 (eConfig, properties) -> new BlockCable(properties
                         .strength(BlockCable.BLOCK_HARDNESS)
                         .forceSolidOn()
-                        .sound(SoundType.METAL)
+                        .sound(BlockSoundSets.METAL)
                         .isRedstoneConductor((blockState, world, pos) -> false)),
                 (eConfig, block) -> new ItemBlockCable(block, eConfig.createDefaultItemProperties())
         );

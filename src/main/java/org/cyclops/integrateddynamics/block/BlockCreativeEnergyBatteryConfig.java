@@ -3,7 +3,7 @@ package org.cyclops.integrateddynamics.block;
 import com.google.common.collect.Lists;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -28,7 +28,7 @@ public class BlockCreativeEnergyBatteryConfig extends BlockConfigCommon<Integrat
                 IntegratedDynamics._instance,
                 "energy_battery_creative",
                 (eConfig, properties) -> new BlockCreativeEnergyBattery(properties
-                        .sound(SoundType.METAL)
+                        .sound(BlockSoundSets.METAL)
                         .strength(2.0F, 5.0F)),
                 (eConfig, block) -> new ItemBlockEnergyContainerAutoSupply(block,
                         eConfig.createDefaultItemProperties()

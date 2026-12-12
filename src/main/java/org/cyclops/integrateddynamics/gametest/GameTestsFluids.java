@@ -35,7 +35,7 @@ public class GameTestsFluids {
 
         // Place a solid block where the fluid is using a player with an ItemStack,
         // which triggers the replaceable check
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack dirtStack = new ItemStack(Items.DIRT);
         player.setItemInHand(InteractionHand.MAIN_HAND, dirtStack);
         helper.placeAt(player, dirtStack, POS.south(), Direction.NORTH);
@@ -81,7 +81,7 @@ public class GameTestsFluids {
 
         // Place a solid block where the fluid is using a player with an ItemStack,
         // which triggers the replaceable check
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack dirtStack = new ItemStack(Items.DIRT);
         player.setItemInHand(InteractionHand.MAIN_HAND, dirtStack);
         helper.placeAt(player, dirtStack, POS.south(), Direction.NORTH);

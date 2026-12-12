@@ -376,7 +376,7 @@ public class ExpressionTextField {
     private int getIndexAtPoint(double x, double y) {
         String value = text.value();
         int[] lines = text.getLines();
-        int line = Mth.clamp(Mth.floor(y / LINE_HEIGHT) + scroll, 0, lines.length / 2 - 1);
+        int line = clamp(Mth.floor(y / LINE_HEIGHT) + scroll, 0, lines.length / 2 - 1);
         int begin = lines[line * 2];
         int end = lines[line * 2 + 1];
         int charRight = 0;
@@ -403,7 +403,7 @@ public class ExpressionTextField {
     private int getCursorAtPoint(double x, double y) {
         String value = text.value();
         int[] lines = text.getLines();
-        int line = Mth.clamp(Mth.floor(y / LINE_HEIGHT) + scroll, 0, lines.length / 2 - 1);
+        int line = clamp(Mth.floor(y / LINE_HEIGHT) + scroll, 0, lines.length / 2 - 1);
         int end = lines[line * 2 + 1];
         int charLeft = 0;
         for (int i = lines[line * 2]; i < end; i++) {
@@ -417,7 +417,7 @@ public class ExpressionTextField {
     }
 
     public void scroll(double amount) {
-        scroll = Mth.clamp(scroll - (int) Math.signum(amount), 0, getMaxScroll());
+        scroll = clamp(scroll - (int) Math.signum(amount), 0, getMaxScroll());
     }
 
     /**
@@ -610,7 +610,7 @@ public class ExpressionTextField {
         if (!isInCompletions(x, y)) {
             return false;
         }
-        int row = Mth.clamp(Mth.floor((y - completionsBox[1] - 1) / LINE_HEIGHT), 0, COMPLETION_ROWS - 1);
+        int row = clamp(Mth.floor((y - completionsBox[1] - 1) / LINE_HEIGHT), 0, COMPLETION_ROWS - 1);
         acceptCompletion(Math.min(completionsFirst + row, completions.size() - 1));
         return true;
     }
@@ -626,7 +626,7 @@ public class ExpressionTextField {
         if (!isInCompletions(x, y)) {
             return false;
         }
-        completionIndex = Mth.clamp(completionIndex - (int) Math.signum(amount), 0, completions.size() - 1);
+        completionIndex = clamp(completionIndex - (int) Math.signum(amount), 0, completions.size() - 1);
         return true;
     }
 
@@ -717,6 +717,11 @@ public class ExpressionTextField {
         return Component.translatable(type.getTranslationKey()).withStyle(type.getDisplayColorFormat());
     }
 
+    // Unlike Math.clamp, tolerates max < min (e.g. when there are no completions).
+    private static int clamp(int value, int min, int max) {
+        return Math.min(Math.max(value, min), max);
+    }
+
     private int getMaxScroll() {
         return Math.max(0, text.getLineCount() - visibleLines);
     }
@@ -747,7 +752,7 @@ public class ExpressionTextField {
     public void render(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, int[] colors, int[] backgrounds,
                        int mark, int markEnd, int markColor) {
         visibleLines = Math.max(1, height / LINE_HEIGHT);
-        scroll = Mth.clamp(scroll, 0, getMaxScroll());
+        scroll = clamp(scroll, 0, getMaxScroll());
         String value = text.value();
         int[] selection = text.getSelection();
         int[] lines = text.getLines();
@@ -799,7 +804,7 @@ public class ExpressionTextField {
         int cursorLine = text.getLineAtCursor();
         if (focused && (Util.getMillis() - lastInput) / 500 % 2 == 0 && cursorLine >= scroll && cursorLine < scroll + visibleLines) {
             int lineBegin = lines[cursorLine * 2];
-            int cursor = Mth.clamp(text.cursor(), lineBegin, lines[cursorLine * 2 + 1]);
+            int cursor = clamp(text.cursor(), lineBegin, lines[cursorLine * 2 + 1]);
             int caretX = x + font.width(value.substring(lineBegin, cursor));
             int caretY = y + (cursorLine - scroll) * LINE_HEIGHT;
             guiGraphics.fill(caretX, caretY - 1, caretX + 1, caretY + LINE_HEIGHT - 1, COLOR_CARET);
@@ -844,7 +849,7 @@ public class ExpressionTextField {
         }
         String value = text.value();
         int[] lines = text.getLines();
-        position = Mth.clamp(position, 0, value.length());
+        position = clamp(position, 0, value.length());
         // The rows of the line of the error, which can be wrapped over several
         int lineStart = value.lastIndexOf('\n', position - 1) + 1;
         int lineEnd = value.indexOf('\n', position);
@@ -1006,10 +1011,10 @@ public class ExpressionTextField {
         }
         int lineBegin = lines[line * 2];
         int lineY = y + (line - scroll) * LINE_HEIGHT;
-        int nameX = x + font.width(value.substring(lineBegin, Mth.clamp(completionsStart, lineBegin, lines[line * 2 + 1])));
+        int nameX = x + font.width(value.substring(lineBegin, clamp(completionsStart, lineBegin, lines[line * 2 + 1])));
 
         int rows = Math.min(COMPLETION_ROWS, completions.size());
-        completionsFirst = Mth.clamp(completionIndex - rows / 2, 0, completions.size() - rows);
+        completionsFirst = clamp(completionIndex - rows / 2, 0, completions.size() - rows);
         int width = 0;
         for (Completion completion : completions) {
             width = Math.max(width, font.width(completion.name()) + 6 + font.width(completion.detail()));

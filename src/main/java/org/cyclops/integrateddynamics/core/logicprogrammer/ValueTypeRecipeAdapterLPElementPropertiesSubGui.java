@@ -183,14 +183,14 @@ public abstract class ValueTypeRecipeAdapterLPElementPropertiesSubGui<E extends 
 
         drawSlot(guiGraphics, getX() + guiLeft + 116, getY() + guiTop + 2);
 
-        this.inputNbt.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        this.inputNbt.extractRenderState(guiGraphics);
         guiGraphics.text(fontRenderer, IModHelpers.get().getL10NHelpers().localize(L10NValues.GUI_RECIPE_STRICTNBT), guiLeft + getX() + 24, guiTop + getY() + 3, ARGB.opaque(0), false);
-        this.inputReusable.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        this.inputReusable.extractRenderState(guiGraphics);
         guiGraphics.text(fontRenderer, IModHelpers.get().getL10NHelpers().localize(L10NValues.GUI_RECIPE_REUSABLE), guiLeft + getX() + 24, guiTop + getY() + 13, ARGB.opaque(0), false);
-        this.inputTags.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        this.inputTags.extractRenderState(guiGraphics);
         guiGraphics.text(fontRenderer, IModHelpers.get().getL10NHelpers().localize(L10NValues.GUI_RECIPE_TAGVARIANTS), guiLeft + getX() + 24, guiTop + getY() + 23, ARGB.opaque(0), false);
-        this.inputSave.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-        this.inputTagsDropdown.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        this.inputSave.extractRenderState(guiGraphics);
+        this.inputTagsDropdown.extractRenderState(guiGraphics);
     }
 
     @Override

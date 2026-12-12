@@ -12,7 +12,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.block.cable.ICableFakeable;
@@ -104,9 +104,9 @@ public class ItemBlockCable extends BlockItem {
     @SuppressWarnings("deprecation")
     public static void playPlaceSound(Level world, BlockPos pos) {
         Block block = RegistryEntries.BLOCK_CABLE.get();
-        SoundType soundType = block.defaultBlockState().getSoundType();
-        world.playLocalSound((double) ((float) pos.getX() + 0.5F), (double) ((float) pos.getY() + 0.5F), (double) ((float) pos.getZ() + 0.5F),
-                soundType.getPlaceSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F, false);
+        BlockSoundSet soundSet = block.defaultBlockState().getSounds(world, pos, null);
+        soundSet.placeSound().ifPresent(placeSound -> world.playLocalSound((double) ((float) pos.getX() + 0.5F), (double) ((float) pos.getY() + 0.5F), (double) ((float) pos.getZ() + 0.5F),
+                placeSound.value(), SoundSource.BLOCKS, (soundSet.volume() + 1.0F) / 2.0F, soundSet.pitch() * 0.8F, false));
     }
 
     public static void playBreakSound(Level world, BlockPos pos, BlockState blockState) {

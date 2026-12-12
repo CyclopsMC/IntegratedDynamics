@@ -163,11 +163,10 @@ public class LabelsWorldStorage extends WorldStorage<LabelsWorldStorage> {
         public Access(ModBaseNeoForge<?> mod) {
             super(new SavedDataType<LabelsWorldStorage>(
                     Identifier.fromNamespaceAndPath(mod.getModId(), "labels"),
-                    (ctx) -> new LabelsWorldStorage(Maps.newHashMap()),
-                    ctx -> RecordCodecBuilder.create(instance -> instance.group(
-                            RecordCodecBuilder.point(ctx.getLevel()),
+                    () -> new LabelsWorldStorage(Maps.newHashMap()),
+                    RecordCodecBuilder.create(instance -> instance.group(
                             NeoForgeExtraCodecs.unboundedMapAsList("k", Codec.INT, "v", Codec.STRING).fieldOf("counters").forGetter(data -> data.getLabels())
-                    ).apply(instance, (level, labels) -> new LabelsWorldStorage(labels)))
+                    ).apply(instance, LabelsWorldStorage::new))
             ), mod);
             NeoForge.EVENT_BUS.register(this);
         }

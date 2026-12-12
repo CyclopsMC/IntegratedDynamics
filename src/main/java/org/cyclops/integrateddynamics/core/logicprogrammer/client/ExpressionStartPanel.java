@@ -125,7 +125,7 @@ public class ExpressionStartPanel {
             return true;
         }
         for (AbstractWidget button : buttons.getAll()) {
-            if (button.visible && button.mouseClicked(evt, isDoubleClick)) {
+            if (button.isVisible() && button.mouseClicked(evt, isDoubleClick)) {
                 return true;
             }
         }
@@ -200,7 +200,7 @@ public class ExpressionStartPanel {
         buttons.layout(guiLeft, guiTop);
         buttons.addParameter.setPosition(guiLeft + PANEL_X, guiTop + PARAMS_Y);
         for (AbstractWidget button : buttons.getAll()) {
-            button.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            button.extractRenderState(guiGraphics);
         }
 
         // The text box, as in the panel of an expression

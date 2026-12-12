@@ -76,7 +76,7 @@ public class GameTestsDryingBasin {
         BlockEntityDryingBasin machine = helper.getBlockEntity(POS, BlockEntityDryingBasin.class);
 
         // Player right-clicks empty basin with a single item
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 1));
 
         BlockState blockState = helper.getLevel().getBlockState(helper.absolutePos(POS));
@@ -95,7 +95,7 @@ public class GameTestsDryingBasin {
         BlockEntityDryingBasin machine = helper.getBlockEntity(POS, BlockEntityDryingBasin.class);
 
         // Player right-clicks empty basin with a stack of 5 items
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 5));
 
         BlockState blockState = helper.getLevel().getBlockState(helper.absolutePos(POS));

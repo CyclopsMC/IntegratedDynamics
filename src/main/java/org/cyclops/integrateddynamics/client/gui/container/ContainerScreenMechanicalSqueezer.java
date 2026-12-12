@@ -47,8 +47,8 @@ public class ContainerScreenMechanicalSqueezer extends ContainerScreenMechanical
                 createServerPressable(ContainerMechanicalSqueezer.BUTTON_TOGGLE_FLUID_EJECT, (button) -> {}),imageArrowDownDisabled));
     }
 
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
         // Update the image in the fluid eject toggle button
         buttonToggleFluidEject.setImage(getMenu().isAutoEjectFluids()
@@ -71,8 +71,10 @@ public class ContainerScreenMechanicalSqueezer extends ContainerScreenMechanical
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        super.extractLabels(guiGraphics);
 
         drawEnergyBarTooltip(guiGraphics, 8, 16, 18, 60, mouseX, mouseY);
         drawFluidTankTooltip(guiGraphics, getMenu().getFluidStack(), getMenu().getFluidCapacity(), 150, 10, 18, 60, mouseX, mouseY);

@@ -151,8 +151,8 @@ public class ContainerScreenPartOffset<T extends ContainerPartOffset> extends Co
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
         guiGraphics.text(font, Component.translatable("gui.integrateddynamics.part_offsets"), this.titleLabelX, this.titleLabelY, ARGB.opaque(4210752), false);
 
@@ -160,9 +160,9 @@ public class ContainerScreenPartOffset<T extends ContainerPartOffset> extends Co
         guiGraphics.text(font, "Y", leftPos + 99 + 5, topPos + 19, ARGB.opaque(0), false);
         guiGraphics.text(font, "Z", leftPos + 153 + 5, topPos + 19, ARGB.opaque(0), false);
 
-        numberFieldX.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-        numberFieldY.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-        numberFieldZ.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        numberFieldX.extractRenderState(guiGraphics);
+        numberFieldY.extractRenderState(guiGraphics);
+        numberFieldZ.extractRenderState(guiGraphics);
 
         for (int i = 0; i < 3; i++) {
             int x = leftPos + 64 + i * 54;
@@ -178,7 +178,9 @@ public class ContainerScreenPartOffset<T extends ContainerPartOffset> extends Co
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         if (isHovering(0, 0, 90, 18, mouseX, mouseY)) {
             List<Component> lines = Lists.newArrayList(
                     Component.translatable("gui.integrateddynamics.partoffset.offsets"),

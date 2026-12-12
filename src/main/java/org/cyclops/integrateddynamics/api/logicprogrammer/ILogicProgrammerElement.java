@@ -62,7 +62,7 @@ public interface ILogicProgrammerElement<S extends ISubGuiBox, G extends Screen,
     }
 
     public static Slot createSlotDefault(ILogicProgrammerElement logicProgrammerElement, Container temporaryInputSlots, int slotId, int x, int y) {
-        SlotExtended slot = new SlotExtended(temporaryInputSlots, slotId, x, y) {
+        SlotExtended slot = new SlotExtended(temporaryInputSlots, slotId, x, y, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return logicProgrammerElement.isItemValidForSlot(slotId, itemStack);

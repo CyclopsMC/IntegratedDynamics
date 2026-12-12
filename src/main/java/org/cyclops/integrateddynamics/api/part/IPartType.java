@@ -490,8 +490,7 @@ public interface IPartType<P extends IPartType<P, S>, S extends IPartState<P>> e
 
     /**
      * Called when a neighbouring block is updated, more specifically when
-     * {@link Block#neighborChanged(BlockState, Level, BlockPos, Block, Orientation, boolean)},
-     * {@link Block#onNeighborChange(BlockState, LevelReader, BlockPos, BlockPos)}
+     * {@link Block#neighborChanged(BlockState, Level, BlockPos, Block, Orientation, boolean)}
      * or {@link Block#updateShape(BlockState, LevelReader, ScheduledTickAccess, BlockPos, Direction, BlockPos, BlockState, RandomSource)} is called.
      *
      * @param network     The network to update in.

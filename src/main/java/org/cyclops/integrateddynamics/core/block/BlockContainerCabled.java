@@ -1,6 +1,7 @@
 package org.cyclops.integrateddynamics.core.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -84,11 +85,9 @@ public abstract class BlockContainerCabled extends BlockWithEntity {
     }
 
     @Override
-    public void onNeighborChange(BlockState state, LevelReader world, BlockPos pos, BlockPos neighbor) {
-        super.onNeighborChange(state, world, pos, neighbor);
-        if (world instanceof Level) {
-            NetworkHelpers.onElementProviderBlockNeighborChange((Level) world, pos, null);
-        }
+    public boolean handlesAnalogSignal(BlockState state, LevelReader level, BlockPos pos, Direction side, boolean indirect) {
+        // Triggers neighborChanged when an adjacent block entity's contents change
+        return !indirect;
     }
 
     @Override

@@ -37,6 +37,7 @@ import org.cyclops.cyclopscore.recipe.type.IInventoryFluid;
 import org.cyclops.cyclopscore.recipe.type.InventoryFluid;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.RegistryEntries;
+import org.cyclops.integrateddynamics.core.helper.FluidHelpers;
 import org.cyclops.integrateddynamics.core.recipe.handler.RecipeHandlerDryingBasin;
 import org.cyclops.integrateddynamics.core.recipe.type.RecipeDryingBasin;
 
@@ -213,7 +214,7 @@ public class BlockEntityDryingBasin extends CyclopsBlockEntity {
             super.update(level, pos, blockState, blockEntity);
 
             Optional<RecipeHolder<RecipeDryingBasin>> currentRecipe = blockEntity.getCurrentRecipe();
-            if (!blockEntity.getTank().isEmpty() && blockEntity.getTank().getFluid().getFluid().getFluidType().getTemperature(blockEntity.getTank().getFluid()) >= WOOD_IGNITION_TEMPERATURE) {
+            if (!blockEntity.getTank().isEmpty() && FluidHelpers.getTemperature(blockEntity.getTank().getFluid().getFluid()) >= WOOD_IGNITION_TEMPERATURE) {
                 blockEntity.setFire(blockEntity.getFire() + 1);
                 if (blockEntity.getFire() >= 100) {
                     level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
@@ -276,8 +277,7 @@ public class BlockEntityDryingBasin extends CyclopsBlockEntity {
         public void tick(Level level, BlockPos pos, BlockState blockState, BlockEntityDryingBasin blockEntity) {
             if(blockEntity.getProgress() > 0 && level.getRandom().nextInt(5) == 0) {
                 if(!blockEntity.getTank().isEmpty()) {
-                    BlockState blockStateFluid = blockEntity.getTank().getFluid().getFluid().getFluidType().getBlockForFluidState(level, pos,
-                            blockEntity.getTank().getFluid().getFluid().defaultFluidState());
+                    BlockState blockStateFluid = blockEntity.getTank().getFluid().getFluid().defaultFluidState().createLegacyBlock();
                     if(blockStateFluid != null) {
                         level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, blockStateFluid),
                                 pos.getX() + Math.random() * 0.8D + 0.1D, pos.getY() + Math.random() * 0.1D + 0.9D,

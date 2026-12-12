@@ -259,28 +259,30 @@ public class ContainerScreenPartSettings<T extends ContainerPartSettings> extend
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         if (isFieldUpdateIntervalEnabled()) {
             guiGraphics.text(font, IModHelpers.get().getL10NHelpers().localize("gui.integrateddynamics.partsettings.update_interval"), leftPos + 8, topPos + getFieldUpdateIntervalY() + 3, ARGB.opaque(0), false);
-            numberFieldUpdateInterval.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            numberFieldUpdateInterval.extractRenderState(guiGraphics);
         }
         if (isFieldPriorityEnabled()) {
             guiGraphics.text(font, IModHelpers.get().getL10NHelpers().localize("gui.integrateddynamics.partsettings.priority"), leftPos + 8, topPos + getFieldPriorityY() + 3, ARGB.opaque(0), false);
-            numberFieldPriority.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            numberFieldPriority.extractRenderState(guiGraphics);
         }
         if (isFieldChannelEnabled()) {
             guiGraphics.text(font, IModHelpers.get().getL10NHelpers().localize("gui.integrateddynamics.partsettings.channel"), leftPos + 8, topPos + getFieldChannelY() + 3, isChannelEnabled() ? ARGB.opaque(0) : IModHelpers.get().getBaseHelpers().RGBAToInt(100, 100, 100, 255), false);
-            numberFieldChannel.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            numberFieldChannel.extractRenderState(guiGraphics);
         }
         if (isFieldSideEnabled()) {
             guiGraphics.text(font, IModHelpers.get().getL10NHelpers().localize("gui.integrateddynamics.partsettings.side"), leftPos + 8, topPos + getFieldSideY() + 3, ARGB.opaque(0), false);
-            dropdownFieldSide.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            dropdownFieldSide.extractRenderState(guiGraphics);
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         // super.drawGuiContainerForegroundLayer(matrixStack, mouseX, mouseY);
         if (!isChannelEnabled()) {
             IModHelpers.get().getGuiHelpers().renderTooltip(this, guiGraphics, 8, getFieldChannelY() + 3, 100, 20, mouseX, mouseY,

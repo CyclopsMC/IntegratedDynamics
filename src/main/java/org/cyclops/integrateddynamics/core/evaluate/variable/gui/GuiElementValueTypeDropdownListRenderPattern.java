@@ -79,7 +79,7 @@ public class GuiElementValueTypeDropdownListRenderPattern<T, S extends ISubGuiBo
     public void renderBg(GuiGraphicsExtractor guiGraphics, int guiLeft, int guiTop, TextureManager textureManager, Font fontRenderer, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, guiLeft, guiTop, textureManager, fontRenderer, partialTicks, mouseX, mouseY);
         // Textbox
-        searchField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        searchField.extractRenderState(guiGraphics);
     }
 
     @Override

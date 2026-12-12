@@ -24,8 +24,8 @@ public class BlockEntityDryingBasinConfig extends BlockEntityConfigCommon<BlockE
     }
 
     @Override
-    public void onRegistered() {
-        super.onRegistered();
+    public void onRegistryRegistered() {
+        super.onRegistryRegistered();
         if (getMod().getModHelpers().getMinecraftHelpers().isClientSide()) {
             new BlockEntityDryingBasinConfigClient().onRegistered(this);
         }

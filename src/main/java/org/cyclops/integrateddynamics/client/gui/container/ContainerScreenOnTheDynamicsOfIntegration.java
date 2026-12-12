@@ -74,12 +74,12 @@ public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<Co
 
     @Override
     public void playPageFlipSound(SoundManager soundHandler) {
-        soundHandler.play(SimpleSoundInstance.forUI(RegistryEntries.SOUNDEVENT_EFFECT_PAGE_FLIPSINGLE, 1.0F));
+        soundHandler.play(SimpleSoundInstance.forUI(RegistryEntries.SOUNDEVENT_EFFECT_PAGE_FLIPSINGLE));
     }
 
     @Override
     public void playPagesFlipSound(SoundManager soundHandler) {
-        soundHandler.play(SimpleSoundInstance.forUI(RegistryEntries.SOUNDEVENT_EFFECT_PAGE_FLIPMULTIPLE, 1.0F));
+        soundHandler.play(SimpleSoundInstance.forUI(RegistryEntries.SOUNDEVENT_EFFECT_PAGE_FLIPMULTIPLE));
     }
 
     @Override

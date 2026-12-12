@@ -398,7 +398,7 @@ public class ValueTypeRecipeLPElement extends ValueTypeLPElementBase<ValueTypeRe
 
     @Override
     public Slot createSlot(Container temporaryInputSlots, int slotId, int x, int y) {
-        SlotExtended slot = new SlotExtended(temporaryInputSlots, slotId, x, y) {
+        SlotExtended slot = new SlotExtended(temporaryInputSlots, slotId, x, y, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return ValueTypeRecipeLPElement.this.isItemValidForSlot(slotId, itemStack);
@@ -580,7 +580,7 @@ public class ValueTypeRecipeLPElement extends ValueTypeLPElementBase<ValueTypeRe
 
     private void loadInputFluid(IRecipeDefinition recipe) {
         loadFirstInput(recipe, IngredientComponent.FLUIDSTACK).ifPresent(fluidStack -> {
-            this.inputFluid = fluidStack.getFluid().getFluidType().getBucket(fluidStack);
+            this.inputFluid = fluidStack.getFluid().getBucket(fluidStack);
             this.inputFluidAmount = Integer.toString(fluidStack.getAmount());
         });
     }
@@ -612,7 +612,7 @@ public class ValueTypeRecipeLPElement extends ValueTypeLPElementBase<ValueTypeRe
 
     private void loadOutputFluid(IRecipeDefinition recipe) {
         loadFirstOutput(recipe, IngredientComponent.FLUIDSTACK).ifPresent(fluidStack -> {
-            this.outputFluid = fluidStack.getFluid().getFluidType().getBucket(fluidStack);
+            this.outputFluid = fluidStack.getFluid().getBucket(fluidStack);
             this.outputFluidAmount = Integer.toString(fluidStack.getAmount());
         });
     }

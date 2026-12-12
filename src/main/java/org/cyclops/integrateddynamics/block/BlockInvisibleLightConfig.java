@@ -1,7 +1,7 @@
 package org.cyclops.integrateddynamics.block;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.PushReaction;
 import org.cyclops.cyclopscore.config.ConfigurablePropertyCommon;
 import org.cyclops.cyclopscore.config.ModConfigLocation;
@@ -17,7 +17,7 @@ import java.util.Collections;
  */
 public class BlockInvisibleLightConfig extends BlockConfigCommon<IntegratedDynamics> {
 
-    @ConfigurablePropertyCommon(category = "machine", comment = "If invisible light should act as full a block", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "machine", comment = "If invisible light should act as full a block", configLocation = ModConfigLocation.SYNCED)
     public static boolean invisibleLightBlock = true;
 
     public BlockInvisibleLightConfig() {
@@ -26,7 +26,7 @@ public class BlockInvisibleLightConfig extends BlockConfigCommon<IntegratedDynam
                 "invisible_light",
                 (eConfig, properties) -> new BlockInvisibleLight(properties
                         .strength(3.0F)
-                        .sound(SoundType.METAL)
+                        .sound(BlockSoundSets.METAL)
                         .lightLevel((blockState) -> 15)
                         .pushReaction(PushReaction.POPPED)),
                 getDefaultItemConstructor(IntegratedDynamics._instance)

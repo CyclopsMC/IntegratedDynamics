@@ -24,8 +24,8 @@ public class BlockEntitySqueezerConfig extends BlockEntityConfigCommon<BlockEnti
     }
 
     @Override
-    public void onRegistered() {
-        super.onRegistered();
+    public void onRegistryRegistered() {
+        super.onRegistryRegistered();
         if (getMod().getModHelpers().getMinecraftHelpers().isClientSide()) {
             new BlockEntitySqueezerConfigClient().onRegistered(this);
         }

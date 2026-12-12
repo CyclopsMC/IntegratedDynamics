@@ -253,8 +253,7 @@ public class NetworkHelpers {
     /**
      * This MUST be called by blocks having the {@link INetworkElementProvider} capability in
      * when a neighbouring block is updated, more specifically when
-     * {@link Block#neighborChanged(BlockState, Level, BlockPos, Block, Orientation, boolean)},
-     * {@link Block#onNeighborChange(BlockState, LevelReader, BlockPos, BlockPos)}
+     * {@link Block#neighborChanged(BlockState, Level, BlockPos, Block, Orientation, boolean)}
      * or {@link Block#updateShape(BlockState, LevelReader, ScheduledTickAccess, BlockPos, Direction, BlockPos, BlockState, RandomSource)} is called.
      *
      * @param world The world in which the neighbour was updated.

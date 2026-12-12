@@ -2,6 +2,7 @@ package org.cyclops.integrateddynamics.block;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -19,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -50,7 +50,7 @@ public class BlockCableClientConfig extends BlockClientConfig<IntegratedDynamics
         blockConfig.getMod().getModEventBus().addListener(this::onRegisterColors);
         blockConfig.getMod().getModEventBus().addListener(this::registerClientExtensions);
         blockConfig.getMod().getModEventBus().addListener(this::postTextureStitch);
-        blockConfig.getMod().getModEventBus().addListener((RegisterItemModelsEvent event) -> event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "cable"), ItemModelCable.Unbaked.MAP_CODEC));
+        blockConfig.getMod().getConfigHandler().registerToRegistry(BuiltInClientRegistries.ITEM_MODEL_TYPE, Identifier.fromNamespaceAndPath(Reference.MOD_ID, "cable"), () -> ItemModelCable.Unbaked.MAP_CODEC);
         blockConfig.getMod().getModEventBus().addListener((ModelEvent.RegisterStandalone event) -> event.register(new StandaloneModelKey<>(() -> Reference.MOD_ID + ":CableModelHack"), new StandaloneCableModel()));
     }
 

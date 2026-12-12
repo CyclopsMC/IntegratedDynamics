@@ -29,8 +29,12 @@ public class ValueObjectTypeFluidStack extends ValueObjectTypeBase<ValueObjectTy
         IValueTypeNullable<ValueObjectTypeFluidStack.ValueFluidStack> {
 
     public ValueObjectTypeFluidStack() {
-        // TODO: in next major, prefix the global interact names of operators on fluids with fluid instead of fluidstack.
         super("fluidstack", ValueObjectTypeFluidStack.ValueFluidStack.class);
+    }
+
+    @Override
+    public String getGlobalInteractNamePrefix() {
+        return "fluid";
     }
 
     @Override
@@ -92,7 +96,7 @@ public class ValueObjectTypeFluidStack extends ValueObjectTypeBase<ValueObjectTy
 
             @Override
             public ItemStack getValueAsItemStack(ValueFluidStack value) {
-                return value.getRawValue().getFluid().getFluidType().getBucket(value.getRawValue());
+                return value.getRawValue().getFluid().getBucket(value.getRawValue());
             }
         });
     }

@@ -26,9 +26,9 @@ public class ContainerVariablestore extends InventoryContainer {
     }
 
     @Override
-    public Slot createNewSlot(Container inventory, int index, int row, int column) {
+    public Slot createNewSlot(Container inventory, int index, int row, int column, Slot.Section section) {
         if(inventory instanceof Inventory) {
-            return super.createNewSlot(inventory, index, row, column);
+            return super.createNewSlot(inventory, index, row, column, section);
         }
         return new SlotVariable(inventory, index, row, column);
     }

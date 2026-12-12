@@ -1,7 +1,9 @@
 package org.cyclops.integrateddynamics.part;
 
 import com.google.common.collect.Lists;
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.WaterCurrentDownParticleOptions;
 import org.cyclops.integrateddynamics.GeneralConfig;
 import org.cyclops.integrateddynamics.api.part.aspect.IAspect;
 import org.cyclops.integrateddynamics.core.part.write.PartStateWriterBase;
@@ -49,7 +51,6 @@ public class PartTypeEffectWriter extends PartTypeWriteBase<PartTypeEffectWriter
                 Aspects.Write.Effect.createForParticle(ParticleTypes.HEART),
                 Aspects.Write.Effect.createForParticleSpell(ParticleTypes.INSTANT_EFFECT),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.ITEM_SLIME),
-                Aspects.Write.Effect.createForParticle(ParticleTypes.ITEM_SNOWBALL),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.LARGE_SMOKE),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.LAVA),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.MYCELIUM),
@@ -67,8 +68,8 @@ public class PartTypeEffectWriter extends PartTypeWriteBase<PartTypeEffectWriter
                 Aspects.Write.Effect.createForParticle(ParticleTypes.SPLASH),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.WITCH),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.BUBBLE_POP),
-                Aspects.Write.Effect.createForParticle(ParticleTypes.CURRENT_DOWN),
-                Aspects.Write.Effect.createForParticle(ParticleTypes.BUBBLE_COLUMN_UP),
+                Aspects.Write.Effect.createForParticle(WaterCurrentDownParticleOptions.DEFAULT),
+                Aspects.Write.Effect.createForParticle(BubbleColumnUpParticleOptions.HALF_POP),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.NAUTILUS),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.DOLPHIN),
                 Aspects.Write.Effect.createForParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE),

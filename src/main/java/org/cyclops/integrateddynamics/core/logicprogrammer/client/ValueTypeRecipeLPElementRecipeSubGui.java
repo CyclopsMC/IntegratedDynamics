@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -131,14 +131,14 @@ public class ValueTypeRecipeLPElementRecipeSubGui extends RenderPattern<ValueTyp
         super.renderBg(guiGraphics, guiLeft, guiTop, textureManager, fontRenderer, partialTicks, mouseX, mouseY);
 
         // Draw crafting arrow
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SubGuiBox.TEXTURE, guiLeft + getX() + 66, guiTop + getY() + 21, 0, 38, 22, 15, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, SubGuiBox.TEXTURE, guiLeft + getX() + 66, guiTop + getY() + 21, 0, 38, 22, 15, 256, 256);
 
-        inputFluidAmountBox.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        inputFluidAmountBox.extractRenderState(guiGraphics);
         guiGraphics.text(fontRenderer, IModHelpers.get().getL10NHelpers().localize(L10NValues.GENERAL_ENERGY_UNIT) + ":", guiLeft + getX() + 2, guiTop + getY() + 78, ARGB.opaque(0), false);
-        inputEnergyBox.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-        outputFluidAmountBox.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        inputEnergyBox.extractRenderState(guiGraphics);
+        outputFluidAmountBox.extractRenderState(guiGraphics);
         guiGraphics.text(fontRenderer, IModHelpers.get().getL10NHelpers().localize(L10NValues.GENERAL_ENERGY_UNIT) + ":", guiLeft + getX() + 84, guiTop + getY() + 78, ARGB.opaque(0), false);
-        outputEnergyBox.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        outputEnergyBox.extractRenderState(guiGraphics);
     }
 
     @Override

@@ -52,7 +52,7 @@ public interface IOperator {
     public default String getGlobalInteractName() {
         String globalInteractNamePrefix = this.getGlobalInteractNamePrefix() != null ?
                 this.getGlobalInteractNamePrefix() :
-                (this.getInputTypes().length > 0 ? this.getInputTypes()[0].getTypeName() : null);
+                (this.getInputTypes().length > 0 ? this.getInputTypes()[0].getGlobalInteractNamePrefix() : null);
         return globalInteractNamePrefix != null ?
                 globalInteractNamePrefix + Helpers.capitalizeString(this.getInteractName()) :
                 this.getInteractName();

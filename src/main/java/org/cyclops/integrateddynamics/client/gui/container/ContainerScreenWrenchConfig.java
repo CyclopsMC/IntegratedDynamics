@@ -6,7 +6,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -136,8 +136,8 @@ public class ContainerScreenWrenchConfig extends ContainerScreenScrolling<Contai
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
         for (ButtonCheckbox button : this.entryButtons.values()) {
             button.setX(-20);
@@ -157,7 +157,7 @@ public class ContainerScreenWrenchConfig extends ContainerScreenScrolling<Contai
             Triple<Float, Float, Float> rgb = IModHelpers.get().getBaseHelpers().intToRGB(entry.color().orElse(COLOR_NEUTRAL));
             int color = ARGB.colorFromFloat(1F, colorSmoothener(rgb.getLeft()), colorSmoothener(rgb.getMiddle()),
                     colorSmoothener(rgb.getRight()));
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + BOX_X, y, 0, getBaseYSize(),
+            guiGraphics.blit(GuiPipeline.TEXTURED, texture, x + BOX_X, y, 0, getBaseYSize(),
                     BOX_WIDTH, BOX_HEIGHT - 1, 256, 256, color);
 
             // The same item that a part gui shows for an aspect
@@ -168,7 +168,7 @@ public class ContainerScreenWrenchConfig extends ContainerScreenScrolling<Contai
 
             // In a slot of its own, so that a card looks the same here as it does inside a part
             if (!entry.icon().isEmpty()) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + SLOT_X, y + SLOT_Y,
+                guiGraphics.blit(GuiPipeline.TEXTURED, texture, x + SLOT_X, y + SLOT_Y,
                         SLOT_TEXTURE_X, SLOT_TEXTURE_Y, SLOT_SIZE, SLOT_SIZE, 256, 256);
                 guiGraphics.item(entry.icon(), x + SLOT_X + 1, y + SLOT_Y + 1);
                 guiGraphics.itemDecorations(font, entry.icon(), x + SLOT_X + 1, y + SLOT_Y + 1);
@@ -185,7 +185,7 @@ public class ContainerScreenWrenchConfig extends ContainerScreenScrolling<Contai
 
     // Everything that has to end up on top of the buttons is drawn here, as the buttons are drawn after the background
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         // The gui has no room for the usual labels, what it holds goes in the bar at the top instead,
         // shrunk when needed so that it never runs into the search field next to it
         IModHelpers.get().getRenderHelpers().drawScaledString(guiGraphics, font, this.title.getString(),
@@ -234,8 +234,12 @@ public class ContainerScreenWrenchConfig extends ContainerScreenScrolling<Contai
     // Tooltips are drawn here rather than with the rows,
     // as inside the gui they would be kept away from the wrong edge of the screen
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        extractCustomTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
+    }
+
+    private void extractCustomTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
 
         ContainerWrenchConfig container = getMenu();
         for (int i = 0; i < container.getPageSize(); i++) {

@@ -26,8 +26,8 @@ public class ContainerScreenMechanicalDryingBasin extends ContainerScreenMechani
         return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/mechanical_drying_basin.png");
     }
 
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
         // Render progress
         IModHelpers.get().getGuiHelpers().renderProgressBar(guiGraphics, getGuiTexture(), getGuiLeftTotal() + 84, getGuiTopTotal() + 31, 11, 28,
@@ -51,8 +51,10 @@ public class ContainerScreenMechanicalDryingBasin extends ContainerScreenMechani
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        super.extractLabels(guiGraphics);
 
         drawEnergyBarTooltip(guiGraphics, 8, 16, 18, 60, mouseX, mouseY);
         drawFluidTankTooltip(guiGraphics, getMenu().getInputFluidStack(), getMenu().getInputFluidCapacity(), 28, 16, 18, 60, mouseX, mouseY);

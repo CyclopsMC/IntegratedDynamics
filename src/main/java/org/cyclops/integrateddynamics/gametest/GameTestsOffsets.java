@@ -365,7 +365,7 @@ public class GameTestsOffsets {
         boolean changedOffsetReader = setOffset(posReader, new Vec3i(-2, 0, 0));
 
         // Remove redstone reader with pickaxe
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove part!
         facePlayerToPart(player, posReader);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
@@ -391,7 +391,7 @@ public class GameTestsOffsets {
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS.above()), Direction.WEST, PartTypes.REDSTONE_READER, new ItemStack(PartTypes.REDSTONE_READER.getItem()));
 
         // Remove redstone reader with pickaxe
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove part!
         facePlayerToPart(player, posReader);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
@@ -405,7 +405,7 @@ public class GameTestsOffsets {
     }
 
     public static void increaseMaxOffset(GameTestHelper helper, PartPos partPos, int offset) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_ENHANCEMENT_OFFSET.value());
         RegistryEntries.ITEM_ENHANCEMENT_OFFSET.value().setEnhancementValue(itemStack, offset);
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);

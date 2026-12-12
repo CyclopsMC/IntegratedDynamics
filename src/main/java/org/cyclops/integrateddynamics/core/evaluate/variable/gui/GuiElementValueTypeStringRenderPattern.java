@@ -68,7 +68,7 @@ public class GuiElementValueTypeStringRenderPattern<S extends ISubGuiBox, G exte
     public void renderBg(GuiGraphicsExtractor guiGraphics, int guiLeft, int guiTop, TextureManager textureManager, Font fontRenderer, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, guiLeft, guiTop, textureManager, fontRenderer, partialTicks, mouseX, mouseY);
         // Textbox
-        textField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        textField.extractRenderState(guiGraphics);
     }
 
     @Override

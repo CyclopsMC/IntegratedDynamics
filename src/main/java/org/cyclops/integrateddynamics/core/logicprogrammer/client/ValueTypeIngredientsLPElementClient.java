@@ -214,7 +214,7 @@ public class ValueTypeIngredientsLPElementClient extends ValueTypeLPElementBaseC
         @Override
         public void renderBg(GuiGraphicsExtractor guiGraphics, int guiLeft, int guiTop, TextureManager textureManager, Font fontRenderer, float partialTicks, int mouseX, int mouseY) {
             super.renderBg(guiGraphics, guiLeft, guiTop, textureManager, fontRenderer, partialTicks, mouseX, mouseY);
-            valueTypeSelector.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            valueTypeSelector.extractWidgetRenderState(guiGraphics);
         }
 
         @Override

@@ -87,7 +87,7 @@ public class GameTestsNetwork {
     @GameTest(template = TEMPLATE_EMPTY)
     public void testNetworkSingleByPlayer(GameTestHelper helper) {
         // Place cables as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.BLOCK_CABLE.value(), 4);
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
 
@@ -178,7 +178,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.offset(3, 0, 0), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.offset(1, 0, 0))).add(0.25, -1.5, -0.5));
@@ -233,7 +233,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.offset(3, 0, 0), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.OFF_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.offset(1, 0, 0))).add(0.25, -1.5, -0.5));
@@ -288,7 +288,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.offset(3, 0, 0), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.offset(1, 0, 0))).add(0.25, -1.5, -0.5));
@@ -434,7 +434,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.offset(3, 0, 0), RegistryEntries.BLOCK_CABLE.value());
 
         // And remove one cable using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove cable!
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
@@ -492,7 +492,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.offset(3, 0, 0), RegistryEntries.BLOCK_CABLE.value());
 
         // And remove one cable using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove cable!
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.OFF_HAND, itemStack);
@@ -547,7 +547,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.offset(1, 0, 1), RegistryEntries.BLOCK_CABLE.value());
 
         // Attempt to place lever as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(Items.LEVER);
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.offset(1, 0, 1).south(), Direction.NORTH);
@@ -634,7 +634,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.east())).add(-0.25, -1.5, -0.5));
@@ -680,7 +680,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove store!
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegistryEntries.ITEM_WRENCH.value()));
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -730,7 +730,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, toolStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -866,7 +866,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.east())).add(-0.25, -1.5, -0.5));
@@ -912,7 +912,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove store!
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegistryEntries.ITEM_WRENCH.value()));
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -962,7 +962,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, toolStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -1098,7 +1098,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.east())).add(-0.25, -1.5, -0.5));
@@ -1144,7 +1144,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove store!
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegistryEntries.ITEM_WRENCH.value()));
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -1193,7 +1193,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, toolStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -1329,7 +1329,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.east())).add(-0.25, -1.5, -0.5));
@@ -1375,7 +1375,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove store!
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegistryEntries.ITEM_WRENCH.value()));
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -1425,7 +1425,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, toolStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -1561,7 +1561,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.east())).add(-0.25, -1.5, -0.5));
@@ -1607,7 +1607,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove store!
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegistryEntries.ITEM_WRENCH.value()));
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -1657,7 +1657,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, toolStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -1793,7 +1793,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // And disconnect them using the wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS.east())).add(-0.25, -1.5, -0.5));
@@ -1839,7 +1839,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove store!
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegistryEntries.ITEM_WRENCH.value()));
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));
@@ -1889,7 +1889,7 @@ public class GameTestsNetwork {
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
 
         // Break variable store with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, toolStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)));

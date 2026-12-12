@@ -57,7 +57,7 @@ public class GameTestsParts {
         helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(PartTypes.REDSTONE_READER.getItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.south(), Direction.NORTH);
@@ -77,7 +77,7 @@ public class GameTestsParts {
         // No cable!
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(PartTypes.REDSTONE_READER.getItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.south(), Direction.NORTH);
@@ -118,7 +118,7 @@ public class GameTestsParts {
         // No cable!
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(PartTypes.REDSTONE_READER.getItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.north().north(), Direction.SOUTH);
@@ -145,7 +145,7 @@ public class GameTestsParts {
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.NORTH, PartTypes.REDSTONE_READER, new ItemStack(PartTypes.REDSTONE_READER.getItem()));
 
         // Remove redstone reader as player with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove part!
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegistryEntries.ITEM_WRENCH.value()));
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)).add(0.25, -1.5, -0.5));
@@ -174,7 +174,7 @@ public class GameTestsParts {
         // No cable!
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(PartTypes.REDSTONE_READER.getItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.north().north(), Direction.SOUTH);
@@ -212,7 +212,7 @@ public class GameTestsParts {
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.NORTH, PartTypes.REDSTONE_READER, new ItemStack(PartTypes.REDSTONE_READER.getItem()));
 
         // Remove redstone reader as player with pickaxe
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, toolStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)).add(0.25, -1.5, -0.5));
@@ -234,7 +234,7 @@ public class GameTestsParts {
         // No cable!
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(PartTypes.REDSTONE_READER.getItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.north().north(), Direction.SOUTH);
@@ -261,7 +261,7 @@ public class GameTestsParts {
         // No cable!
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(PartTypes.REDSTONE_READER.getItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.north().north(), Direction.SOUTH);
@@ -287,7 +287,7 @@ public class GameTestsParts {
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.NORTH, PartTypes.REDSTONE_READER, new ItemStack(PartTypes.REDSTONE_READER.getItem()));
 
         // Remove redstone reader as player with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         player.setShiftKeyDown(true); // To remove part!
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegistryEntries.ITEM_WRENCH.value()));
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)).add(0, -1.5, 0.5));
@@ -324,7 +324,7 @@ public class GameTestsParts {
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.NORTH, PartTypes.REDSTONE_READER, new ItemStack(PartTypes.REDSTONE_READER.getItem()));
 
         // Remove redstone reader as player with pickaxe
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack toolStack = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, toolStack);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)).add(0, -1.5, 0.5));
@@ -392,7 +392,7 @@ public class GameTestsParts {
         helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         PartStateReaderBase<PartTypeRedstoneReader> state = PartTypes.REDSTONE_READER.constructDefaultState();
         state.generateId();
         ItemStack partStack = PartTypes.REDSTONE_READER.getItemStack(ValueDeseralizationContext.of(helper.getLevel()), new PartPathElement(POS), state, true);
@@ -445,7 +445,7 @@ public class GameTestsParts {
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.NORTH, PartTypes.REDSTONE_READER, new ItemStack(PartTypes.REDSTONE_READER.getItem()));
 
         // Attempt to place lever as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(Items.LEVER);
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.south(), Direction.NORTH);
@@ -461,7 +461,7 @@ public class GameTestsParts {
         // No cable!
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(PartTypes.REDSTONE_READER.getItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         helper.placeAt(player, itemStack, POS.south(), Direction.NORTH);
@@ -486,7 +486,7 @@ public class GameTestsParts {
         // No cable!
 
         // Place redstone reader as player
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(PartTypes.REDSTONE_READER.getItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack.copy());
         helper.placeAt(player, itemStack.copy(), POS.south(), Direction.NORTH);

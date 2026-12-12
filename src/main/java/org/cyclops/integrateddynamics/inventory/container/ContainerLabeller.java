@@ -5,6 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.StringUtils;
 import org.cyclops.cyclopscore.inventory.ItemLocation;
@@ -34,7 +35,7 @@ public class ContainerLabeller extends ItemInventoryContainer<ItemLabeller> {
     public ContainerLabeller(int id, Inventory inventory, ItemLocation itemLocation) {
         super(RegistryEntries.CONTAINER_LABELLER.get(), id, inventory, itemLocation);
         this.temporaryInputSlots = new SimpleInventory(1, 1);
-        addSlot(new SlotExtended(temporaryInputSlots, 0, 8, 8));
+        addSlot(new SlotExtended(temporaryInputSlots, 0, 8, 8, Slot.Section.INPUT));
         this.addPlayerInventory(player.getInventory(), 8, 31);
     }
 

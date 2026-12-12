@@ -73,7 +73,7 @@ public class GameTestsValueEncoding {
     protected static ItemStack decodeIntoCard(GameTestHelper helper, String encoded) throws ValueEncodingHelpers.ValueEncodingException {
         DecodeLPElement element = new DecodeLPElement();
         element.setValue(ValueEncodingHelpers.decode(context(helper), encoded, MAX_LENGTH));
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         return element.writeElement(player, new ItemStack(RegistryEntries.ITEM_VARIABLE.get()));
     }
 

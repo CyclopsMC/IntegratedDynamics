@@ -76,7 +76,7 @@ public class ContainerPartReader<P extends IPartTypeReader<P, S>, S extends IPar
 
         this.outputSlots = new SimpleInventory(getUnfilteredItemCount(), 1);
         for(int i = 0; i < getUnfilteredItemCount(); i++) {
-            addSlot(new SlotRemoveOnly(outputSlots, i, SLOT_OUT_X, SLOT_OUT_Y + getAspectBoxHeight() * i));
+            addSlot(new SlotRemoveOnly(outputSlots, i, SLOT_OUT_X, SLOT_OUT_Y + getAspectBoxHeight() * i, Slot.Section.RESULT));
             disableSlot(i + getUnfilteredItemCount());
         }
 

@@ -28,7 +28,7 @@ public class GameTestsWrench {
                 .setValue(BlockStateProperties.FACING, barrelDirectionStart));
 
         // Right click with wrench
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = GameTestHelpersIntegratedDynamics.makeMockPlayer(helper, GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_WRENCH.value());
         player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
         InteractionResult result = itemStack.useOn(new UseOnContext(player, player.getUsedItemHand(), new BlockHitResult(Vec3.atCenterOf(POS), facingDirection, helper.absolutePos(POS), false)));

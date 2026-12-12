@@ -26,8 +26,7 @@ public enum AspectUpdateType {
     NETWORK_TICK,
     /**
      * Update its value on block neigbour changes,
-     * i.e., if {@link Block#neighborChanged(BlockState, Level, BlockPos, Block, Orientation, boolean)} ,
-     * {@link Block#onNeighborChange(BlockState, LevelReader, BlockPos, BlockPos)}
+     * i.e., if {@link Block#neighborChanged(BlockState, Level, BlockPos, Block, Orientation, boolean)}
      * or {@link Block#updateShape(BlockState, LevelReader, ScheduledTickAccess, BlockPos, Direction, BlockPos, BlockState, RandomSource)}  is called.
      */
     BLOCK_UPDATE,
