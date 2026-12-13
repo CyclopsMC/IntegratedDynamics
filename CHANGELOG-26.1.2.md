@@ -1,8 +1,16 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.37.2"></a>
+## [26.1.2-1.37.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.1...26.1.2-1.37.2) - 2026-12-13 14:18:47
+
+
+### Fixed
+* Fix NBT subset operator crash for lists of non-compound tags (#1799), Closes #1798
+* Fix missing textures for aspects added by Integrated Dynamics Compat (#1797), Closes #1796
+
 <a name="26.1.2-1.37.1"></a>
-## [26.1.2-1.37.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.0...26.1.2-1.37.1) - 2026-11-15 10:43:47
+## [26.1.2-1.37.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.0...26.1.2-1.37.1) - 2026-11-15 10:43:47 +0100
 
 
 ### Fixed
