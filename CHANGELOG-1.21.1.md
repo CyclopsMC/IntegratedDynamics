@@ -1,8 +1,16 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.39.2"></a>
+## [1.21.1-1.39.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.1...1.21.1-1.39.2) - 2026-12-13 14:14:14
+
+
+### Fixed
+* Fix NBT subset operator crash for lists of non-compound tags (#1799), Closes #1798
+* Fix missing textures for aspects added by Integrated Dynamics Compat (#1797), Closes #1796
+
 <a name="1.21.1-1.39.1"></a>
-## [1.21.1-1.39.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.0...1.21.1-1.39.1) - 2026-11-15 10:35:50
+## [1.21.1-1.39.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.0...1.21.1-1.39.1) - 2026-11-15 10:35:50 +0100
 
 
 ### Fixed

@@ -1,0 +1,6 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.30.0 or higher.
+
+Fixes:
+* Fix NBT subset operator crash for lists of non-compound tags (#1799), Closes #1798
+* Fix missing textures for aspects added by Integrated Dynamics Compat (#1797), Closes #1796
