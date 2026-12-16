@@ -1,0 +1,9 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.30.0 or higher.
+
+Additions:
+* Allow cable ray trace handlers to transform rays into block space (#1808), Related to #1805
+
+Fixes:
+* Enable Sable cable ray tracing without Create Aeronautics, Closes CyclopsMC/IntegratedDynamics#1805
+* Support rotated Sable sub-levels in cable ray tracing
