@@ -141,6 +141,9 @@ public class GeneralConfig extends DummyConfig {
     @ConfigurableProperty(category = "core", comment = "If the ingredient network observer can work on separate thread.", isCommandable = true, configLocation = ModConfig.Type.SERVER)
     public static boolean ingredientNetworkObserverEnableMultithreading = true;
 
+    @ConfigurableProperty(category = "core", comment = "If storages that push their changes should be observed through those changes instead of being polled. Only disable this when debugging.", isCommandable = true, configLocation = ModConfig.Type.SERVER)
+    public static boolean ingredientNetworkObserverEnablePush = true;
+
     @ConfigurableProperty(category = "core", comment = "If network change events should be logged. Only enable this when debugging.", isCommandable = true, configLocation = ModConfig.Type.SERVER)
     public static boolean logChangeEvents = false;
 

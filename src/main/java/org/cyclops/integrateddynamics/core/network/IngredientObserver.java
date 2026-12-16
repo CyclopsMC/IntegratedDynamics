@@ -1,5 +1,6 @@
 package org.cyclops.integrateddynamics.core.network;
 
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -11,11 +12,16 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import org.cyclops.commoncapabilities.api.ingredient.storage.IIngredientComponentStorage;
+import org.cyclops.commoncapabilities.api.ingredient.storage.IIngredientComponentStorageChangeEmitter;
+import org.cyclops.cyclopscore.ingredient.collection.IIngredientCollection;
+import org.cyclops.cyclopscore.ingredient.collection.IngredientCollectionPrototypeMap;
 import org.cyclops.cyclopscore.ingredient.collection.diff.IngredientCollectionDiff;
 import org.cyclops.cyclopscore.ingredient.collection.diff.IngredientCollectionDiffManager;
 import org.cyclops.integrateddynamics.GeneralConfig;
 import org.cyclops.integrateddynamics.api.ingredient.IIngredientComponentStorageObservable;
 import org.cyclops.integrateddynamics.api.network.IPositionedAddonsNetworkIngredients;
+import org.cyclops.integrateddynamics.api.network.PositionedAddonsNetworkIngredientsFilter;
 import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.api.part.PartTarget;
 import org.cyclops.integrateddynamics.api.part.PrioritizedPartPos;
@@ -23,6 +29,7 @@ import org.cyclops.integrateddynamics.core.network.diagnostics.NetworkDiagnostic
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,13 +63,19 @@ public class IngredientObserver<T, M> {
 
     private final Int2ObjectMap<List<PrioritizedPartPos>> lastRemoved;
     private final Map<PartPos, Integer> lastInventoryStates;
+    private final Map<PartPos, IngredientObserverPushedStorage<T, M>> pushedStorages;
+    private final Set<PartPos> pendingPushChecks;
+    private boolean pushWasEnabled;
     private Future<?> lastObserverBarrier;
     private boolean runningObserverSync;
     private boolean initialObservation;
 
     public IngredientObserver(IPositionedAddonsNetworkIngredients<T, M> network) {
         this.network = network;
-        this.worldProxy = new ConcurrentWorldIngredientsProxy<>(network);
+        this.pushedStorages = new ConcurrentHashMap<>();
+        this.pendingPushChecks = ConcurrentHashMap.newKeySet();
+        // Pushed storages are never read by the world proxy
+        this.worldProxy = createWorldProxy(this.pushedStorages.keySet());
         this.changeObservers = Lists.newArrayList();
         this.observeTargetTickIntervals = new Int2ObjectOpenHashMap<>();
         this.observeTargetTicks = new Int2ObjectOpenHashMap<>();
@@ -80,6 +93,22 @@ public class IngredientObserver<T, M> {
         return network;
     }
 
+    protected ConcurrentWorldIngredientsProxy<T, M> createWorldProxy(Set<PartPos> excludedPositions) {
+        return new ConcurrentWorldIngredientsProxy<>(network, excludedPositions);
+    }
+
+    /**
+     * @param pos A position.
+     * @return If the given position is observed through pushed changes instead of polling.
+     */
+    public boolean isPushed(PartPos pos) {
+        return this.pushedStorages.containsKey(pos);
+    }
+
+    public void onPositionAdded(int channel, PrioritizedPartPos pos) {
+        this.pendingPushChecks.add(pos.getPartPos());
+    }
+
     @Nullable
     public List<PrioritizedPartPos> getLastRemoved(int channel) {
         return lastRemoved.get(channel);
@@ -93,6 +122,23 @@ public class IngredientObserver<T, M> {
         }
         positions.add(pos);
         this.lastInventoryStates.remove(pos.getPartPos());
+
+        this.pendingPushChecks.remove(pos.getPartPos());
+        IngredientObserverPushedStorage<T, M> pushedStorage = this.pushedStorages.get(pos.getPartPos());
+        if (pushedStorage != null) {
+            pushedStorage.unsubscribe();
+        }
+    }
+
+    /**
+     * Stop listening to all storages that push their changes.
+     */
+    public void unsubscribeAll() {
+        for (IngredientObserverPushedStorage<T, M> pushedStorage : this.pushedStorages.values()) {
+            pushedStorage.unsubscribe();
+        }
+        this.pushedStorages.clear();
+        this.pendingPushChecks.clear();
     }
 
     /**
@@ -116,6 +162,10 @@ public class IngredientObserver<T, M> {
 
     protected int getCurrentTick() {
         return ServerLifecycleHooks.getCurrentServer().getTickCount();
+    }
+
+    protected boolean isPositionLoaded(PartPos pos) {
+        return pos.getPos().isLoaded();
     }
 
     protected void emitEvent(IIngredientComponentStorageObservable.StorageChangeEvent<T, M> event, boolean forceSync) {
@@ -178,6 +228,7 @@ public class IngredientObserver<T, M> {
                 }
 
                 // Run the world proxy in the world thread
+                syncPushedStorages();
                 this.worldProxy.onWorldTick();
 
                 // Schedule the observation job
@@ -194,6 +245,7 @@ public class IngredientObserver<T, M> {
                 }
 
                 // Run the world proxy in the world thread
+                syncPushedStorages();
                 this.worldProxy.onWorldTick();
 
                 this.runningObserverSync = true;
@@ -265,8 +317,15 @@ public class IngredientObserver<T, M> {
                 // If an inventory state is exposed, check if it has changed since the last observation call.
                 boolean skipPosition = false;
 
+                // Pushed storages are never polled, only their received changes are emitted
+                IngredientObserverPushedStorage<T, M> pushedStorage = this.pushedStorages.get(partPos.getPartPos());
+                if (pushedStorage != null) {
+                    emitDiff(channel, partPos, pushedStorage.drain(channel, partPos), forceSync);
+                    skipPosition = true;
+                }
+
                 // Skip position forcefully if it is not loaded
-                if (!partPos.getPartPos().getPos().isLoaded()) {
+                if (!skipPosition && !isPositionLoaded(partPos.getPartPos())) {
                     skipPosition = true;
                 }
 
@@ -294,17 +353,7 @@ public class IngredientObserver<T, M> {
                     // Emit event of diff
                     Iterator<T> instances = this.worldProxy.getInstances(partPos.getPartPos()).iterator();
                     IngredientCollectionDiff<T, M> diff = diffManager.onChange(instances);
-                    boolean hasChanges = false;
-                    if (diff.hasAdditions()) {
-                        hasChanges = true;
-                        this.emitEvent(new IIngredientComponentStorageObservable.StorageChangeEvent<>(channel, partPos,
-                                IIngredientComponentStorageObservable.Change.ADDITION, false, diff.getAdditions(), this.initialObservation), forceSync);
-                    }
-                    if (diff.hasDeletions()) {
-                        hasChanges = true;
-                        this.emitEvent(new IIngredientComponentStorageObservable.StorageChangeEvent<>(channel, partPos,
-                                IIngredientComponentStorageObservable.Change.DELETION, diff.isCompletelyEmpty(), diff.getDeletions(), this.initialObservation), forceSync);
-                    }
+                    boolean hasChanges = emitDiff(channel, partPos, diff, forceSync);
 
                     // Update the next tick value
                     int tickInterval = channelIntervals.getOrDefault(partPos.getPartPos(), GeneralConfig.ingredientNetworkObserverFrequencyMax);
@@ -359,6 +408,18 @@ public class IngredientObserver<T, M> {
         List<PrioritizedPartPos> lastRemovedPositions = this.lastRemoved.get(channel);
         if (lastRemovedPositions != null) {
             for (PrioritizedPartPos partPos : lastRemovedPositions) {
+                IngredientObserverPushedStorage<T, M> pushedStorage = this.pushedStorages.get(partPos.getPartPos());
+                if (pushedStorage != null) {
+                    IIngredientCollection<T, M> deletions = pushedStorage.drainRemoval(channel, partPos);
+                    if (!deletions.isEmpty()) {
+                        this.emitEvent(new IIngredientComponentStorageObservable.StorageChangeEvent<>(channel, partPos,
+                                IIngredientComponentStorageObservable.Change.DELETION, true, deletions, this.initialObservation), forceSync);
+                    }
+                    if (pushedStorage.isUnused()) {
+                        this.pushedStorages.remove(partPos.getPartPos(), pushedStorage);
+                    }
+                }
+
                 IngredientCollectionDiffManager<T, M> diffManager = diffManagers.get(partPos);
                 if (diffManager != null) {
                     // Emit event of diff with *empty* iterator
@@ -379,6 +440,132 @@ public class IngredientObserver<T, M> {
         }
         if (!channelIntervals.isEmpty()) {
             observeTargetTickIntervals.put(channel, channelIntervals);
+        }
+    }
+
+    /**
+     * @return If any changes were emitted.
+     */
+    protected boolean emitDiff(int channel, PrioritizedPartPos partPos, IngredientCollectionDiff<T, M> diff, boolean forceSync) {
+        boolean hasChanges = false;
+        if (diff.hasAdditions()) {
+            hasChanges = true;
+            this.emitEvent(new IIngredientComponentStorageObservable.StorageChangeEvent<>(channel, partPos,
+                    IIngredientComponentStorageObservable.Change.ADDITION, false, diff.getAdditions(), this.initialObservation), forceSync);
+        }
+        if (diff.hasDeletions()) {
+            hasChanges = true;
+            this.emitEvent(new IIngredientComponentStorageObservable.StorageChangeEvent<>(channel, partPos,
+                    IIngredientComponentStorageObservable.Change.DELETION, diff.isCompletelyEmpty(), diff.getDeletions(), this.initialObservation), forceSync);
+        }
+        return hasChanges;
+    }
+
+    /**
+     * Start, update or stop listening to storages that push their changes.
+     * This must be called on the server thread while no observation job is running.
+     */
+    protected void syncPushedStorages() {
+        boolean pushEnabled = GeneralConfig.ingredientNetworkObserverEnablePush;
+        if (pushEnabled && !this.pushWasEnabled) {
+            // Existing positions may have been polled while push was disabled
+            Iterables.addAll(this.pendingPushChecks, this.network.getPositions());
+        }
+        this.pushWasEnabled = pushEnabled;
+        if (!this.pendingPushChecks.isEmpty()) {
+            List<PartPos> positions = Lists.newArrayList(this.pendingPushChecks);
+            this.pendingPushChecks.removeAll(positions);
+            for (PartPos pos : positions) {
+                syncPushedStorage(pos, pushEnabled);
+            }
+        }
+        for (IngredientObserverPushedStorage<T, M> pushedStorage : Lists.newArrayList(this.pushedStorages.values())) {
+            // Removed positions are only kept until their deletions have been emitted
+            if (pushedStorage.isSubscribed()) {
+                syncPushedStorage(pushedStorage.getPos(), pushEnabled);
+            }
+        }
+    }
+
+    protected void syncPushedStorage(PartPos pos, boolean pushEnabled) {
+        IngredientObserverPushedStorage<T, M> pushedStorage = this.pushedStorages.get(pos);
+        if (!pushEnabled) {
+            if (pushedStorage != null) {
+                switchToPolling(pushedStorage);
+            }
+            return;
+        }
+        if (!isPositionLoaded(pos)) {
+            // Unloaded positions keep their current state, and new ones are checked again later
+            if (pushedStorage == null) {
+                this.pendingPushChecks.add(pos);
+            }
+            return;
+        }
+
+        IIngredientComponentStorage<T, M> storage = this.network.getPositionedStorage(pos);
+        if (storage instanceof IIngredientComponentStorageChangeEmitter) {
+            IIngredientComponentStorageChangeEmitter<T, M> emitter = (IIngredientComponentStorageChangeEmitter<T, M>) storage;
+            PositionedAddonsNetworkIngredientsFilter<T> filter = this.network.getPositionedStorageFilter(pos);
+            if (pushedStorage == null) {
+                pushedStorage = new IngredientObserverPushedStorage<>(this.network.getComponent(), pos);
+                pushedStorage.subscribe(emitter, filter, this.network.getRawInstances(pos));
+                switchFromPolling(pushedStorage);
+                this.pushedStorages.put(pos, pushedStorage);
+            } else if (!pushedStorage.isSubscribedTo(emitter, filter)) {
+                // The storage or filter has changed, so resynchronize
+                pushedStorage.subscribe(emitter, filter, this.network.getRawInstances(pos));
+            }
+        } else if (pushedStorage != null) {
+            switchToPolling(pushedStorage);
+        }
+    }
+
+    /**
+     * Continue from what was polled before for the given storage's position.
+     * @param pushedStorage A pushed storage.
+     */
+    protected void switchFromPolling(IngredientObserverPushedStorage<T, M> pushedStorage) {
+        PartPos pos = pushedStorage.getPos();
+        for (Int2ObjectMap.Entry<Map<PrioritizedPartPos, IngredientCollectionDiffManager<T, M>>> channelEntry : this.channeledDiffManagers.int2ObjectEntrySet()) {
+            Iterator<Map.Entry<PrioritizedPartPos, IngredientCollectionDiffManager<T, M>>> it = channelEntry.getValue().entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<PrioritizedPartPos, IngredientCollectionDiffManager<T, M>> entry = it.next();
+                if (entry.getKey().getPartPos().equals(pos)) {
+                    pushedStorage.register(channelEntry.getIntKey(), entry.getKey(), entry.getValue().getInstancesCache());
+                    it.remove();
+                }
+            }
+        }
+        for (Map<PartPos, Integer> channelTargetTicks : this.observeTargetTicks.values()) {
+            channelTargetTicks.remove(pos);
+        }
+        for (Map<PartPos, Integer> channelIntervals : this.observeTargetTickIntervals.values()) {
+            channelIntervals.remove(pos);
+        }
+        this.lastInventoryStates.remove(pos);
+    }
+
+    /**
+     * Stop listening to the given storage, and continue polling from what was emitted for it.
+     * @param pushedStorage A pushed storage.
+     */
+    protected void switchToPolling(IngredientObserverPushedStorage<T, M> pushedStorage) {
+        this.pushedStorages.remove(pushedStorage.getPos());
+        for (Map.Entry<IngredientObserverPushedStorage.Registration, IngredientCollectionPrototypeMap<T, M>> entry : pushedStorage.unsubscribeAndTakeEmittedContents().entrySet()) {
+            IngredientCollectionDiffManager<T, M> diffManager = new IngredientCollectionDiffManager<>(this.network.getComponent());
+            IngredientCollectionPrototypeMap<T, M> instancesCache = diffManager.getInstancesCache();
+            Iterator<Map.Entry<T, Long>> it = entry.getValue().prototypeIterator();
+            while (it.hasNext()) {
+                Map.Entry<T, Long> instanceEntry = it.next();
+                instancesCache.setQuantity(instanceEntry.getKey(), instanceEntry.getValue());
+            }
+            Map<PrioritizedPartPos, IngredientCollectionDiffManager<T, M>> diffManagers = this.channeledDiffManagers.get(entry.getKey().channel());
+            if (diffManagers == null) {
+                diffManagers = Maps.newHashMap();
+                this.channeledDiffManagers.put(entry.getKey().channel(), diffManagers);
+            }
+            diffManagers.put(entry.getKey().pos(), diffManager);
         }
     }
 
