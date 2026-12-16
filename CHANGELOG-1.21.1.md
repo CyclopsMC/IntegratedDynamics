@@ -1,8 +1,19 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.39.3"></a>
+## [1.21.1-1.39.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.2...1.21.1-1.39.3) - 2026-12-16 10:22:32
+
+
+### Added
+* Allow cable ray trace handlers to transform rays into block space (#1808), Related to #1805
+
+### Fixed
+* Enable Sable cable ray tracing without Create Aeronautics, Closes CyclopsMC/IntegratedDynamics#1805
+* Support rotated Sable sub-levels in cable ray tracing
+
 <a name="1.21.1-1.39.2"></a>
-## [1.21.1-1.39.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.1...1.21.1-1.39.2) - 2026-12-13 14:14:14
+## [1.21.1-1.39.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.1...1.21.1-1.39.2) - 2026-12-13 14:14:14 +0100
 
 
 ### Fixed
