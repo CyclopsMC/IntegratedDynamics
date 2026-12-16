@@ -367,6 +367,83 @@ public class TestIngredientObserverPush {
     }
 
     @Test
+    public void testBusyPushedStorageIsDrainedAtMostEveryMinimumInterval() {
+        int min = GeneralConfig.ingredientNetworkObserverFrequencyMin;
+        EmittingStorage storage = new EmittingStorage(stone(10));
+        network.addStorage(P1, storage, 0, 0);
+        network.observe();
+        network.observe();
+        events.clear();
+
+        storage.add(stone(1));
+        network.observe(1);
+        assertEquals(1, events.size());
+        assertEquals(11L, quantity(0, stone(1)));
+
+        storage.add(stone(1));
+        network.observe(1);
+        assertEquals(1, events.size());
+        assertEquals(11L, quantity(0, stone(1)));
+
+        network.observe(min - 1);
+        assertEquals(2, events.size());
+        assertEquals(12L, quantity(0, stone(1)));
+
+        // Changes of idle storages are emitted in the next observation
+        network.observe(min);
+        storage.add(stone(1));
+        network.observe(1);
+        assertEquals(3, events.size());
+        assertEquals(13L, quantity(0, stone(1)));
+    }
+
+    @Test
+    public void testForcedObservationOfPushedStorage() {
+        EmittingStorage storage = new EmittingStorage(stone(10));
+        PolledStorage polled = new PolledStorage(dirt(1));
+        network.addStorage(P1, storage, 0, 0);
+        network.addStorage(P2, polled, 0, 0);
+        network.observe();
+        storage.add(stone(1));
+        network.observe(1);
+        events.clear();
+        network.inventoryStateLookups = 0;
+
+        // Forced observations are not limited by the minimum interval
+        storage.add(stone(1));
+        network.scheduleObservationForced(0, P1);
+        assertTrue(network.isObservationForcedPending(0));
+        network.observe(1);
+        assertFalse(network.isObservationForcedPending(0));
+        assertEquals(1, events.size());
+        assertEquals(12L, quantity(0, stone(1)));
+
+        // The world proxy is idle when no polled storage is due
+        network.observe(1);
+        network.observe(1);
+        assertEquals(0, network.inventoryStateLookups);
+    }
+
+    @Test
+    public void testReplacedStorageIsDetectedAfterMaximumInterval() {
+        EmittingStorage storage1 = new EmittingStorage(stone(10));
+        network.addStorage(P1, storage1, 0, 0);
+        network.observe();
+
+        EmittingStorage storage2 = new EmittingStorage(stone(4));
+        network.storages.put(P1, storage2);
+        network.observe(GeneralConfig.ingredientNetworkObserverFrequencyMax - 1);
+        assertTrue(storage1.emitter.hasChangeListeners());
+        assertFalse(storage2.emitter.hasChangeListeners());
+        assertEquals(10L, quantity(0, stone(1)));
+
+        network.observe(1);
+        assertFalse(storage1.emitter.hasChangeListeners());
+        assertTrue(storage2.emitter.hasChangeListeners());
+        assertEquals(4L, quantity(0, stone(1)));
+    }
+
+    @Test
     public void testKillUnsubscribes() {
         EmittingStorage storage = new EmittingStorage(stone(10));
         network.addStorage(P1, storage, 0, 0);
@@ -380,6 +457,7 @@ public class TestIngredientObserverPush {
 
         private final Map<PartPos, IIngredientComponentStorage<TestStack, Integer>> storages = Maps.newHashMap();
         private int tick = 0;
+        private int inventoryStateLookups = 0;
 
         public TestNetwork() {
             super(COMPONENT);
@@ -391,8 +469,12 @@ public class TestIngredientObserverPush {
         }
 
         public void observe() {
-            // Make sure that all polled positions are due
-            tick += GeneralConfig.ingredientNetworkObserverFrequencyMax;
+            // Make sure that all positions are due
+            observe(GeneralConfig.ingredientNetworkObserverFrequencyMax);
+        }
+
+        public void observe(int ticks) {
+            tick += ticks;
             scheduleObservation();
             runObserverSync();
             // Caches are cleared at the end of each tick
@@ -422,6 +504,7 @@ public class TestIngredientObserverPush {
                         @Nullable
                         @Override
                         protected IInventoryState getInventoryStateHandler(PartPos pos) {
+                            inventoryStateLookups++;
                             return null;
                         }
                     };

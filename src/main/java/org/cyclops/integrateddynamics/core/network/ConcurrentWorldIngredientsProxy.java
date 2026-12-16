@@ -31,6 +31,10 @@ public class ConcurrentWorldIngredientsProxy<T, M> {
     private final Set<PartPos> readStates;
     private final Set<PartPos> readInstances;
 
+    /**
+     * @deprecated Use {@link #ConcurrentWorldIngredientsProxy(IPositionedAddonsNetworkIngredients, Set)} instead.
+     */
+    @Deprecated // TODO: rm in next major
     public ConcurrentWorldIngredientsProxy(IPositionedAddonsNetworkIngredients<T, M> network) {
         this(network, Collections.emptySet());
     }
@@ -60,7 +64,10 @@ public class ConcurrentWorldIngredientsProxy<T, M> {
     }
 
     public void setRead(PartPos pos) {
-        this.readInstances.add(pos);
+        // Excluded positions are never read, so they would never be cleared
+        if (!this.excludedPositions.contains(pos)) {
+            this.readInstances.add(pos);
+        }
     }
 
     public Collection<T> getInstances(PartPos pos) {

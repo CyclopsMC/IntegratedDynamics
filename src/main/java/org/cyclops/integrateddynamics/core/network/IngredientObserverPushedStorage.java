@@ -17,14 +17,13 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Tracks the contents of a storage at a network position through the changes it pushes,
+ * Tracks the contents of a storage that emits change events,
  * so that the {@link IngredientObserver} does not have to poll it.
  *
  * Changes are accumulated as net quantities per channel and prioritized position
- * until the observer drains them, so memory stays bounded by the number of distinct instances.
+ * until the observer drains them.
  *
- * Listener callbacks happen on the mutating thread, draining may happen on an observer thread,
- * so all state is guarded by this object's monitor.
+ * Listener callbacks happen on the mutating thread, draining may happen on an observer thread.
  *
  * @param <T> The instance type.
  * @param <M> The matching condition parameter.
@@ -40,6 +39,7 @@ public class IngredientObserverPushedStorage<T, M> implements IIngredientCompone
     private IIngredientComponentStorageChangeEmitter<T, M> emitter;
     @Nullable
     private PositionedAddonsNetworkIngredientsFilter<T> filter;
+    private int nextCheckTick;
 
     public IngredientObserverPushedStorage(IngredientComponent<T, M> component, PartPos pos) {
         this.component = component;
@@ -50,6 +50,17 @@ public class IngredientObserverPushedStorage<T, M> implements IIngredientCompone
 
     public PartPos getPos() {
         return pos;
+    }
+
+    /**
+     * @return The tick at which the observer must check again if the storage or filter at this position has changed.
+     */
+    public int getNextCheckTick() {
+        return nextCheckTick;
+    }
+
+    public void setNextCheckTick(int nextCheckTick) {
+        this.nextCheckTick = nextCheckTick;
     }
 
     protected IngredientCollectionPrototypeMap<T, M> createMap() {

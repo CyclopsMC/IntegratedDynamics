@@ -74,7 +74,6 @@ public class IngredientObserver<T, M> {
         this.network = network;
         this.pushedStorages = new ConcurrentHashMap<>();
         this.pendingPushChecks = ConcurrentHashMap.newKeySet();
-        // Pushed storages are never read by the world proxy
         this.worldProxy = createWorldProxy(this.pushedStorages.keySet());
         this.changeObservers = Lists.newArrayList();
         this.observeTargetTickIntervals = new Int2ObjectOpenHashMap<>();
@@ -320,7 +319,10 @@ public class IngredientObserver<T, M> {
                 // Pushed storages are never polled, only their received changes are emitted
                 IngredientObserverPushedStorage<T, M> pushedStorage = this.pushedStorages.get(partPos.getPartPos());
                 if (pushedStorage != null) {
-                    emitDiff(channel, partPos, pushedStorage.drain(channel, partPos), forceSync);
+                    // Limit the event rate of busy storages to that of polled storages
+                    if (emitDiff(channel, partPos, pushedStorage.drain(channel, partPos), forceSync)) {
+                        channelTargetTicks.put(partPos.getPartPos(), currentTick + GeneralConfig.ingredientNetworkObserverFrequencyMin);
+                    }
                     skipPosition = true;
                 }
 
@@ -479,9 +481,10 @@ public class IngredientObserver<T, M> {
                 syncPushedStorage(pos, pushEnabled);
             }
         }
+        int currentTick = getCurrentTick();
         for (IngredientObserverPushedStorage<T, M> pushedStorage : Lists.newArrayList(this.pushedStorages.values())) {
             // Removed positions are only kept until their deletions have been emitted
-            if (pushedStorage.isSubscribed()) {
+            if (pushedStorage.isSubscribed() && (!pushEnabled || pushedStorage.getNextCheckTick() <= currentTick)) {
                 syncPushedStorage(pushedStorage.getPos(), pushEnabled);
             }
         }
@@ -516,6 +519,8 @@ public class IngredientObserver<T, M> {
                 // The storage or filter has changed, so resynchronize
                 pushedStorage.subscribe(emitter, filter, this.network.getRawInstances(pos));
             }
+            // Replaced storages are detected at the same rate as idle polled storages are read
+            pushedStorage.setNextCheckTick(getCurrentTick() + GeneralConfig.ingredientNetworkObserverFrequencyMax);
         } else if (pushedStorage != null) {
             switchToPolling(pushedStorage);
         }
