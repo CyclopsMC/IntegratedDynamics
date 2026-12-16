@@ -1,8 +1,20 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.37.3"></a>
+## [26.1.2-1.37.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.2...26.1.2-1.37.3) - 2026-12-16 10:27:57
+
+
+### Added
+* Allow cable ray trace handlers to transform rays into block space (#1808), Related to #1805
+
+### Fixed
+* Enable Sable cable ray tracing without Create Aeronautics, Closes CyclopsMC/IntegratedDynamics#1805
+* Support rotated Sable sub-levels in cable ray tracing
+* Fix crash when loading list variables in the Logic Programmer (#1807), Closes #1806
+
 <a name="26.1.2-1.37.2"></a>
-## [26.1.2-1.37.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.1...26.1.2-1.37.2) - 2026-12-13 14:18:47
+## [26.1.2-1.37.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.1...26.1.2-1.37.2) - 2026-12-13 14:18:47 +0100
 
 
 ### Fixed
