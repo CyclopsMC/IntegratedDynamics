@@ -244,6 +244,7 @@ public class IntegratedDynamics extends ModBaseNeoForge<IntegratedDynamics> {
                 GameTestsAspectsWriteRedstone.class,
                 GameTestsAspectVariables.class,
                 GameTestsBattery.class,
+                GameTestsCableRayTraceHandlers.class,
                 GameTestsCableTicking.class,
                 GameTestsCombinedAspects.class,
                 GameTestsCommandGenerateNetwork.class,
