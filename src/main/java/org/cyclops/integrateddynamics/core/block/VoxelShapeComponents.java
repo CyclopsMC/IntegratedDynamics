@@ -294,10 +294,33 @@ public class VoxelShapeComponents extends VoxelShape implements Iterable<VoxelSh
     public BlockRayTraceResultComponent rayTrace(BlockPos pos, @Nullable Entity entity) {
         for (ICableRayTraceHandler handler : CableRayTraceHandlers.REGISTRY.getHandlers()) {
             if (handler.canHandle(pos, entity)) {
+                if (entity != null) {
+                    Pair<Vec3, Vec3> ray = getRay(entity);
+                    Vec3 start = handler.transformToBlockSpace(pos, entity, ray.getLeft());
+                    Vec3 end = handler.transformToBlockSpace(pos, entity, ray.getRight());
+                    if (start != null && end != null) {
+                        return clip(start, end, pos);
+                    }
+                }
                 return handler.rayTrace(pos, entity, this::rayTraceInnerVec);
             }
         }
         return rayTraceInner(pos, entity);
+    }
+
+    /**
+     * @param entity The entity.
+     * @return The start and end of the ray in world space for the current look direction of the entity.
+     */
+    protected Pair<Vec3, Vec3> getRay(Entity entity) {
+        AttributeInstance reachDistanceAttribute = entity instanceof LivingEntity ? ((LivingEntity) entity).getAttribute(Attributes.BLOCK_INTERACTION_RANGE) : null;
+        double reachDistance = reachDistanceAttribute == null ? 5 : reachDistanceAttribute.getValue();
+
+        double eyeHeight = entity.level().isClientSide() ? entity.getEyeHeight() : entity.getEyeHeight(); // Client removed :  - player.getDefaultEyeHeight()
+        Vec3 lookVec = entity.getLookAngle();
+        Vec3 origin = new Vec3(entity.getX(), entity.getY() + eyeHeight, entity.getZ());
+        Vec3 direction = origin.add(lookVec.x * reachDistance, lookVec.y * reachDistance, lookVec.z * reachDistance);
+        return Pair.of(origin, direction);
     }
 
     /**
@@ -311,15 +334,8 @@ public class VoxelShapeComponents extends VoxelShape implements Iterable<VoxelSh
         if(entity == null) {
             return null;
         }
-        AttributeInstance reachDistanceAttribute = entity instanceof LivingEntity ? ((LivingEntity) entity).getAttribute(Attributes.BLOCK_INTERACTION_RANGE) : null;
-        double reachDistance = reachDistanceAttribute == null ? 5 : reachDistanceAttribute.getValue();
-
-        double eyeHeight = entity.level().isClientSide() ? entity.getEyeHeight() : entity.getEyeHeight(); // Client removed :  - player.getDefaultEyeHeight()
-        Vec3 lookVec = entity.getLookAngle();
-        Vec3 origin = new Vec3(entity.getX(), entity.getY() + eyeHeight, entity.getZ());
-        Vec3 direction = origin.add(lookVec.x * reachDistance, lookVec.y * reachDistance, lookVec.z * reachDistance);
-
-        return clip(origin, direction, pos);
+        Pair<Vec3, Vec3> ray = getRay(entity);
+        return clip(ray.getLeft(), ray.getRight(), pos);
     }
 
     /**
@@ -333,15 +349,8 @@ public class VoxelShapeComponents extends VoxelShape implements Iterable<VoxelSh
         if(entity == null) {
             return null;
         }
-        AttributeInstance reachDistanceAttribute = entity instanceof LivingEntity ? ((LivingEntity) entity).getAttribute(Attributes.BLOCK_INTERACTION_RANGE) : null;
-        double reachDistance = reachDistanceAttribute == null ? 5 : reachDistanceAttribute.getValue();
-
-        double eyeHeight = entity.level().isClientSide() ? entity.getEyeHeight() : entity.getEyeHeight(); // Client removed :  - player.getDefaultEyeHeight()
-        Vec3 lookVec = entity.getLookAngle();
-        Vec3 origin = new Vec3(entity.getX(), entity.getY() + eyeHeight, entity.getZ());
-        Vec3 direction = origin.add(lookVec.x * reachDistance, lookVec.y * reachDistance, lookVec.z * reachDistance);
-
-        return clipVec(origin, direction, pos, posVec);
+        Pair<Vec3, Vec3> ray = getRay(entity);
+        return clipVec(ray.getLeft(), ray.getRight(), pos, posVec);
     }
 
     @Override
