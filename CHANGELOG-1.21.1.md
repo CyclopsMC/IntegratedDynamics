@@ -1,6 +1,18 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.40.0"></a>
+## [1.21.1-1.40.0](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.3...1.21.1-1.40.0) - 2026-12-16 12:36:31
+
+
+### Added
+* Observe storages that announce their changes without polling them (#1812)
+  Storages from mods that support CommonCapabilities change events no longer
+  have to be scanned on every network observation, which reduces server load
+  for networks with large storages.
+* Add base classes for fill-level renderers and capacity combination recipes (#1813)
+  This allows addons to make battery-like blocks without copying code.
+
 <a name="1.21.1-1.39.3"></a>
 ## [1.21.1-1.39.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.2...1.21.1-1.39.3) - 2026-12-16 10:22:32
 

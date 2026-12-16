@@ -1,0 +1,10 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.30.0 or higher.
+
+Additions:
+* Observe storages that announce their changes without polling them (#1812)
+  Storages from mods that support CommonCapabilities change events no longer
+  have to be scanned on every network observation, which reduces server load
+  for networks with large storages.
+* Add base classes for fill-level renderers and capacity combination recipes (#1813)
+  This allows addons to make battery-like blocks without copying code.
