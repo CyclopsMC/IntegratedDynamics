@@ -57,7 +57,7 @@ public abstract class PositionedAddonsNetworkIngredients<T, M> extends Positione
     public PositionedAddonsNetworkIngredients(IngredientComponent<T, M> component) {
         this.component = component;
 
-        this.ingredientObserver = new IngredientObserver<>(this);
+        this.ingredientObserver = createIngredientObserver();
         this.ingredientObserver.addChangeObserver(this);
         this.indexes = new Int2ObjectOpenHashMap<>();
         // This cache is invalidated after every tick
@@ -72,6 +72,14 @@ public abstract class PositionedAddonsNetworkIngredients<T, M> extends Positione
         this.insertPreConsumers = Sets.newIdentityHashSet();
 
         this.observe = false;
+    }
+
+    protected IngredientObserver<T, M> createIngredientObserver() {
+        return new IngredientObserver<>(this);
+    }
+
+    protected IngredientObserver<T, M> getIngredientObserver() {
+        return ingredientObserver;
     }
 
     @Override
@@ -166,6 +174,7 @@ public abstract class PositionedAddonsNetworkIngredients<T, M> extends Positione
         if (lastRemoved != null) {
             lastRemoved.remove(pos);
         }
+        ingredientObserver.onPositionAdded(channel, pos);
     }
 
     @Override
@@ -272,7 +281,7 @@ public abstract class PositionedAddonsNetworkIngredients<T, M> extends Positione
 
     @Override
     public void kill() {
-
+        this.ingredientObserver.unsubscribeAll();
     }
 
     @Override
