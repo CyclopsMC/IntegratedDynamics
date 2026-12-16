@@ -47,7 +47,7 @@ public class ValueTypeListLPElementClient extends ValueTypeLPElementBaseClient<V
     public void setValueInGui(ISubGuiBox subGui) {
         if (getElement().getLength() > 0) {
             masterGui.setSelectedValueType(getElement().getListValueType());
-            setActiveElement(0);
+            getElement().setActiveElement(0);
         }
     }
 
