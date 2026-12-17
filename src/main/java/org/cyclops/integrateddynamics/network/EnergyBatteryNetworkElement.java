@@ -10,6 +10,7 @@ import org.cyclops.cyclopscore.datastructure.DimPos;
 import org.cyclops.cyclopscore.helper.BlockEntityHelpers;
 import org.cyclops.integrateddynamics.api.network.INetwork;
 import org.cyclops.integrateddynamics.api.network.INetworkElement;
+import org.cyclops.integrateddynamics.api.network.IPositionedAddonNetworkElement;
 import org.cyclops.integrateddynamics.api.network.IPositionedAddonsNetwork;
 import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.blockentity.BlockEntityEnergyBattery;
@@ -26,7 +27,7 @@ import java.util.Optional;
  */
 @EqualsAndHashCode(callSuper = false)
 @Data
-public class EnergyBatteryNetworkElement extends NetworkElementBase {
+public class EnergyBatteryNetworkElement extends NetworkElementBase implements IPositionedAddonNetworkElement {
 
     private final DimPos pos;
 
@@ -77,6 +78,11 @@ public class EnergyBatteryNetworkElement extends NetworkElementBase {
         PartPos pos = PartPos.of(getPos(), null);
         scheduleNetworkObservation(network, pos);
         NetworkHelpers.getEnergyNetworkChecked(network).removePosition(pos);
+    }
+
+    @Override
+    public boolean isPositionedIn(IPositionedAddonsNetwork network) {
+        return network.hasPosition(PartPos.of(getPos(), null));
     }
 
     protected void scheduleNetworkObservation(INetwork network, PartPos pos) {
