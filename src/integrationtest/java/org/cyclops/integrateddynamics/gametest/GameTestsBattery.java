@@ -2,6 +2,7 @@ package org.cyclops.integrateddynamics.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -11,10 +12,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.cyclops.integrateddynamics.Capabilities;
 import org.cyclops.integrateddynamics.Reference;
 import org.cyclops.integrateddynamics.RegistryEntries;
+import org.cyclops.integrateddynamics.api.network.IEnergyNetwork;
+import org.cyclops.integrateddynamics.api.network.INetworkElementProvider;
+import org.cyclops.integrateddynamics.api.network.IPositionedAddonNetworkElement;
 import org.cyclops.integrateddynamics.block.BlockEnergyBatteryConfig;
 import org.cyclops.integrateddynamics.blockentity.BlockEntityEnergyBattery;
+import org.cyclops.integrateddynamics.core.helper.NetworkHelpers;
 
 @GameTestHolder(Reference.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -182,6 +188,49 @@ public class GameTestsBattery {
             helper.assertFalse(result.has(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_CAPACITY), "Result item has a capacity component");
             helper.assertValueEqual(result.get(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_ENERGY_STORAGE), 20_000, "Result item energy content is incorrect");
         });
+    }
+
+    protected static IPositionedAddonNetworkElement getPositionedAddonElement(GameTestHelper helper, BlockPos pos) {
+        BlockPos absolutePos = helper.absolutePos(pos);
+        INetworkElementProvider provider = helper.getLevel().getCapability(Capabilities.NetworkElementProvider.BLOCK, absolutePos, null);
+        if (provider == null) {
+            throw new GameTestAssertException("No network element provider at " + pos);
+        }
+        return provider.createNetworkElements(helper.getLevel(), absolutePos).stream()
+                .filter(element -> element instanceof IPositionedAddonNetworkElement)
+                .map(element -> (IPositionedAddonNetworkElement) element)
+                .findFirst()
+                .orElseThrow(() -> new GameTestAssertException("No positioned addon element at " + pos));
+    }
+
+    protected static IEnergyNetwork getEnergyNetwork(GameTestHelper helper, BlockPos pos) {
+        return NetworkHelpers.getEnergyNetworkChecked(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(pos), null));
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBatteryPositionedInOwnNetworkOnly(GameTestHelper helper) {
+        helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
+        helper.setBlock(POS.east(), RegistryEntries.BLOCK_ENERGY_BATTERY.value());
+        helper.setBlock(POS.west(2), RegistryEntries.BLOCK_CABLE.value());
+
+        helper.succeedWhen(() -> {
+            IPositionedAddonNetworkElement element = getPositionedAddonElement(helper, POS.east());
+            helper.assertTrue(element.isPositionedIn(getEnergyNetwork(helper, POS)), "Battery is not positioned in its network");
+            helper.assertFalse(element.isPositionedIn(getEnergyNetwork(helper, POS.west(2))), "Battery is positioned in another network");
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBatteryNotPositionedAfterRemoval(GameTestHelper helper) {
+        helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
+        helper.setBlock(POS.east(), RegistryEntries.BLOCK_ENERGY_BATTERY.value());
+        IPositionedAddonNetworkElement element = getPositionedAddonElement(helper, POS.east());
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(element.isPositionedIn(getEnergyNetwork(helper, POS)), "Battery is not positioned in its network"))
+                .thenExecute(() -> helper.setBlock(POS.east(), Blocks.AIR))
+                .thenWaitUntil(() -> helper.assertFalse(element.isPositionedIn(getEnergyNetwork(helper, POS)), "Removed battery is still positioned in the network"))
+                .thenSucceed();
     }
 
 }
