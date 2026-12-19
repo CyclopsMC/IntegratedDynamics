@@ -37,6 +37,8 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
     protected static final int COLOR_GLOW = 0x33D6F0;
     protected static final int COLOR_DUST = 0x7FEFFF;
     protected static final int COLOR_FLASH_EDGE = 0xBFF6FF;
+    protected static final int COLOR_FILL_TEXT_FILLED = 0x0A3D47;
+    protected static final int COLOR_FILL_TEXT_EMPTY = 0xBFF6FF;
     // Fonts draw colors with almost no alpha as opaque
     protected static final float MIN_ALPHA = 0.02F;
     protected static final int FILL_X = 8;
@@ -46,6 +48,8 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
     protected static final int FILL_TILE_U = 176;
     protected static final int FILL_TILE_V = 40;
     protected static final int FILL_TILE_WIDTH = 16;
+    // The top row of the bar is a highlight, so the text is centered on the rows below it
+    protected static final int FILL_TEXT_OFFSET_Y = 2;
     protected static final int QUANTITY_Y = 34;
     protected static final int FIELD_X = 58;
     protected static final int FIELD_WIDTH = 74;
@@ -144,6 +148,9 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
         for (int dx = 0; dx < fillWidth; dx += FILL_TILE_WIDTH) {
             guiGraphics.blit(getGuiTexture(), leftPos + FILL_X + dx, topPos + FILL_Y, FILL_TILE_U, FILL_TILE_V, Math.min(FILL_TILE_WIDTH, fillWidth - dx), FILL_HEIGHT);
         }
+        if (!isInfinite()) {
+            renderFillText(guiGraphics, FillPercentage.format(fill), fillWidth);
+        }
 
         Slot slot = getMenu().getAbsorbSlot();
         if (slot.isActive()) {
@@ -155,6 +162,31 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
                 guiGraphics.renderFakeItem(new ItemStack(getMenu().getBlock()), leftPos + slot.x, topPos + slot.y);
                 guiGraphics.fill(RenderType.guiGhostRecipeOverlay(), leftPos + slot.x, topPos + slot.y, leftPos + slot.x + 16, topPos + slot.y + 16, COLOR_GHOST);
             }
+        }
+    }
+
+    /**
+     * Draw the fill percentage on the bar, in a dark color on the filled part and a light color on the empty part.
+     * @param guiGraphics The gui graphics.
+     * @param text The fill percentage.
+     * @param fillWidth The width of the filled part of the bar.
+     */
+    protected void renderFillText(GuiGraphics guiGraphics, String text, int fillWidth) {
+        int x = leftPos + FILL_X + (FILL_WIDTH - font.width(text)) / 2;
+        int y = topPos + FILL_Y + FILL_TEXT_OFFSET_Y;
+        int left = leftPos + FILL_X;
+        int edge = left + fillWidth;
+        int top = topPos + FILL_Y;
+        int bottom = top + FILL_HEIGHT;
+        if (fillWidth > 0) {
+            guiGraphics.enableScissor(left, top, edge, bottom);
+            guiGraphics.drawString(font, text, x, y, COLOR_FILL_TEXT_FILLED, false);
+            guiGraphics.disableScissor();
+        }
+        if (fillWidth < FILL_WIDTH) {
+            guiGraphics.enableScissor(edge, top, left + FILL_WIDTH, bottom);
+            guiGraphics.drawString(font, text, x, y, COLOR_FILL_TEXT_EMPTY, false);
+            guiGraphics.disableScissor();
         }
     }
 
