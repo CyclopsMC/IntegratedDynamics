@@ -30,6 +30,20 @@ import java.util.Optional;
 public class EnergyBatteryNetworkElement extends NetworkElementBase implements IPositionedAddonNetworkElement {
 
     private final DimPos pos;
+    @EqualsAndHashCode.Exclude
+    private int priority;
+    @EqualsAndHashCode.Exclude
+    private int channel;
+
+    public EnergyBatteryNetworkElement(DimPos pos, int priority, int channel) {
+        this.pos = pos;
+        this.priority = priority;
+        this.channel = channel;
+    }
+
+    public EnergyBatteryNetworkElement(DimPos pos) {
+        this(pos, 0, IPositionedAddonsNetwork.DEFAULT_CHANNEL);
+    }
 
     protected Optional<BlockEntityEnergyBattery> getTile() {
         return BlockEntityHelpers.get(getPos(), BlockEntityEnergyBattery.class);
@@ -68,7 +82,7 @@ public class EnergyBatteryNetworkElement extends NetworkElementBase implements I
     @Override
     public boolean onNetworkAddition(INetwork network) {
         PartPos pos = PartPos.of(getPos(), null);
-        boolean added = NetworkHelpers.getEnergyNetworkChecked(network).addPosition(pos, 0, IPositionedAddonsNetwork.DEFAULT_CHANNEL);
+        boolean added = NetworkHelpers.getEnergyNetworkChecked(network).addPosition(pos, getPriority(), getChannel());
         scheduleNetworkObservation(network, pos);
         return added;
     }
@@ -87,7 +101,7 @@ public class EnergyBatteryNetworkElement extends NetworkElementBase implements I
 
     protected void scheduleNetworkObservation(INetwork network, PartPos pos) {
         NetworkHelpers.getEnergyNetwork(network)
-                .ifPresent(energyNetwork -> energyNetwork.scheduleObservationForced(IPositionedAddonsNetwork.DEFAULT_CHANNEL, pos));
+                .ifPresent(energyNetwork -> energyNetwork.scheduleObservationForced(getChannel(), pos));
     }
 
     @Override
@@ -103,17 +117,21 @@ public class EnergyBatteryNetworkElement extends NetworkElementBase implements I
 
     @Override
     public void setPriorityAndChannel(INetwork network, int priority, int channel) {
-
+        // The energy network only reads the priority and channel of a position when it is added
+        onNetworkRemoval(network);
+        this.priority = priority;
+        this.channel = channel;
+        onNetworkAddition(network);
     }
 
     @Override
     public int getPriority() {
-        return 0;
+        return priority;
     }
 
     @Override
     public int getChannel() {
-        return IPositionedAddonsNetwork.DEFAULT_CHANNEL;
+        return channel;
     }
 
     @Override
