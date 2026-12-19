@@ -9,10 +9,13 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.CommonHooks;
 
 import java.util.List;
+import java.util.OptionalLong;
 
 /**
  * Base class for shapeless recipes that combine at least two items of the same kind,
@@ -44,6 +47,19 @@ public abstract class RecipeCapacityCombinationBase extends CustomRecipe {
      * @return The maximum capacity of the output. Combinations that exceed this capacity have no output.
      */
     public abstract long getMaxCombinedCapacity();
+
+    /**
+     * @param level The level.
+     * @param item An item that can be combined.
+     * @return The highest maximum capacity of the combination recipes for the item, or empty if it has none.
+     */
+    public static OptionalLong getMaxCombinedCapacity(Level level, ItemStack item) {
+        return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .map(RecipeHolder::value)
+                .filter(recipe -> recipe instanceof RecipeCapacityCombinationBase combination && combination.getItem().test(item))
+                .mapToLong(recipe -> ((RecipeCapacityCombinationBase) recipe).getMaxCombinedCapacity())
+                .max();
+    }
 
     /**
      * @param input An input item with a count of one.

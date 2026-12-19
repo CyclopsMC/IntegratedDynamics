@@ -151,6 +151,7 @@ public class Configs {
         configHandler.addConfigurable(new ContainerPartWriterConfig());
         configHandler.addConfigurable(new ContainerProxyConfig());
         configHandler.addConfigurable(new ContainerVariablestoreConfig());
+        configHandler.addConfigurable(new ContainerEnergyBatteryConfig());
 
         // Recipe types
         configHandler.addConfigurable(new RecipeTypeDryingBasinConfig());
