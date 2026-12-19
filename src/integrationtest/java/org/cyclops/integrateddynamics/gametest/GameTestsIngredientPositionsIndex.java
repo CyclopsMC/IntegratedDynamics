@@ -223,4 +223,20 @@ public class GameTestsIngredientPositionsIndex {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testQuantitySaturatesAcrossPriorities(GameTestHelper helper) {
+        IngredientPositionsIndex<Long, Boolean> index = new IngredientPositionsIndex<>(IngredientComponent.ENERGY);
+        PrioritizedPartPos pos0 = PrioritizedPartPos.of(pos(helper, 0), 1);
+        PrioritizedPartPos pos1 = PrioritizedPartPos.of(pos(helper, 1), 0);
+
+        index.addAll(pos0, List.of(Long.MAX_VALUE));
+        index.addAll(pos1, List.of(1000L));
+        helper.assertValueEqual(index.getQuantity(1L), Long.MAX_VALUE, "Quantity past the long range");
+
+        index.removeAll(pos0, List.of(Long.MAX_VALUE));
+        helper.assertValueEqual(index.getQuantity(1L), 1000L, "Quantity after removing the largest priority");
+
+        helper.succeed();
+    }
+
 }
