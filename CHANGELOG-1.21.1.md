@@ -1,8 +1,15 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.40.1"></a>
+## [1.21.1-1.40.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.0...1.21.1-1.40.1) - 2026-12-20 16:56:13
+
+
+### Fixed
+* Require at least CommonCapabilities 2.12.0
+
 <a name="1.21.1-1.40.0"></a>
-## [1.21.1-1.40.0](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.3...1.21.1-1.40.0) - 2026-12-20 16:39:20
+## [1.21.1-1.40.0](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.3...1.21.1-1.40.0) - 2026-12-20 16:39:20 +0100
 
 
 ### Added
