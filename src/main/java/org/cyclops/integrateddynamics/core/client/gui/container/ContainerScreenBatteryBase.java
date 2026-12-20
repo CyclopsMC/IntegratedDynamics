@@ -47,8 +47,8 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
     protected static final int FILL_TILE_U = 176;
     protected static final int FILL_TILE_V = 40;
     protected static final int FILL_TILE_WIDTH = 16;
-    // The top row of the bar is a highlight, so the text is centered on the rows below it
-    protected static final int FILL_TEXT_OFFSET_Y = 2;
+    // Centers the text and its shadow, 8 px high together, on the bar
+    protected static final int FILL_TEXT_OFFSET_Y = (FILL_HEIGHT - 8) / 2;
     protected static final int QUANTITY_Y = 34;
     protected static final int FIELD_X = 58;
     protected static final int FIELD_WIDTH = 74;
