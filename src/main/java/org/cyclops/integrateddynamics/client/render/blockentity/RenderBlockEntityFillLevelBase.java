@@ -2,7 +2,7 @@ package org.cyclops.integrateddynamics.client.render.blockentity;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -128,7 +128,7 @@ public abstract class RenderBlockEntityFillLevelBase<T extends BlockEntity, S ex
      * @return The packed light value for the given face.
      */
     protected int getLight(T blockEntity, Direction side) {
-        return LevelRenderer.getLightCoords(blockEntity.getLevel(), blockEntity.getBlockPos().relative(side));
+        return LightCoordsUtil.getLightCoords(blockEntity.getLevel(), blockEntity.getBlockPos().relative(side));
     }
 
     /**

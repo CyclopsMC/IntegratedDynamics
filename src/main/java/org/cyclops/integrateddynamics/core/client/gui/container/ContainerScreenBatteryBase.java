@@ -1,14 +1,16 @@
 package org.cyclops.integrateddynamics.core.client.gui.container;
 
+import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -18,9 +20,9 @@ import org.cyclops.cyclopscore.client.gui.container.ContainerScreenExtended;
 import org.cyclops.cyclopscore.helper.ValueNotifierHelpers;
 import org.cyclops.integrateddynamics.core.blockentity.BatteryAbsorbResult;
 import org.cyclops.integrateddynamics.core.inventory.container.ContainerBatteryBase;
-import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 /**
  * Base gui for batteries, with a bar of the used capacity, a slot that absorbs battery items with an animation,
@@ -114,7 +116,7 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
 
     @Override
     public boolean keyPressed(KeyEvent evt) {
-        if (evt.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (evt.key() == InputConstants.KEY_ESCAPE) {
             return super.keyPressed(evt);
         }
         if (numberFieldPriority.keyPressed(evt) || numberFieldChannel.keyPressed(evt)) {
@@ -141,13 +143,13 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         double fill = AbsorbAnimation.getFill(getMenu().getUsed(), getMenu().getCapacity());
         fill = absorbAnimation.getShownFill(fill, absorbAnimation.getProgress(Util.getMillis()));
         int fillWidth = (int) Math.ceil(FILL_WIDTH * fill);
         for (int dx = 0; dx < fillWidth; dx += FILL_TILE_WIDTH) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getGuiTexture(), leftPos + FILL_X + dx, topPos + FILL_Y, FILL_TILE_U, FILL_TILE_V, Math.min(FILL_TILE_WIDTH, fillWidth - dx), FILL_HEIGHT, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, getGuiTexture(), leftPos + FILL_X + dx, topPos + FILL_Y, FILL_TILE_U, FILL_TILE_V, Math.min(FILL_TILE_WIDTH, fillWidth - dx), FILL_HEIGHT, 256, 256);
         }
         if (!isInfinite()) {
             renderFillText(guiGraphics, FillPercentage.format(fill));
@@ -177,30 +179,36 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
     }
 
     protected void renderSlotFrame(GuiGraphicsExtractor guiGraphics, Slot slot) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getGuiTexture(), leftPos + slot.x - 1, topPos + slot.y - 1, SLOT_SPRITE_U, SLOT_SPRITE_V, 18, 18, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, getGuiTexture(), leftPos + slot.x - 1, topPos + slot.y - 1, SLOT_SPRITE_U, SLOT_SPRITE_V, 18, 18, 256, 256);
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        Component slotInfo = getEmptySlotInfo();
-        if (slotInfo != null && getMenu().getCarried().isEmpty()) {
-            guiGraphics.setTooltipForNextFrame(font, font.split(slotInfo, 200), mouseX, mouseY);
-            return;
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = SlotWidget.defaultTooltipWithCustomEmpty(minecraft, this::getEmptySlotTooltip);
+        List<SlotWidget> widgets = Lists.newArrayList();
+        for (Slot slot : menu.slots) {
+            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltipProvider));
         }
-        super.extractTooltip(guiGraphics, mouseX, mouseY);
+        setSlotWidgets(widgets);
+    }
+
+    @Nullable
+    protected Tooltip getEmptySlotTooltip(Slot slot) {
+        Component slotInfo = getEmptySlotInfo(slot);
+        return slotInfo != null && getMenu().getCarried().isEmpty() ? Tooltip.create(slotInfo) : null;
     }
 
     // Empty slots explain what they are for
     @Nullable
-    protected Component getEmptySlotInfo() {
-        if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot == getMenu().getAbsorbSlot()) {
+    protected Component getEmptySlotInfo(Slot slot) {
+        if (slot == getMenu().getAbsorbSlot()) {
             return Component.translatable("gui.integrateddynamics.battery.absorb.info");
         }
         return null;
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(font, title, 8, 6, COLOR_TEXT, false);
         guiGraphics.text(font, getQuantityText(), 8, QUANTITY_Y, COLOR_TEXT, false);
 
@@ -311,7 +319,7 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
     }
 
     protected static int argb(int rgb, float alpha) {
-        return ((int) (Mth.clamp(alpha, 0, 1) * 255) << 24) | rgb;
+        return ((int) (Math.clamp(alpha, 0F, 1F) * 255) << 24) | rgb;
     }
 
     protected Component getGainText() {

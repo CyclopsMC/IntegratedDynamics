@@ -202,7 +202,7 @@ public abstract class ContainerBatteryBase extends ContainerExtended {
     protected class SlotAbsorb extends Slot {
 
         public SlotAbsorb(Container container, int x, int y) {
-            super(container, 0, x, y);
+            super(container, 0, x, y, Section.INPUT);
         }
 
         @Override

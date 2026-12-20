@@ -13,6 +13,7 @@ import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.api.part.PrioritizedPartPos;
 
 import javax.annotation.Nullable;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
 
@@ -218,7 +219,7 @@ public class IngredientObserverPushedStorage<T, M> implements IIngredientCompone
     }
 
     @Override
-    public synchronized void onChange(IIngredientComponentStorageChangeEmitter.Change change, IIngredientCollection<T, M> instances) {
+    public synchronized void onChange(IIngredientComponentStorageChangeEmitter.Change change, Collection<T> instances) {
         IIngredientMatcher<T, M> matcher = component.getMatcher();
         int sign = change == IIngredientComponentStorageChangeEmitter.Change.ADDITION ? 1 : -1;
         for (T instance : instances) {
