@@ -1,9 +1,9 @@
 package org.cyclops.integrateddynamics.core.recipe.type;
 
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import org.cyclops.cyclopscore.helper.IModHelpers;
@@ -11,23 +11,23 @@ import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.capability.energystorage.IEnergyStorageCapacity;
 import org.cyclops.integrateddynamics.capability.energystorage.IEnergyStorageMutable;
 
+import java.util.List;
+
 /**
  * Recipe for combining energy batteries in a shapeless manner.
  * @author rubensworks
  */
-public class RecipeEnergyContainerCombination extends CustomRecipe {
+public class RecipeEnergyContainerCombination extends RecipeCapacityCombinationBase {
 
-    private final Ingredient batteryItem;
     private final int maxCapacity;
 
     public RecipeEnergyContainerCombination(Ingredient batteryItem, int maxCapacity) {
-        super();
-        this.batteryItem = batteryItem;
+        super(batteryItem);
         this.maxCapacity = maxCapacity;
     }
 
     public Ingredient getBatteryItem() {
-        return batteryItem;
+        return getItem();
     }
 
     public int getMaxCapacity() {
@@ -35,66 +35,37 @@ public class RecipeEnergyContainerCombination extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInput grid, Level world) {
-        return !assemble(grid).isEmpty();
+    public long getMaxCombinedCapacity() {
+        return maxCapacity;
     }
 
-    protected ItemStack getResultItem() {
-        return new ItemStack(this.batteryItem.items().findFirst().get());
+    protected IEnergyStorageCapacity getEnergyStorage(ItemStack itemStack) {
+        return (IEnergyStorageCapacity) itemStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(itemStack));
     }
 
     @Override
-    public NonNullList<ItemStack> getRemainingItems(CraftingInput inventory) {
-        NonNullList<ItemStack> aitemstack = NonNullList.withSize(inventory.size(), ItemStack.EMPTY);
+    protected long getCapacity(ItemStack input) {
+        return getEnergyStorage(input).getCapacityAsInt();
+    }
 
-        for (int i = 0; i < aitemstack.size(); ++i) {
-            ItemStack itemstack = inventory.getItem(i);
-            net.minecraft.world.item.ItemStackTemplate remainder = itemstack.getItem().getCraftingRemainder(itemstack);
-            aitemstack.set(i, remainder != null ? remainder.create() : ItemStack.EMPTY);
+    @Override
+    protected void setCapacity(ItemStack output, long capacity) {
+        getEnergyStorage(output).setCapacity((int) capacity);
+    }
+
+    @Override
+    protected boolean combineContents(List<ItemStack> inputs, ItemStack output) {
+        int totalEnergy = 0;
+        for (ItemStack input : inputs) {
+            totalEnergy = IModHelpers.get().getBaseHelpers().addSafe(totalEnergy, getEnergyStorage(input).getAmountAsInt());
         }
-
-        return aitemstack;
+        ((IEnergyStorageMutable) getEnergyStorage(output)).setEnergy(totalEnergy);
+        return true;
     }
 
     @Override
     public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return RegistryEntries.RECIPESERIALIZER_ENERGY_CONTAINER_COMBINATION.get();
-    }
-
-    @Override
-    public ItemStack assemble(CraftingInput grid) {
-        ItemStack output = getResultItem().copy();
-        IEnergyStorageCapacity energyStorage = (IEnergyStorageCapacity) output.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(output));
-
-        int totalCapacity = 0;
-        int totalEnergy = 0;
-        int inputItems = 0;
-
-        // Loop over the grid and count the total contents and capacity + collect energy.
-        for(int j = 0; j < grid.size(); j++) {
-            ItemStack element = grid.getItem(j).copy().split(1);
-            if(!element.isEmpty()) {
-                if(this.batteryItem.test(element)) {
-                    IEnergyStorageCapacity currentEnergyStorage = (IEnergyStorageCapacity) element.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(element));
-                    inputItems++;
-                    totalEnergy = IModHelpers.get().getBaseHelpers().addSafe(totalEnergy, currentEnergyStorage.getAmountAsInt());
-                    totalCapacity = IModHelpers.get().getBaseHelpers().addSafe(totalCapacity, currentEnergyStorage.getCapacityAsInt());
-                } else {
-                    return ItemStack.EMPTY;
-                }
-            }
-        }
-
-        if(inputItems < 2
-                || totalCapacity > this.maxCapacity) {
-            return ItemStack.EMPTY;
-        }
-
-        // Set capacity and fill fluid into output.
-        energyStorage.setCapacity(totalCapacity);
-        ((IEnergyStorageMutable) energyStorage).setEnergy(totalEnergy);
-
-        return output;
     }
 
 }

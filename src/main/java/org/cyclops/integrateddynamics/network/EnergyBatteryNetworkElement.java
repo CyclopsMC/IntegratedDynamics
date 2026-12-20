@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.cyclops.cyclopscore.datastructure.DimPos;
 import org.cyclops.integrateddynamics.api.network.INetwork;
 import org.cyclops.integrateddynamics.api.network.INetworkElement;
+import org.cyclops.integrateddynamics.api.network.IPositionedAddonNetworkElement;
 import org.cyclops.integrateddynamics.api.network.IPositionedAddonsNetwork;
 import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.core.helper.NetworkHelpers;
@@ -21,12 +22,20 @@ import java.util.Objects;
  * Network element for variable stores.
  * @author rubensworks
  */
-public class EnergyBatteryNetworkElement extends NetworkElementBase {
+public class EnergyBatteryNetworkElement extends NetworkElementBase implements IPositionedAddonNetworkElement {
 
     private final DimPos pos;
+    private int priority;
+    private int channel;
+
+    public EnergyBatteryNetworkElement(DimPos pos, int priority, int channel) {
+        this.pos = pos;
+        this.priority = priority;
+        this.channel = channel;
+    }
 
     public EnergyBatteryNetworkElement(DimPos pos) {
-        this.pos = pos;
+        this(pos, 0, IPositionedAddonsNetwork.DEFAULT_CHANNEL);
     }
 
     public DimPos getPos() {
@@ -66,7 +75,7 @@ public class EnergyBatteryNetworkElement extends NetworkElementBase {
     @Override
     public boolean onNetworkAddition(INetwork network) {
         PartPos pos = PartPos.of(getPos(), null);
-        boolean added = NetworkHelpers.getEnergyNetworkChecked(network).addPosition(pos, 0, IPositionedAddonsNetwork.DEFAULT_CHANNEL);
+        boolean added = NetworkHelpers.getEnergyNetworkChecked(network).addPosition(pos, getPriority(), getChannel());
         scheduleNetworkObservation(network, pos);
         return added;
     }
@@ -78,9 +87,14 @@ public class EnergyBatteryNetworkElement extends NetworkElementBase {
         NetworkHelpers.getEnergyNetworkChecked(network).removePosition(pos);
     }
 
+    @Override
+    public boolean isPositionedIn(IPositionedAddonsNetwork network) {
+        return network.hasPosition(PartPos.of(getPos(), null));
+    }
+
     protected void scheduleNetworkObservation(INetwork network, PartPos pos) {
         NetworkHelpers.getEnergyNetwork(network)
-                .ifPresent(energyNetwork -> energyNetwork.scheduleObservationForced(IPositionedAddonsNetwork.DEFAULT_CHANNEL, pos));
+                .ifPresent(energyNetwork -> energyNetwork.scheduleObservationForced(getChannel(), pos));
     }
 
     @Override
@@ -95,17 +109,21 @@ public class EnergyBatteryNetworkElement extends NetworkElementBase {
 
     @Override
     public void setPriorityAndChannel(INetwork network, int priority, int channel) {
-
+        // The energy network only reads the priority and channel of a position when it is added
+        onNetworkRemoval(network, null, null);
+        this.priority = priority;
+        this.channel = channel;
+        onNetworkAddition(network);
     }
 
     @Override
     public int getPriority() {
-        return 0;
+        return priority;
     }
 
     @Override
     public int getChannel() {
-        return IPositionedAddonsNetwork.DEFAULT_CHANNEL;
+        return channel;
     }
 
     @Override

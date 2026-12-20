@@ -88,6 +88,11 @@ public abstract class PositionedAddonsNetwork implements IPositionedAddonsNetwor
         return this.positionChannels.getOrDefault(pos, -1);
     }
 
+    @Override
+    public boolean hasPosition(PartPos pos) {
+        return this.positionChannels.containsKey(pos);
+    }
+
     protected void invalidateIterators() {
         setPartPosIteratorHandler(null);
     }
