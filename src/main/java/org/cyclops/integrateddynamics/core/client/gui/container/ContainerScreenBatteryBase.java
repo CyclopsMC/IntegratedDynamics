@@ -37,6 +37,7 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
     protected static final int COLOR_GLOW = 0x33D6F0;
     protected static final int COLOR_DUST = 0x7FEFFF;
     protected static final int COLOR_FLASH_EDGE = 0xBFF6FF;
+    protected static final int COLOR_FILL_TEXT = 0xFFFFFF;
     // Fonts draw colors with almost no alpha as opaque
     protected static final float MIN_ALPHA = 0.02F;
     protected static final int FILL_X = 8;
@@ -46,6 +47,8 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
     protected static final int FILL_TILE_U = 176;
     protected static final int FILL_TILE_V = 40;
     protected static final int FILL_TILE_WIDTH = 16;
+    // Centers the text and its shadow, 8 px high together, on the bar
+    protected static final int FILL_TEXT_OFFSET_Y = (FILL_HEIGHT - 8) / 2;
     protected static final int QUANTITY_Y = 34;
     protected static final int FIELD_X = 58;
     protected static final int FIELD_WIDTH = 74;
@@ -144,6 +147,9 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
         for (int dx = 0; dx < fillWidth; dx += FILL_TILE_WIDTH) {
             guiGraphics.blit(getGuiTexture(), leftPos + FILL_X + dx, topPos + FILL_Y, FILL_TILE_U, FILL_TILE_V, Math.min(FILL_TILE_WIDTH, fillWidth - dx), FILL_HEIGHT);
         }
+        if (!isInfinite()) {
+            renderFillText(guiGraphics, FillPercentage.format(fill));
+        }
 
         Slot slot = getMenu().getAbsorbSlot();
         if (slot.isActive()) {
@@ -156,6 +162,16 @@ public abstract class ContainerScreenBatteryBase<C extends ContainerBatteryBase>
                 guiGraphics.fill(RenderType.guiGhostRecipeOverlay(), leftPos + slot.x, topPos + slot.y, leftPos + slot.x + 16, topPos + slot.y + 16, COLOR_GHOST);
             }
         }
+    }
+
+    /**
+     * Draw the fill percentage centered on the bar, in white with a shadow.
+     * @param guiGraphics The gui graphics.
+     * @param text The fill percentage.
+     */
+    protected void renderFillText(GuiGraphics guiGraphics, String text) {
+        int x = leftPos + FILL_X + (FILL_WIDTH - font.width(text)) / 2;
+        guiGraphics.drawString(font, text, x, topPos + FILL_Y + FILL_TEXT_OFFSET_Y, COLOR_FILL_TEXT, true);
     }
 
     protected void renderSlotFrame(GuiGraphics guiGraphics, Slot slot) {
