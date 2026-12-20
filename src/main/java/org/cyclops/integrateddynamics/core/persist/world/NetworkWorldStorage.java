@@ -27,7 +27,8 @@ public class NetworkWorldStorage extends WorldStorage<NetworkWorldStorage> {
     private Set<INetwork> unmodifiableSafeNetworks = null;
 
     public NetworkWorldStorage(List<NetworkParams> networkParams) {
-        this.networkParams = Lists.newArrayList(networkParams);
+        // Drop exact duplicates that older versions accumulated on every save (#1827)
+        this.networkParams = Lists.newArrayList(Sets.newLinkedHashSet(networkParams));
     }
 
     public List<NetworkParams> getNetworkParams() {
@@ -88,11 +89,13 @@ public class NetworkWorldStorage extends WorldStorage<NetworkWorldStorage> {
             network.beforeServerStop();
         }
 
-        // Save to params
+        // Replace the previous snapshot, so removed networks are dropped and unchanged ones are not duplicated
+        List<NetworkParams> snapshot = Lists.newArrayList();
         for(Network network : networks) {
-            // Save to params
-            this.networkParams.add(network.toParams());
+            snapshot.add(network.toParams());
         }
+        this.networkParams.clear();
+        this.networkParams.addAll(snapshot);
 
         // Consider always dirty
         setDirty();
