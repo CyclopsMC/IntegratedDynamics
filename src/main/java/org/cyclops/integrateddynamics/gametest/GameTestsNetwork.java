@@ -24,18 +24,22 @@ import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.network.INetwork;
 import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.api.path.ISidedPathElement;
+import org.cyclops.integrateddynamics.api.path.SidedPathElementParams;
 import org.cyclops.integrateddynamics.capability.path.PathElementPosition;
 import org.cyclops.integrateddynamics.capability.path.SidedPathElement;
 import org.cyclops.integrateddynamics.core.blockentity.BlockEntityMultipartTicking;
 import org.cyclops.integrateddynamics.core.helper.CableHelpers;
 import org.cyclops.integrateddynamics.core.helper.NetworkHelpers;
 import org.cyclops.integrateddynamics.core.helper.PartHelpers;
+import org.cyclops.integrateddynamics.core.network.Network;
+import org.cyclops.integrateddynamics.core.network.NetworkParams;
 import org.cyclops.integrateddynamics.core.network.PartNetworkElement;
 import org.cyclops.integrateddynamics.core.part.PartTypes;
 import org.cyclops.integrateddynamics.core.persist.world.NetworkWorldStorage;
 import org.cyclops.integrateddynamics.core.test.TestHelpers;
 import org.cyclops.integrateddynamics.part.PartTypeConnector;
 
+import java.util.List;
 import java.util.Optional;
 
 public class GameTestsNetwork {
@@ -2100,6 +2104,59 @@ public class GameTestsNetwork {
             helper.assertTrue(((PartTypeConnector.State<?>) PartHelpers.getPart(posUp).getState()).getPosition() != null, "Second part was not attached to the network");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testNetworkStorageLoadRemovesDuplicateSnapshots(GameTestHelper helper) {
+        NetworkParams paramsA = new NetworkParams(List.of(), false);
+        NetworkParams paramsB = new NetworkParams(List.of(), true);
+        NetworkWorldStorage storage = new NetworkWorldStorage(List.of(paramsA, paramsB, paramsA, paramsA));
+        helper.assertValueEqual(storage.getNetworkParams(), List.of(paramsA, paramsB), Component.literal("Duplicate network snapshots were loaded"));
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testNetworkStorageSaveReplacesSnapshot(GameTestHelper helper) {
+        helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
+        helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
+
+        helper.runAfterDelay(20, () -> {
+            Network network = (Network) NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
+            NetworkParams params = network.toParams();
+            helper.assertValueEqual(params.pathElements().size(), 2, Component.literal("Network snapshot has an invalid size"));
+
+            // Simulate a world that saved an older snapshot of this network when it only had one cable
+            NetworkParams staleParams = new NetworkParams(params.pathElements().subList(0, 1), false);
+            NetworkWorldStorage storage = new NetworkWorldStorage(List.of(staleParams));
+            storage.addNewNetwork(network);
+
+            // Repeated saves must keep a single up-to-date snapshot
+            storage.beforeSave();
+            storage.beforeSave();
+            helper.assertValueEqual(storage.getNetworkParams(), List.of(params), Component.literal("Saved network snapshots are invalid"));
+
+            // Removed networks must not be saved anymore
+            storage.removeInvalidatedNetwork(network);
+            storage.beforeSave();
+            helper.assertValueEqual(storage.getNetworkParams(), List.of(), Component.literal("Removed network was saved"));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testNetworkStorageSavePreservesNetworkPendingLoad(GameTestHelper helper) {
+        SidedPathElementParams pathElement = new SidedPathElementParams(helper.getLevel().dimension().identifier().toString(), helper.absolutePos(POS), Optional.empty());
+        NetworkParams params = new NetworkParams(List.of(pathElement), true);
+        NetworkWorldStorage storage = new NetworkWorldStorage(List.of(params));
+
+        // A loaded network that did not tick yet, as with a server stopping right after starting
+        Network network = new Network();
+        network.fromParams(params);
+        storage.addNewNetwork(network);
+
+        storage.beforeSave();
+        helper.assertValueEqual(storage.getNetworkParams(), List.of(params), Component.literal("Snapshot of a network pending load was lost"));
+        helper.succeed();
     }
 
 }
