@@ -27,14 +27,6 @@ public class ConcurrentWorldIngredientsProxy<T, M> {
     private final Set<PartPos> readInstances;
 
     /**
-     * @deprecated Use {@link #ConcurrentWorldIngredientsProxy(IPositionedAddonsNetworkIngredients, Set)} instead.
-     */
-    @Deprecated // TODO: rm in next major
-    public ConcurrentWorldIngredientsProxy(IPositionedAddonsNetworkIngredients<T, M> network) {
-        this(network, Collections.emptySet());
-    }
-
-    /**
      * @param network The network.
      * @param excludedPositions A live view of positions that must not be read.
      */
