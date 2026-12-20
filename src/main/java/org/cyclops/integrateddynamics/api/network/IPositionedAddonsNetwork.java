@@ -59,6 +59,14 @@ public interface IPositionedAddonsNetwork {
     public int getPositionChannel(PartPos pos);
 
     /**
+     * @param pos A position.
+     * @return If the position is present in any channel, including the wildcard channel.
+     */
+    public default boolean hasPosition(PartPos pos) {
+        return getPositionChannel(pos) != -1;
+    }
+
+    /**
      * @param channel The channel id.
      * @return The stored positions, sorted by priority.
      */
