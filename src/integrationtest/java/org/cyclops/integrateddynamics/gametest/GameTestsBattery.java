@@ -7,6 +7,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -123,6 +124,68 @@ public class GameTestsBattery {
             ItemStack result = getBatteryItemEntity(helper);
             helper.assertValueEqual(result.getItem(), RegistryEntries.ITEM_ENERGY_BATTERY.get(), "Result item is incorrect");
             helper.assertValueEqual(result.get(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_CAPACITY), BlockEnergyBatteryConfig.capacity * 4, "Result item capacity is incorrect");
+            helper.assertValueEqual(result.get(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_ENERGY_STORAGE), 20_000, "Result item energy content is incorrect");
+        });
+    }
+
+    protected static CrafterBlockEntity placeCrafter(GameTestHelper helper, ItemStack... items) {
+        helper.setBlock(POS, Blocks.CRAFTER);
+        CrafterBlockEntity crafter = helper.getBlockEntity(POS);
+        helper.setBlock(POS.north(), Blocks.REDSTONE_TORCH);
+        for (int i = 0; i < items.length; i++) {
+            crafter.setItem(i, items[i]);
+        }
+        return crafter;
+    }
+
+    protected static void assertNotCrafted(GameTestHelper helper, CrafterBlockEntity crafter, int inputs) {
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(getBatteryItemEntity(helper).isEmpty(), "A battery was crafted");
+            for (int i = 0; i < inputs; i++) {
+                helper.assertFalse(crafter.getItem(i).isEmpty(), "Input " + i + " was consumed");
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBatteryCombineSingle(GameTestHelper helper) {
+        CrafterBlockEntity crafter = placeCrafter(helper, new ItemStack(RegistryEntries.ITEM_ENERGY_BATTERY));
+        assertNotCrafted(helper, crafter, 1);
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBatteryCombineOtherItem(GameTestHelper helper) {
+        CrafterBlockEntity crafter = placeCrafter(helper,
+                new ItemStack(RegistryEntries.ITEM_ENERGY_BATTERY), new ItemStack(Items.STONE));
+        assertNotCrafted(helper, crafter, 2);
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBatteryCombineAboveMaxCapacity(GameTestHelper helper) {
+        ItemStack battery1 = new ItemStack(RegistryEntries.ITEM_ENERGY_BATTERY);
+        ItemStack battery2 = new ItemStack(RegistryEntries.ITEM_ENERGY_BATTERY);
+        battery1.set(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_CAPACITY, 400_000_000);
+        battery2.set(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_CAPACITY, 400_000_000);
+        CrafterBlockEntity crafter = placeCrafter(helper, battery1, battery2);
+        assertNotCrafted(helper, crafter, 2);
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBatteryCombineToDefaultCapacity(GameTestHelper helper) {
+        ItemStack battery1 = new ItemStack(RegistryEntries.ITEM_ENERGY_BATTERY);
+        ItemStack battery2 = new ItemStack(RegistryEntries.ITEM_ENERGY_BATTERY);
+        battery1.set(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_CAPACITY, BlockEnergyBatteryConfig.capacity / 2);
+        battery2.set(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_CAPACITY, BlockEnergyBatteryConfig.capacity - BlockEnergyBatteryConfig.capacity / 2);
+        battery1.set(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_ENERGY_STORAGE, 10_000);
+        battery2.set(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_ENERGY_STORAGE, 10_000);
+        placeCrafter(helper, battery1, battery2);
+
+        helper.succeedWhen(() -> {
+            ItemStack result = getBatteryItemEntity(helper);
+            helper.assertValueEqual(result.getItem(), RegistryEntries.ITEM_ENERGY_BATTERY.get(), "Result item is incorrect");
+            // The default capacity is not stored, so that the result stacks with new batteries
+            helper.assertFalse(result.has(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_CAPACITY), "Result item has a capacity component");
             helper.assertValueEqual(result.get(org.cyclops.cyclopscore.RegistryEntries.COMPONENT_ENERGY_STORAGE), 20_000, "Result item energy content is incorrect");
         });
     }

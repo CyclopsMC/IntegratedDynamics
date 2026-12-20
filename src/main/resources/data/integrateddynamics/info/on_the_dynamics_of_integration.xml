@@ -662,6 +662,7 @@
                 <paragraph>info_book.integrateddynamics.manual.machines.energy_battery.text2</paragraph>
                 <paragraph>info_book.integrateddynamics.manual.machines.energy_battery.text3</paragraph>
                 <paragraph>info_book.integrateddynamics.manual.machines.energy_battery.text4</paragraph>
+                <paragraph>info_book.integrateddynamics.manual.machines.energy_battery.text5</paragraph>
                 <appendix type="minecraft:crafting">integrateddynamics:crafting/energy_battery</appendix>
             </section>
             <section name="info_book.integrateddynamics.manual.machines.generator">

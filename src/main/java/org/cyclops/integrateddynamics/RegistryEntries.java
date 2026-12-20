@@ -128,6 +128,7 @@ public class RegistryEntries {
     public static final DeferredHolder<MenuType<?>, MenuType<ContainerPartSettings>> CONTAINER_PART_OFFSET = DeferredHolder.create(Registries.MENU, ResourceLocation.parse("integrateddynamics:part_offset"));
     public static final DeferredHolder<MenuType<?>, MenuType<ContainerPartReader>> CONTAINER_PART_WRITER = DeferredHolder.create(Registries.MENU, ResourceLocation.parse("integrateddynamics:part_writer"));
     public static final DeferredHolder<MenuType<?>, MenuType<ContainerProxy>> CONTAINER_PROXY = DeferredHolder.create(Registries.MENU, ResourceLocation.parse("integrateddynamics:proxy"));
+    public static final DeferredHolder<MenuType<?>, MenuType<ContainerEnergyBattery>> CONTAINER_ENERGY_BATTERY = DeferredHolder.create(Registries.MENU, ResourceLocation.parse("integrateddynamics:energy_battery"));
     public static final DeferredHolder<MenuType<?>, MenuType<ContainerVariablestore>> CONTAINER_VARIABLESTORE = DeferredHolder.create(Registries.MENU, ResourceLocation.parse("integrateddynamics:variablestore"));
 
     public static final DeferredHolder<Fluid, FlowingFluid> FLUID_LIQUID_CHORUS = DeferredHolder.create(Registries.FLUID, ResourceLocation.parse("integrateddynamics:liquid_chorus"));
