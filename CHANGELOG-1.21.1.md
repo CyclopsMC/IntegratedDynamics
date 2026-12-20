@@ -1,8 +1,24 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.40.0"></a>
+## [1.21.1-1.40.0](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.3...1.21.1-1.40.0) - 2026-12-20 16:39:20
+
+
+### Added
+* Add GUI to Energy Batteries for absorption, priority, and channel (#1822)
+* Add API for elements that position their own block in a network (#1817)
+  This is needed for avoiding batteries being added multiple times (by cable and by interface).
+* Add base classes for fill-level block renderers and capacity combination recipes (#1813)
+
+### Changed
+* Observe change-emitting storages without polling (#1812) (for new Integrated Storage mod)
+
+### Fixed
+* Fix network quantities overflowing quantity past the long range (#1824)
+
 <a name="1.21.1-1.39.3"></a>
-## [1.21.1-1.39.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.2...1.21.1-1.39.3) - 2026-12-16 10:22:32
+## [1.21.1-1.39.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.39.2...1.21.1-1.39.3) - 2026-12-16 10:22:32 +0100
 
 
 ### Added
