@@ -1,6 +1,8 @@
 package org.cyclops.integrateddynamics.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -16,11 +18,11 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.cyclops.cyclopscore.block.IBlockGui;
 import org.cyclops.cyclopscore.helper.IModHelpers;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.blockentity.BlockEntityEnergyBattery;
 import org.cyclops.integrateddynamics.core.block.BlockContainerCabled;
-import org.cyclops.integrateddynamics.core.helper.Helpers;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -30,7 +32,7 @@ import java.util.Optional;
  *
  * @author rubensworks
  */
-public abstract class BlockEnergyBatteryBase extends BlockContainerCabled {
+public abstract class BlockEnergyBatteryBase extends BlockContainerCabled implements IBlockGui {
 
     public BlockEnergyBatteryBase(Block.Properties properties) {
         super(properties, BlockEntityEnergyBattery::new);
@@ -51,18 +53,12 @@ public abstract class BlockEnergyBatteryBase extends BlockContainerCabled {
         if (superActionResult.consumesAction()) {
             return superActionResult;
         }
+        return IBlockGui.onBlockActivatedHook(this, this::getMenuProvider, state, world, pos, player, blockRayTraceResult);
+    }
 
-        if (player.getItemInHand(player.getUsedItemHand()).isEmpty()) {
-            return IModHelpers.get().getBlockEntityHelpers().get(world, pos, BlockEntityEnergyBattery.class)
-                    .<InteractionResult>map(tile -> {
-                        player.sendOverlayMessage(Helpers.getLocalizedEnergyLevel(
-                                tile.getEnergyStored(), tile.getMaxEnergyStored()));
-                        return InteractionResult.SUCCESS;
-                    })
-                    .orElse(InteractionResult.PASS);
-        }
-
-        return InteractionResult.PASS;
+    @Override
+    public void writeExtraGuiData(FriendlyByteBuf packetBuffer, Level level, Player player, BlockPos pos, BlockHitResult hit) {
+        packetBuffer.writeIdentifier(BuiltInRegistries.BLOCK.getKey(this));
     }
 
     /**

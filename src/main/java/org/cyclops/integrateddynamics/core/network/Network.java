@@ -171,6 +171,10 @@ public class Network implements INetwork {
     }
 
     public NetworkParams toParams() {
+        // Not yet loaded in the first network tick, so the cluster is still empty
+        if (this.toRead != null) {
+            return this.toRead;
+        }
         return new NetworkParams(this.baseCluster.toParams(), this.crashed);
     }
 

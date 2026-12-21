@@ -2,6 +2,7 @@ package org.cyclops.integrateddynamics.core.network;
 
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Sets;
+import com.google.common.math.LongMath;
 import it.unimi.dsi.fastutil.ints.AbstractInt2ObjectSortedMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -207,7 +208,7 @@ public class IngredientPositionsIndex<T, M> implements IIngredientPositionsIndex
     public long getQuantity(T instance) {
         return this.ingredientInstances.values().stream()
                 .mapToLong(ingredients -> ingredients.getQuantity(instance))
-                .sum();
+                .reduce(0, LongMath::saturatedAdd);
     }
 
     @Override
