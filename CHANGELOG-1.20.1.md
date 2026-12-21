@@ -1,8 +1,16 @@
 # Changelog for Minecraft 1.20.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.20.1-1.31.6"></a>
+## [1.20.1-1.31.6](/compare/1.20.1-1.31.5...1.20.1-1.31.6) - 2026-12-21 12:31:01
+
+
+### Added
+* Add API for elements that position their own block in a network (#1818)
+  This is needed for avoiding batteries being added multiple times (by cable and by interface).
+
 <a name="1.20.1-1.31.5"></a>
-## [1.20.1-1.31.5](/compare/1.20.1-1.31.4...1.20.1-1.31.5) - 2026-11-15 10:25:41
+## [1.20.1-1.31.5](/compare/1.20.1-1.31.4...1.20.1-1.31.5) - 2026-11-15 10:25:41 +0100
 
 
 ### Fixed

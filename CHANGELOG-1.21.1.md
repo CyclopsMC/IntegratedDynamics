@@ -1,8 +1,18 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.40.2"></a>
+## [1.21.1-1.40.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.1...1.21.1-1.40.2) - 2026-12-21 12:37:11
+
+
+### Added
+* Add translations through Crowdin (#1832)
+
+### Fixed
+* Fix Energy Battery GUI not opening with held item (#1831)
+
 <a name="1.21.1-1.40.1"></a>
-## [1.21.1-1.40.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.0...1.21.1-1.40.1) - 2026-12-20 16:56:13
+## [1.21.1-1.40.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.0...1.21.1-1.40.1) - 2026-12-20 16:56:13 +0100
 
 
 ### Fixed
