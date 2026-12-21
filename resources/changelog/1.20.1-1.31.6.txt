@@ -1,0 +1,6 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.20.0 or higher.
+
+Additions:
+* Add API for elements that position their own block in a network (#1818)
+  This is needed for avoiding batteries being added multiple times (by cable and by interface).
