@@ -246,9 +246,9 @@ public class GameTestsBatteryMenu {
         FakePlayer player = player(helper);
         ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
         player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
-        helper.assertValueEqual(player.gameMode.useItemOn(player, helper.getLevel(), pickaxe, InteractionHand.MAIN_HAND, hit), InteractionResult.SUCCESS, "using with an item succeeds");
+        helper.assertValueEqual(player.gameMode.useItemOn(player, helper.getLevel(), pickaxe, InteractionHand.MAIN_HAND, hit), InteractionResult.SUCCESS, Component.literal("using with an item succeeds"));
         player.setShiftKeyDown(true);
-        helper.assertValueEqual(player.gameMode.useItemOn(player, helper.getLevel(), pickaxe, InteractionHand.MAIN_HAND, hit), InteractionResult.PASS, "sneaking with an item passes");
+        helper.assertValueEqual(player.gameMode.useItemOn(player, helper.getLevel(), pickaxe, InteractionHand.MAIN_HAND, hit), InteractionResult.PASS, Component.literal("sneaking with an item passes"));
         helper.succeed();
     }
 
