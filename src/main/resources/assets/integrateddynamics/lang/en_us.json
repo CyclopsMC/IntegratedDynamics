@@ -33,7 +33,7 @@
     "gui.integrateddynamics.battery.channel": "Channel",
     "gui.integrateddynamics.battery.channel.info": "Network channel of this battery.",
     "gui.integrateddynamics.battery.absorb": "Absorb",
-    "gui.integrateddynamics.battery.absorb.info": "Insert batteries to merge them in.",
+    "gui.integrateddynamics.battery.absorb.info": "Insert batteries to absorb contents and capacity.",
     "gui.integrateddynamics.battery.absorb.max_capacity": "Maximum capacity reached",
     "gui.integrateddynamics.battery.absorb.does_not_fit": "Contents do not fit",
     "gui.integrateddynamics.battery.absorb.in_use": "The store is already in use",
