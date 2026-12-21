@@ -1,8 +1,28 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.38.0"></a>
+## [26.1.2-1.38.0](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.3...26.1.2-1.38.0) - 2026-12-21 12:38:39
+
+
+### Added
+* Add GUI to Energy Batteries for absorption, priority, and channel (#1822)
+* Add API for elements that position their own block in a network (#1817)
+  This is needed for avoiding batteries being added multiple times (by cable and by interface).
+* Add base classes for fill-level block renderers and capacity combination recipes (#1813)
+* Add translations through Crowdin (#1832)
+
+### Changed
+* Observe change-emitting storages without polling (#1812) (for new Integrated Storage mod)
+
+### Fixed
+* Fix network quantities overflowing quantity past the long range (#1824)
+* Require at least CommonCapabilities 2.12.0
+* Fix Energy Battery GUI not opening with held item (#1831)
+* Fix network snapshots accumulating in networks.dat (#1828), Closes #1827
+
 <a name="26.1.2-1.37.3"></a>
-## [26.1.2-1.37.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.2...26.1.2-1.37.3) - 2026-12-16 10:27:57
+## [26.1.2-1.37.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.2...26.1.2-1.37.3) - 2026-12-16 10:27:57 +0100
 
 
 ### Added

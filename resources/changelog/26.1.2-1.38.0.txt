@@ -1,0 +1,18 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.31.0 or higher.
+
+Additions:
+* Add GUI to Energy Batteries for absorption, priority, and channel (#1822)
+* Add API for elements that position their own block in a network (#1817)
+  This is needed for avoiding batteries being added multiple times (by cable and by interface).
+* Add base classes for fill-level block renderers and capacity combination recipes (#1813)
+* Add translations through Crowdin (#1832)
+
+Changes:
+* Observe change-emitting storages without polling (#1812) (for new Integrated Storage mod)
+
+Fixes:
+* Fix network quantities overflowing quantity past the long range (#1824)
+* Require at least CommonCapabilities 2.12.0
+* Fix Energy Battery GUI not opening with held item (#1831)
+* Fix network snapshots accumulating in networks.dat (#1828), Closes #1827
