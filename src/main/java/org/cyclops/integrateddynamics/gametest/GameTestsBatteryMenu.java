@@ -8,6 +8,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -233,6 +234,21 @@ public class GameTestsBatteryMenu {
         helper.assertValueEqual(menuProvider.getDisplayName(), battery.getBlockState().getBlock().getName(), Component.literal("menu title"));
         helper.assertTrue(menuProvider.createMenu(0, player.getInventory(), player) instanceof ContainerEnergyBattery, "battery menu");
         helper.assertTrue(openClientContainer(helper, battery, player).getBlock() == RegistryEntries.BLOCK_ENERGY_BATTERY.value(), "block of the client menu");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBatteryRightClickWithItemOpensGui(GameTestHelper helper) {
+        battery(helper, BATTERY);
+        BlockPos absolutePos = helper.absolutePos(BATTERY);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolutePos), Direction.UP, absolutePos, false);
+
+        FakePlayer player = player(helper);
+        ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        helper.assertValueEqual(player.gameMode.useItemOn(player, helper.getLevel(), pickaxe, InteractionHand.MAIN_HAND, hit), InteractionResult.SUCCESS, "using with an item succeeds");
+        player.setShiftKeyDown(true);
+        helper.assertValueEqual(player.gameMode.useItemOn(player, helper.getLevel(), pickaxe, InteractionHand.MAIN_HAND, hit), InteractionResult.PASS, "sneaking with an item passes");
         helper.succeed();
     }
 

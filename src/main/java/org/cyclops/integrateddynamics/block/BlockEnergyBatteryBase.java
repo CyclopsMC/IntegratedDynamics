@@ -53,12 +53,7 @@ public abstract class BlockEnergyBatteryBase extends BlockContainerCabled implem
         if (superActionResult.consumesAction()) {
             return superActionResult;
         }
-
-        if (player.getItemInHand(player.getUsedItemHand()).isEmpty()) {
-            return IBlockGui.onBlockActivatedHook(this, this::getMenuProvider, state, world, pos, player, blockRayTraceResult);
-        }
-
-        return InteractionResult.PASS;
+        return IBlockGui.onBlockActivatedHook(this, this::getMenuProvider, state, world, pos, player, blockRayTraceResult);
     }
 
     @Override
