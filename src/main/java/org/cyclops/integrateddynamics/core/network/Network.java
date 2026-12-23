@@ -23,6 +23,7 @@ import org.cyclops.integrateddynamics.api.network.event.INetworkEvent;
 import org.cyclops.integrateddynamics.api.network.event.INetworkEventBus;
 import org.cyclops.integrateddynamics.api.path.IPathElement;
 import org.cyclops.integrateddynamics.api.path.ISidedPathElement;
+import org.cyclops.integrateddynamics.capability.path.PathElementPosition;
 import org.cyclops.integrateddynamics.capability.path.SidedPathElement;
 import org.cyclops.integrateddynamics.core.network.diagnostics.NetworkDiagnostics;
 import org.cyclops.integrateddynamics.core.network.event.NetworkElementAddEvent;
@@ -290,9 +291,18 @@ public class Network implements INetwork {
     }
 
     public void removeNetworkElementInternal(INetworkElement element) {
-        elements.remove(element);
+        boolean removed = elements.remove(element);
         removeNetworkElementUpdateable(element);
         invalidatedElements.remove(element); // The element may be invalidated (like in an unloaded chunk) when it is being removed.
+
+        // Parts are sorted by priority, which can not be read anymore once their block is gone, so the sorted lookups can miss.
+        if (!removed) {
+            elements.removeIf(element::equals);
+            invalidatedElements.removeIf(element::equals);
+            if (isInitialized()) {
+                updateableElementsTicks.keySet().removeIf(element::equals);
+            }
+        }
     }
 
     @Override
@@ -450,11 +460,15 @@ public class Network implements INetwork {
             if (level != null) {
                 networkElementProvider = level.getCapability(Capabilities.NetworkElementProvider.BLOCK, position.getBlockPos(), blockState, null, side);
             }
-            // The provider is unavailable if the block entity at the position is already gone.
-            // In that case, fall back to the elements this network derived for the position earlier.
             Collection<INetworkElement> networkElements = networkElementProvider != null
                     ? networkElementProvider.createNetworkElements(level, position.getBlockPos())
-                    : getElementsAtPosition(position);
+                    : Collections.emptyList();
+            // The provider is unavailable if the block entity at the position is already gone,
+            // or it has no parts if the level lazily recreated that block entity (e.g. for a light emission lookup).
+            // In that case, fall back to the elements this network derived for the position earlier.
+            if (networkElements.isEmpty() && (networkElementProvider == null || pathElement instanceof PathElementPosition)) {
+                networkElements = getElementsAtPosition(position);
+            }
             for (INetworkElement networkElement : networkElements) {
                 if(!removeNetworkElementPre(networkElement)) {
                     return false;

@@ -23,6 +23,8 @@ import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.Reference;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.network.INetwork;
+import org.cyclops.integrateddynamics.api.network.INetworkElement;
+import org.cyclops.integrateddynamics.api.network.IPositionedNetworkElement;
 import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.api.path.ISidedPathElement;
 import org.cyclops.integrateddynamics.capability.path.PathElementPosition;
@@ -423,6 +425,74 @@ public class GameTestsNetwork {
                 helper.assertFalse(network.containsSidedPathElement(removedPathElement),
                         "Removed cable is still present in a network");
             }
+        });
+    }
+
+    /**
+     * Remove a block the way contraption mods such as Create do:
+     * the block entity is removed before the block is set to air.
+     */
+    private static void removeBlockEntityAndBlock(GameTestHelper helper, BlockPos pos) {
+        BlockPos absolutePos = helper.absolutePos(pos);
+        helper.getLevel().removeBlockEntity(absolutePos);
+        helper.getLevel().setBlock(absolutePos, Blocks.AIR.defaultBlockState(),
+                Block.UPDATE_MOVE_BY_PISTON | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE
+                        | Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
+    }
+
+    private static void placeCableWithPart(GameTestHelper helper, BlockPos pos, int priority) {
+        helper.setBlock(pos, RegistryEntries.BLOCK_CABLE.value());
+        BlockPos absolutePos = helper.absolutePos(pos);
+        PartHelpers.addPart(helper.getLevel(), absolutePos, Direction.NORTH, PartTypes.REDSTONE_WRITER,
+                new ItemStack(PartTypes.REDSTONE_WRITER.getItem()));
+        PartNetworkElement<?, ?> element = new PartNetworkElement<>(PartTypes.REDSTONE_WRITER,
+                PartPos.of(helper.getLevel(), absolutePos, Direction.NORTH));
+        NetworkHelpers.getNetworkChecked(helper.getLevel(), absolutePos, null).setPriorityAndChannel(element, priority, 0);
+    }
+
+    private static void assertNoElementsAt(GameTestHelper helper, INetwork network, BlockPos pos) {
+        DimPos dimPos = DimPos.of(helper.getLevel(), helper.absolutePos(pos));
+        for (INetworkElement element : network.getElements()) {
+            helper.assertFalse(element instanceof IPositionedNetworkElement positioned && positioned.getPosition().equals(dimPos),
+                    "Element of removed cable is still present in its network");
+        }
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testNetworkPartsRemovedWithoutBlockEntity(GameTestHelper helper) {
+        placeCableWithPart(helper, POS, 0);
+        placeCableWithPart(helper, POS.east(), 5);
+        INetwork network = NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
+
+        removeBlockEntityAndBlock(helper, POS.east());
+        removeBlockEntityAndBlock(helper, POS);
+
+        // Wait a few ticks, because the emptied network is killed in the next tick
+        helper.runAfterDelay(5, () -> {
+            assertNoElementsAt(helper, network, POS);
+            assertNoElementsAt(helper, network, POS.east());
+            // This throws if the part network still refers to a removed part
+            helper.assertFalse(NetworkHelpers.getPartNetworkChecked(network).hasVariableFacade(0), "Network still has variables");
+            helper.assertTrue(network.isKilled(), "Network was not killed");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testNetworkPartWithPriorityRemoved(GameTestHelper helper) {
+        placeCableWithPart(helper, POS, 0);
+        placeCableWithPart(helper, POS.east(), 5);
+        INetwork network = NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
+
+        helper.getLevel().destroyBlock(helper.absolutePos(POS.east()), false);
+
+        // Wait a few ticks, because the emptied network is killed in the next tick
+        helper.runAfterDelay(5, () -> {
+            assertNoElementsAt(helper, network, POS.east());
+            helper.assertTrue(network.isKilled(), "Network was not killed");
+            helper.assertValueEqual(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null).getElements().size(),
+                    1, "Remaining network has an invalid amount of elements");
+            helper.succeed();
         });
     }
 
