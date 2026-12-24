@@ -236,7 +236,7 @@ CDB=clientdevbridge bash .github/client_benchmark.sh
 ## Pull Request Comparison
 
 On every pull request, the `Benchmark Comparison` and `Client Benchmark Comparison` jobs of `.github/workflows/performance.yml`
-check out both the base commit of the pull request and the merge commit of the pull request,
+check out both the merge commit of the pull request and its first parent, the base branch commit it was merged onto,
 and run the benchmarks of both on the same runner.
 Results of different runners can not be compared, as their speed differs too much.
 The benchmarks of base and head run alternately, twice each (`BENCHMARK_RUNS`),

@@ -132,15 +132,38 @@ jobs:
   # as results of different runners differ too much to be compared.
   # Manual runs compare against the given base, which defaults to the same commit.
   # Their results are never stored.
+  comparison-base:
+    name: Comparison Base
+    if: github.event.repository.fork != true && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.base.outputs.sha }}
+    steps:
+      - name: 'Resolve the base commit'
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ inputs.base || github.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # The base sha of the event can be older than the base branch commit the merge commit was made on
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.parents[0].sha')
+          else
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BASE" --jq '.sha')
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
   benchmark-comparison:
     name: Benchmark Comparison
+    needs: comparison-base
     if: github.event.repository.fork != true && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
     env:
-      BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base || github.sha }}
+      BASE_REF: ${{ needs.comparison-base.outputs.sha }}
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v4
@@ -188,13 +211,14 @@ jobs:
 
   client-benchmark-comparison:
     name: Client Benchmark Comparison
+    needs: comparison-base
     if: github.event.repository.fork != true && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
     env:
-      BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base || github.sha }}
+      BASE_REF: ${{ needs.comparison-base.outputs.sha }}
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v4
@@ -245,6 +269,7 @@ jobs:
   performance-comparison:
     name: Performance Comparison
     needs:
+      - comparison-base
       - benchmark-comparison
       - client-benchmark-comparison
     if: ${{ !cancelled() && github.event.repository.fork != true && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
@@ -252,7 +277,7 @@ jobs:
     permissions:
       contents: read
     env:
-      BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base || github.sha }}
+      BASE_REF: ${{ needs.comparison-base.outputs.sha }}
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v4
