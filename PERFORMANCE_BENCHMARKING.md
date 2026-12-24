@@ -265,7 +265,11 @@ These can be measured by running the `Performance` workflow manually (`workflow_
 which compares a commit against itself.
 Run this several times (manual runs do not cancel each other), and set each threshold above the largest differences of its metric.
 The initial thresholds of the game test benchmarks were chosen from 8 runs of the same commit on a single machine,
-and the client thresholds are estimates. None of them have been checked on GitHub runners yet.
+and the client thresholds are estimates.
+A first comparison of a commit against itself on a GitHub runner flagged nothing.
+The client benchmarks of four comparisons on GitHub runners, which all rendered the same code on both sides,
+showed that `CLIENT BLOCK ENTITIES: cables_size_16` differs up to 1.9x between launches on the same runner,
+so it has its own threshold of 1.5x.
 The `base` input can also be set to another commit, branch or tag, to compare against it without a pull request.
 
 ## Integration with CI/CD

@@ -28,7 +28,8 @@ METRICS = [
     ('ServerAllocation', 'SERVER ALLOCATION', 'allocation per tick (bytes)'),
 ]
 
-# Per metric prefix: the factor and the absolute difference that a change must both exceed to be listed.
+# Per metric prefix, or per full benchmark name to override its prefix:
+# the factor and the absolute difference that a change must both exceed to be listed.
 # These must exceed the differences between two runs of the same commit on the same runner,
 # which can be measured by running the Performance workflow manually, see PERFORMANCE_BENCHMARKING.md.
 THRESHOLDS = {
@@ -38,6 +39,8 @@ THRESHOLDS = {
     'INDEX LOAD': (1.25, 0.0001),
     'CLIENT FRAME': (1.25, 1.0),
     'CLIENT BLOCK ENTITIES': (1.25, 0.1),
+    # Differs up to 1.9x between launches of the same commit on the same runner
+    'CLIENT BLOCK ENTITIES: cables_size_16': (1.5, 0.1),
 }
 DEFAULT_THRESHOLD = (1.25, 0.0)
 
@@ -111,7 +114,7 @@ def load(pattern):
 
 
 def threshold(name):
-    return THRESHOLDS.get(name.split(':', 1)[0], DEFAULT_THRESHOLD)
+    return THRESHOLDS.get(name, THRESHOLDS.get(name.split(':', 1)[0], DEFAULT_THRESHOLD))
 
 
 def change(base, head):
