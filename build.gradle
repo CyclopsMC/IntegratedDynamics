@@ -194,16 +194,18 @@ runs {
     }
 	
     client {
-        systemProperty 'neoforge.enabledGameTestNamespaces', "cyclopscore,${mod_id}"
+        systemProperty 'neoforge.enabledGameTestNamespaces', "cyclopscore,${mod_id},${mod_id}_performance"
     }
 
     server {
-        systemProperty 'neoforge.enabledGameTestNamespaces', "cyclopscore,${mod_id}"
+        systemProperty 'neoforge.enabledGameTestNamespaces', "cyclopscore,${mod_id},${mod_id}_performance"
         programArgument '--nogui'
     }
 
     gameTestServer {
-        systemProperty 'neoforge.enabledGameTestNamespaces', "cyclopscore,${mod_id}"
+        // Benchmarks run without the other tests, as the structures of finished tests stay in the world and keep ticking
+        systemProperty 'neoforge.enabledGameTestNamespaces', System.getenv('PERFORMANCE_BENCHMARK_ENABLED') == 'true'
+                ? "${mod_id}_performance" : "cyclopscore,${mod_id},${mod_id}_performance"
     }
 
     data {
@@ -434,6 +436,8 @@ tasks.whenTaskAdded { task ->
             toolVersion = "0.8.12"
             applyTo task
         }
+        // Coverage instrumentation slows down the code that performance benchmarks measure
+        task.jacoco.enabled = System.getenv('PERFORMANCE_BENCHMARK_ENABLED') != 'true'
     }
 }
 

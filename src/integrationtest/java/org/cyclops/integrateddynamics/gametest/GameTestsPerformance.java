@@ -1,27 +1,28 @@
 package org.cyclops.integrateddynamics.gametest;
 
-import com.google.common.math.Stats;
+import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.util.TimeUtil;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.apache.logging.log4j.Level;
 import org.cyclops.cyclopscore.datastructure.Wrapper;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
+import org.cyclops.integrateddynamics.blockentity.BlockEntityVariablestore;
 import org.cyclops.integrateddynamics.Reference;
 import org.cyclops.integrateddynamics.command.CommandGenerateNetwork;
-import org.cyclops.integrateddynamics.core.network.diagnostics.NetworkDiagnostics;
+import org.cyclops.integrateddynamics.core.persist.world.NetworkWorldStorage;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
-import java.util.function.Consumer;
+import java.util.Random;
+import java.util.function.IntConsumer;
 
 /**
  * Game tests for performance benchmarking of network operations.
@@ -29,14 +30,45 @@ import java.util.function.Consumer;
  * Results are written to runs/gameTestServer/logs/benchmark_results.txt for CI processing.
  * @author rubensworks
  */
-@GameTestHolder(Reference.MOD_ID)
+@GameTestHolder(GameTestsPerformance.NAMESPACE)
 @PrefixGameTestTemplate(false)
 public class GameTestsPerformance {
 
-    public static final int EXECUTION_SECONDS = 10;
-    public static final int WARMUP_TICKS = 200;
+    /**
+     * The template namespace of all performance tests, so that benchmark runs can enable them without the other tests,
+     * as the structures of finished tests stay in the world and keep ticking.
+     */
+    public static final String NAMESPACE = Reference.MOD_ID + "_performance";
+
+    /**
+     * The number of unmeasured ticks after generating a network, to let it settle and to warm up the JIT.
+     * The game test server does not wait between ticks, so ticks are cheap.
+     */
+    public static final int WARMUP_TICKS = 1000;
+    /**
+     * The number of measured rounds, of which the median is reported.
+     */
+    public static final int ROUNDS = 5;
+    /**
+     * The number of ticks of each measured round.
+     */
+    public static final int ROUND_TICKS = 200;
+    /**
+     * The number of cables or parts that modification benchmarks add or remove in each round, one per tick.
+     */
+    public static final int MODIFICATION_COUNT = 100;
+    /**
+     * The number of unmeasured ticks after generating the network in each round of a modification benchmark.
+     */
+    public static final int MODIFICATION_SETTLE_TICKS = 100;
+    /**
+     * The seed of the random parts, so that all runs measure the same network.
+     */
+    public static final long SEED = 0;
+    public static final int TIMEOUT_TICKS = WARMUP_TICKS + ROUNDS * ROUND_TICKS + 200;
+    // Modification benchmarks start with an unmeasured round
+    public static final int MODIFICATION_TIMEOUT_TICKS = (ROUNDS + 1) * (MODIFICATION_SETTLE_TICKS + MODIFICATION_COUNT) + 200;
     public static final int RADIUS = 10; // Max 10, as it would otherwise leak out of the template.
-    public static final int APPEND_CABLE_COUNT = 100;
     public static final String TEMPLATE_EMPTY = "empty10";
     public static final BlockPos START_POS = BlockPos.ZERO.offset(1, 1, 1);
     // Large enough for the cost per cable to exceed the noise of the server tick time.
@@ -70,16 +102,16 @@ public class GameTestsPerformance {
         }
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_empty")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = TIMEOUT_TICKS, batch = "performance_empty")
     public void testPerformanceEmptyNetwork(GameTestHelper helper) {
-        testPerformance(helper, "empty", (measureServerTickTimeNow) -> CommandGenerateNetwork.NetworkGenerationHelper.generateEmptyNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS));
+        benchmarkSteadyState(helper, "empty", RADIUS, () -> CommandGenerateNetwork.NetworkGenerationHelper.generateEmptyNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS), () -> clearNetwork(helper));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 30) * 20, batch = "performance_empty_large")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = TIMEOUT_TICKS, batch = "performance_empty_large")
     public void testPerformanceEmptyNetworkLarge(GameTestHelper helper) {
         BlockPos startPos = helper.absolutePos(LARGE_START_POS);
         BlockPos endPos = startPos.offset(LARGE_SIZE - 1, LARGE_SIZE - 1, LARGE_SIZE - 1);
-        testPerformance(helper, "empty", LARGE_SIZE, (measureServerTickTimeNow) -> {
+        benchmarkSteadyState(helper, "empty", LARGE_SIZE, () -> {
             setChunksForced(helper, startPos, endPos, true);
             CommandGenerateNetwork.NetworkGenerationHelper.generateEmptyNetwork(helper.getLevel(), startPos, LARGE_SIZE);
         }, () -> {
@@ -91,129 +123,156 @@ public class GameTestsPerformance {
     /**
      * Measure without any network, as baseline for the other benchmarks.
      */
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_control")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = TIMEOUT_TICKS, batch = "performance_control")
     public void testPerformanceControl(GameTestHelper helper) {
-        testPerformance(helper, "control", 0, (measureServerTickTimeNow) -> {}, () -> {});
+        benchmarkSteadyState(helper, "control", 0, () -> {}, () -> {});
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_idle")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = TIMEOUT_TICKS, batch = "performance_idle")
     public void testPerformanceIdleNetwork(GameTestHelper helper) {
-        testPerformance(helper, "idle", (measureServerTickTimeNow) -> CommandGenerateNetwork.NetworkGenerationHelper.generateIdleNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS));
+        benchmarkSteadyState(helper, "idle", RADIUS, () -> CommandGenerateNetwork.NetworkGenerationHelper.generateIdleNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS, new Random(SEED)), () -> clearNetwork(helper));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_redstoneioclock")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = TIMEOUT_TICKS, batch = "performance_redstoneioclock")
     public void testPerformanceRedstoneNetwork(GameTestHelper helper) {
-        testPerformance(helper, "redstoneioclock", (measureServerTickTimeNow) -> CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS));
+        benchmarkSteadyState(helper, "redstoneioclock", RADIUS, () -> CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS), () -> clearNetwork(helper));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_redstoneioclockvariables")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = TIMEOUT_TICKS, batch = "performance_redstoneioclockvariables")
     public void testPerformanceRedstoneNetworkVariables(GameTestHelper helper) {
-        testPerformance(helper, "redstoneioclock_choice", (measureServerTickTimeNow) -> CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetworkVariables(helper.getLevel(), helper.absolutePos(START_POS), RADIUS));
+        benchmarkSteadyState(helper, "redstoneioclock_choice", RADIUS, () -> CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetworkVariables(helper.getLevel(), helper.absolutePos(START_POS), RADIUS), () -> {
+            clearNetwork(helper);
+            clearVariableStores(helper);
+        });
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_empty_append")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = MODIFICATION_TIMEOUT_TICKS, batch = "performance_empty_append")
     public void testPerformanceEmptyNetworkAppend(GameTestHelper helper) {
-        testPerformance(helper, "empty_append", (measureServerTickTimeNow) -> {
-            CommandGenerateNetwork.NetworkGenerationHelper.generateEmptyNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS);
-            addCablesPostWarmup(helper, WARMUP_TICKS);
-            helper.runAfterDelay(WARMUP_TICKS + 100, measureServerTickTimeNow); // Measure server tick time right after cables have been added
-        });
+        benchmarkModification(helper, "empty_append",
+                () -> CommandGenerateNetwork.NetworkGenerationHelper.generateEmptyNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS),
+                index -> CommandGenerateNetwork.NetworkGenerationHelper.placeCable(helper.getLevel(), getAppendedCablePos(helper, index)));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_redstoneioclock_append")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = MODIFICATION_TIMEOUT_TICKS, batch = "performance_redstoneioclock_append")
     public void testPerformanceIdleNetworkAppend(GameTestHelper helper) {
-        testPerformance(helper, "redstoneioclock_append", (measureServerTickTimeNow) -> {
-            CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS);
-            addCablesPostWarmup(helper, WARMUP_TICKS);
-            helper.runAfterDelay(WARMUP_TICKS + 100, measureServerTickTimeNow); // Measure server tick time right after cables have been added
-        });
+        benchmarkModification(helper, "redstoneioclock_append",
+                () -> CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS),
+                index -> CommandGenerateNetwork.NetworkGenerationHelper.placeCable(helper.getLevel(), getAppendedCablePos(helper, index)));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_empty_remove")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = MODIFICATION_TIMEOUT_TICKS, batch = "performance_empty_remove")
     public void testPerformanceEmptyNetworkRemove(GameTestHelper helper) {
-        testPerformance(helper, "empty_remove", (measureServerTickTimeNow) -> {
-            CommandGenerateNetwork.NetworkGenerationHelper.generateEmptyNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS);
-            removeCablesPostWarmup(helper, RADIUS, 100, WARMUP_TICKS);
-            helper.runAfterDelay(WARMUP_TICKS + 100, measureServerTickTimeNow); // Measure server tick time right after cables have been removed
-        });
+        benchmarkModification(helper, "empty_remove",
+                () -> CommandGenerateNetwork.NetworkGenerationHelper.generateEmptyNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS),
+                index -> helper.destroyBlock(getModifiedCablePos(index)));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_redstoneioclock_remove")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = MODIFICATION_TIMEOUT_TICKS, batch = "performance_redstoneioclock_remove")
     public void testPerformanceRedstoneNetworkRemove(GameTestHelper helper) {
-        testPerformance(helper, "redstoneioclock_remove", (measureServerTickTimeNow) -> {
-            CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS);
-            removeCablesPostWarmup(helper, RADIUS, 100, WARMUP_TICKS);
-            helper.runAfterDelay(WARMUP_TICKS + 100, measureServerTickTimeNow); // Measure server tick time right after cables have been removed
-        });
+        benchmarkModification(helper, "redstoneioclock_remove",
+                () -> CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS),
+                index -> helper.destroyBlock(getModifiedCablePos(index)));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_empty_appendparts")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = MODIFICATION_TIMEOUT_TICKS, batch = "performance_empty_appendparts")
     public void testPerformanceEmptyNetworkAppendParts(GameTestHelper helper) {
-        testPerformance(helper, "empty_appendparts", (measureServerTickTimeNow) -> {
+        Wrapper<Random> random = new Wrapper<>();
+        benchmarkModification(helper, "empty_appendparts", () -> {
             CommandGenerateNetwork.NetworkGenerationHelper.generateEmptyNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS);
-            addPartsPostWarmup(helper, RADIUS, 100, WARMUP_TICKS);
-            helper.runAfterDelay(WARMUP_TICKS + 100, measureServerTickTimeNow); // Measure server tick time right after parts have been added
-        });
+            random.set(new Random(SEED));
+        }, index -> CommandGenerateNetwork.NetworkGenerationHelper.addPartToNorthFace(helper.getLevel(), helper.absolutePos(getModifiedCablePos(index)), random.get()));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = (EXECUTION_SECONDS + 10) * 20, batch = "performance_redstoneioclock_appendparts")
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = MODIFICATION_TIMEOUT_TICKS, batch = "performance_redstoneioclock_appendparts")
     public void testPerformanceRedstoneNetworkAppendParts(GameTestHelper helper) {
-        testPerformance(helper, "redstoneioclock_appendparts", (measureServerTickTimeNow) -> {
+        Wrapper<Random> random = new Wrapper<>();
+        benchmarkModification(helper, "redstoneioclock_appendparts", () -> {
             CommandGenerateNetwork.NetworkGenerationHelper.generateRedstoneNetwork(helper.getLevel(), helper.absolutePos(START_POS), RADIUS);
-            addPartsPostWarmup(helper, RADIUS, 100, WARMUP_TICKS);
-            helper.runAfterDelay(WARMUP_TICKS + 100, measureServerTickTimeNow); // Measure server tick time right after parts have been added
-        });
+            random.set(new Random(SEED));
+        }, index -> CommandGenerateNetwork.NetworkGenerationHelper.addPartToNorthFace(helper.getLevel(), helper.absolutePos(getModifiedCablePos(index)), random.get()));
     }
 
-    public static void testPerformance(GameTestHelper helper, String networkName, Consumer<Runnable> networkConstructor) {
-        testPerformance(helper, networkName, RADIUS, networkConstructor, () -> {
-            CommandGenerateNetwork.NetworkGenerationHelper.clearCables(helper.getLevel(), helper.absolutePos(START_POS), RADIUS);
-            clearAppendedCables(helper);
-        });
-    }
-
-    public static void testPerformance(GameTestHelper helper, String networkName, int size, Consumer<Runnable> networkConstructor, Runnable cleanup) {
+    /**
+     * Measure a network that does not change, over several rounds after a warmup.
+     * @param helper The game test helper.
+     * @param preset The benchmark preset.
+     * @param size The benchmark size.
+     * @param setup Generates the network.
+     * @param cleanup Removes the network.
+     */
+    public static void benchmarkSteadyState(GameTestHelper helper, String preset, int size, Runnable setup, Runnable cleanup) {
         if (!isBenchmarkingEnabled()) {
             IntegratedDynamics.clog(Level.INFO, "Performance benchmarking disabled (PERFORMANCE_BENCHMARK_ENABLED not set)");
             helper.succeed();
             return;
         }
 
-        ensureResultsDirectory();
+        logExistingNetworks(preset);
+        setup.run();
+        List<TickBenchmark.Phase> phases = Lists.newArrayList(TickBenchmark.Phase.unmeasured(WARMUP_TICKS));
+        for (int round = 0; round < ROUNDS; round++) {
+            phases.add(TickBenchmark.Phase.measured(ROUND_TICKS));
+        }
+        succeedWhenDone(helper, TickBenchmark.start(phases), preset, size, cleanup);
+    }
 
-        // Calculate average server-wide tick time
-        Wrapper<Double> avgServerTickTime = new Wrapper<>(0D);
-        Runnable measureServerTickTimeNow = () -> avgServerTickTime.set(Stats.meanOf(helper.getLevel().getServer().getTickTimesNanos()) / TimeUtil.NANOSECONDS_PER_MILLISECOND);
-        networkConstructor.accept(measureServerTickTimeNow);
+    /**
+     * Measure the ticks in which a network is modified, by adding or removing a cable or part in each tick.
+     * Each round starts from a newly generated network, of which the first round is not measured.
+     * @param helper The game test helper.
+     * @param preset The benchmark preset.
+     * @param setup Generates the network.
+     * @param modification Modifies the network, taking the index of the modification within the round.
+     */
+    public static void benchmarkModification(GameTestHelper helper, String preset, Runnable setup, IntConsumer modification) {
+        if (!isBenchmarkingEnabled()) {
+            IntegratedDynamics.clog(Level.INFO, "Performance benchmarking disabled (PERFORMANCE_BENCHMARK_ENABLED not set)");
+            helper.succeed();
+            return;
+        }
 
-        // Measure the network performance
-        String measurementId = networkName + "_" + System.currentTimeMillis();
-        Wrapper<UUID> measurementUUID = new Wrapper<>();
-        helper.runAfterDelay(WARMUP_TICKS, () -> {
-            // Wait a few seconds to warm up the code before starting measurement
-            measurementUUID.set(NetworkDiagnostics.getInstance().startMeasurementWithoutPlayer(measurementId, EXECUTION_SECONDS));
-        });
+        logExistingNetworks(preset);
+        List<TickBenchmark.Phase> phases = Lists.newArrayList();
+        for (int round = 0; round <= ROUNDS; round++) {
+            phases.add(new TickBenchmark.Phase(MODIFICATION_SETTLE_TICKS, false, setup, tick -> {}, () -> {}));
+            phases.add(new TickBenchmark.Phase(MODIFICATION_COUNT, round > 0, () -> {}, modification, () -> clearNetwork(helper)));
+        }
+        succeedWhenDone(helper, TickBenchmark.start(phases), preset, RADIUS, () -> {});
+    }
 
-        // Wait for measurement to complete, then retrieve results
+    private static void succeedWhenDone(GameTestHelper helper, TickBenchmark benchmark, String preset, int size, Runnable cleanup) {
         helper.succeedWhen(() -> {
-            if (measurementUUID.get() == null || !NetworkDiagnostics.getInstance().isMeasurementComplete(measurementUUID.get())) {
-                throw new GameTestAssertException("Measurement did not complete in time: " + measurementId);
+            if (!benchmark.isDone()) {
+                throw new GameTestAssertException("Benchmark did not complete in time: " + preset);
             }
 
-            double avgTickTime = NetworkDiagnostics.getInstance().getMeasurementAverageTickTime(measurementUUID.get());
-            NetworkDiagnostics.getInstance().clearMeasurement(measurementUUID.get());
-
-            // Calculate average server-wide tick time
-            if (avgServerTickTime.get() == 0D) {
-                measureServerTickTimeNow.run();
-            }
-
-            List<String> results = new ArrayList<>();
-            results.add(String.format("preset=%s size=%d avgNetworkTickTime=%.2f avgServerTickTime=%.2f", networkName, size, avgTickTime, avgServerTickTime.get()));
-            writeResults(results, true);
-
+            ensureResultsDirectory();
+            writeResults(List.of(benchmark.formatResults(preset, size)), true);
             cleanup.run();
         });
+    }
+
+    // Networks of other tests would be measured as well
+    private static void logExistingNetworks(String preset) {
+        int networks = NetworkWorldStorage.getInstance(IntegratedDynamics._instance).getNetworks().size();
+        IntegratedDynamics.clog(networks > 0 ? Level.WARN : Level.INFO, String.format("Benchmark %s starts next to %s existing networks", preset, networks));
+    }
+
+    private static void clearNetwork(GameTestHelper helper) {
+        CommandGenerateNetwork.NetworkGenerationHelper.clearCables(helper.getLevel(), helper.absolutePos(START_POS), RADIUS);
+        clearAppendedCables(helper);
+        // Parts drop their variables, which would otherwise accumulate and tick in later rounds
+        helper.killAllEntitiesOfClass(ItemEntity.class);
+    }
+
+    // The stores are stacked outside of the cube, so clearing the cables would leave them as a network
+    private static void clearVariableStores(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(START_POS.offset(0, 0, RADIUS));
+        while (helper.getLevel().getBlockEntity(pos) instanceof BlockEntityVariablestore variableStore) {
+            variableStore.getInventory().clearContent();
+            helper.getLevel().destroyBlock(pos, false);
+            pos = pos.above();
+        }
     }
 
     private static void setChunksForced(GameTestHelper helper, BlockPos from, BlockPos to, boolean forced) {
@@ -246,25 +305,23 @@ public class GameTestsPerformance {
     }
 
     /**
-     * The position of the cable that {@link #addCablesPostWarmup} appends to the network at the given index.
+     * The position of the cable that append benchmarks add to the network at the given index.
      * Note that these are placed outside of the generated network cube.
      */
     private static BlockPos getAppendedCablePos(GameTestHelper helper, int index) {
         return helper.absolutePos(START_POS).offset(0, index, - 1);
     }
 
-    private static void addCablesPostWarmup(GameTestHelper helper, int delayOffset) {
-        for (int i = 0; i < APPEND_CABLE_COUNT; i++) {
-            final int index = i;
-            helper.runAfterDelay(delayOffset + i, () -> {
-                // Add a cable at the correct position
-                CommandGenerateNetwork.NetworkGenerationHelper.placeCable(helper.getLevel(), getAppendedCablePos(helper, index));
-            });
-        }
+    /**
+     * The relative position of the cable on the north face of the generated network cube
+     * that remove benchmarks remove, and to which part append benchmarks add a part, at the given index.
+     */
+    private static BlockPos getModifiedCablePos(int index) {
+        return START_POS.offset(index / RADIUS, index % RADIUS, 0);
     }
 
     /**
-     * Remove the cables that {@link #addCablesPostWarmup} appended to the network.
+     * Remove the cables that append benchmarks appended to the network.
      *
      * These are placed outside of the generated network cube,
      * so they are not covered by the regular cleanup of that cube.
@@ -274,24 +331,6 @@ public class GameTestsPerformance {
      */
     private static void clearAppendedCables(GameTestHelper helper) {
         CommandGenerateNetwork.NetworkGenerationHelper.clearCables(helper.getLevel(),
-                getAppendedCablePos(helper, 0), getAppendedCablePos(helper, APPEND_CABLE_COUNT - 1));
-    }
-
-    private static void removeCablesPostWarmup(GameTestHelper helper, int radius, int count, int delayOffset) {
-        for (int i = 0; i < count; i++) {
-            final int index = i;
-            helper.runAfterDelay(delayOffset + i, () -> helper.destroyBlock(START_POS.offset(index / radius, index % radius, 0)));
-        }
-    }
-
-    private static void addPartsPostWarmup(GameTestHelper helper, int radius, int count, int delayOffset) {
-        for (int i = 0; i < count; i++) {
-            final int index = i;
-            helper.runAfterDelay(delayOffset + i, () -> {
-                // Add a part to NORTH-facing cable at the correct position
-                BlockPos pos = helper.absolutePos(START_POS).offset(index / radius, index % radius, 0);
-                CommandGenerateNetwork.NetworkGenerationHelper.addPartToNorthFace(helper.getLevel(), pos);
-            });
-        }
+                getAppendedCablePos(helper, 0), getAppendedCablePos(helper, MODIFICATION_COUNT - 1));
     }
 }

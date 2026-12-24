@@ -8,14 +8,13 @@ Performance results are tracked in https://github.com/CyclopsMC/cyclops-performa
 The performance benchmarking system consists of three main components:
 
 1. **GitHub Workflow** (`.github/workflows/performance.yml`)
-   - Executes on the same triggers as CI (push and pull_request)
-   - Runs game tests to measure network performance
-   - Uses `benchmark-action/github-action-benchmark` to track performance evolution
+   - On pushes to `master*` and `feature*` branches, runs the benchmarks and uses `benchmark-action/github-action-benchmark` to track performance evolution
+   - On pull requests, compares the benchmarks of the pull request against its base commit (see [Pull Request Comparison](#pull-request-comparison))
 
 2. **Game Tests** (`src/integrationtest/java/org/cyclops/integrateddynamics/gametest/GameTestsPerformance.java`)
    - Generates networks with different presets for benchmarking
    - Measures performance metrics for each preset
-   - Writes results to `build/logs/benchmark_results.txt`
+   - Writes results to `runs/gameTestServer/logs/benchmark_results.txt`
 
    **Ingredient Index Game Tests** (`src/integrationtest/java/org/cyclops/integrateddynamics/gametest/GameTestsPerformanceIngredientIndex.java`)
    - Measures the ingredient positions index operations that storage networks perform on every insertion and extraction
@@ -33,7 +32,7 @@ The performance benchmarking system consists of three main components:
 - **Preset**: `empty`
 - **Description**: A cube of logic cables with no parts attached
 - **Benchmark**: Measures baseline performance with cable networks only
-- **Sizes tested**: 25×25×25
+- **Sizes tested**: 10×10×10
 
 ### Large Empty Network
 - **Preset**: `empty`
@@ -51,19 +50,19 @@ The performance benchmarking system consists of three main components:
 - **Preset**: `idle`
 - **Description**: A cube of logic cables with random parts on all outer surfaces
 - **Benchmark**: Measures performance with active network elements (parts)
-- **Sizes tested**: 25×25×25
+- **Sizes tested**: 10×10×10
 
 ### Redstone IO Clock Network
 - **Preset**: `redstoneioclock`
 - **Description**: A cube of logic cables with redstone readers on the east side connected to redstone writers on the west side, creating a clock signal
 - **Benchmark**: Measures performance with active parts
-- **Sizes tested**: 25×25×25
+- **Sizes tested**: 10×10×10
 
 ### Redstone IO Clock with Variables Network
 - **Preset**: `redstoneioclockvariables`
 - **Description**: A cube of logic cables with redstone readers on the east side connected to redstone writers on the west side, creating a clock signal with variables in between.
 - **Benchmark**: Measures performance with active parts and operator variables
-- **Sizes tested**: 25×25×25
+- **Sizes tested**: 10×10×10
 
 ### Display Panels Network
 - **Preset**: `displaypanels`
@@ -73,17 +72,17 @@ The performance benchmarking system consists of three main components:
 
 ## Performance Metrics
 
-The benchmarking system measures two key metrics:
+The network benchmarks measure the following metrics per server tick:
 
-- **Average Network Tick Time (ms)**: The average time the Integrated Dynamics network subsystem takes to process one game tick. This measures the network-specific performance impact.
-- **Average Server Tick Time (ms)**: The average time the entire Minecraft server takes per game tick. This measures the overall server performance impact, including both Integrated Dynamics and all other server operations.
+- **NETWORK LOAD** (`avgNetworkTickTime`, ms): The time that Integrated Dynamics takes to tick all networks, which happens at the end of each server tick.
+- **SERVER LOAD** (`avgServerTickTime`, ms): The time of the entire server tick, including the network ticking, and the cables or parts that the modification benchmarks add or remove.
+- **SERVER ALLOCATION** (`avgServerAllocation`, bytes): The memory that the server thread allocates during a server tick.
+  This does not depend on the speed of the machine, so it is the most stable metric across runs.
 - **Network Size**: The dimensions of the generated network cube
 
-These metrics are tracked separately in the benchmark results to distinguish between network-specific performance and overall server performance impact.
+Next to these, the ingredient index benchmarks measure:
 
-Next to these, the ingredient index benchmarks measure a third metric:
-
-- **Average Operation Time (ms)**: The average time a single ingredient positions index operation takes.
+- **INDEX LOAD** (`avgOperationTime`, ms): The time a single ingredient positions index operation takes.
 - **Index Size**: The number of distinct instances that is indexed
 
 The following index operations are benchmarked:
@@ -96,6 +95,27 @@ The following index operations are benchmarked:
 | `index_lookup_nonempty_all` | Iterate over all non-empty positions |
 | `index_modification` | Remove and re-add a position, as done when the contents of a storage position change |
 
+## Methodology
+
+The benchmarks are designed so that two runs of the same commit report nearly the same values:
+
+- **Rounds**: Each benchmark is measured in 5 rounds. The reported value is the median of the rounds,
+  and the results also contain the fastest and slowest round (`min...` and `max...`), which the pull request comparison uses.
+- **Warmup**: Network benchmarks tick 1000 times before measuring, so that the network settles and the JIT has compiled the code.
+  Modification benchmarks perform an unmeasured round first. Index benchmarks run their operation for 200 ms before measuring.
+- **Duration**: Network benchmarks measure 200 ticks per round. As the game test server does not wait between ticks, this is fast.
+  Index benchmarks measure for 200 ms per round, whatever the cost of the operation.
+- **Determinism**: Networks with random parts use a fixed seed, so that all runs measure the same network.
+- **Isolation**: The structures of finished game tests stay in the world, and their networks keep ticking.
+  Therefore, all performance tests use the `integrateddynamics_performance` template namespace,
+  and benchmark runs only enable that namespace (see `build.gradle`).
+  Each benchmark removes everything it created, including dropped items, which would otherwise tick in later rounds,
+  and logs a warning if networks of earlier tests still exist when it starts.
+- **No coverage**: The JaCoCo agent is not attached to benchmark runs, as its instrumentation slows down the measured code.
+
+Even so, separate runs of the same commit can differ more than the rounds within a run, for example when the JIT compiles some code differently.
+Results of different machines differ even more, so only compare results that were measured on the same machine in the same job.
+
 ## Game Test Execution
 
 The game tests are automatically executed as part of the GitHub workflow:
@@ -106,10 +126,19 @@ PERFORMANCE_BENCHMARK_ENABLED=true ./gradlew runGameTestServer
 
 This command:
 1. Starts a game test server
-2. Runs `GameTestsPerformance` game tests
+2. Runs only the performance game tests (`GameTestsPerformance` and `GameTestsPerformanceIngredientIndex`)
 3. Generates networks of different sizes with different presets
 4. Measures performance metrics
 5. Writes results to `runs/gameTestServer/logs/benchmark_results.txt`
+
+Without `PERFORMANCE_BENCHMARK_ENABLED=true`, the performance tests run together with all other game tests, and succeed without measuring anything.
+
+To compare two local runs, convert both results files to JSON, and render a comparison:
+```bash
+python3 .github/benchmark_results.py parse base.txt base.json
+python3 .github/benchmark_results.py parse head.txt head.json
+python3 .github/benchmark_results.py compare --suite server base.json head.json --head-sha head --base-sha base --run-url local
+```
 
 Similarly, if you want to run the fuzzing tests, you can use:
 ```bash
@@ -120,28 +149,27 @@ FUZZING_ITERATIONS=10 ./gradlew runGameTestServer
 
 Results are written in the following format:
 ```
-preset=empty size=25 avgNetworkTickTime=6.25 avgServerTickTime=3.50
-preset=idle size=25 avgNetworkTickTime=7.50 avgServerTickTime=4.20
-preset=index_lookup_exact size=5000 avgOperationTime=0.000512
+preset=idle size=10 avgNetworkTickTime=0.710203 minNetworkTickTime=0.698725 maxNetworkTickTime=0.736874 avgServerTickTime=0.961585 minServerTickTime=0.946083 maxServerTickTime=1.006337 avgServerAllocation=501195 minServerAllocation=501194 maxServerAllocation=501227
+preset=index_lookup_exact size=5000 avgOperationTime=0.000399 minOperationTime=0.000392 maxOperationTime=0.000429
 ```
 
-Results are then converted to JSON format for the benchmark action. Each preset generates two metrics - one for network tick time and one for server tick time:
+Results are then converted by `.github/benchmark_results.py` (called by `.github/parse_benchmark_results.sh`) to JSON format for the benchmark action.
+Each metric of a preset becomes a separate entry:
 ```json
 [
   {
-    "name": "empty_size_25_network_tick_time",
-    "unit": "ms",
-    "value": 6.25
+    "name": "NETWORK LOAD: idle_size_10",
+    "unit": "tick time (ms)",
+    "value": 0.710203,
+    "min": 0.698725,
+    "max": 0.736874
   },
   {
-    "name": "empty_size_25_server_tick_time",
-    "unit": "ms",
-    "value": 3.50
-  },
-  {
-    "name": "index_lookup_exact_size_5000_operation_time",
-    "unit": "ms",
-    "value": 0.000512
+    "name": "INDEX LOAD: index_lookup_exact_size_5000",
+    "unit": "operation time (ms)",
+    "value": 0.000399,
+    "min": 0.000392,
+    "max": 0.000429
   }
 ]
 ```
@@ -152,7 +180,6 @@ The `benchmark-action/github-action-benchmark` GitHub action automatically:
 - Stores benchmark results in GitHub Pages branch (`gh-pages`)
 - Generates historical performance charts
 - Alerts when performance degrades beyond 150% of baseline
-- Creates comments on PRs when alerts are triggered
 
 ## Manual Testing
 
@@ -206,11 +233,51 @@ The client benchmark can also be executed locally, where `clientdevbridge` is in
 CDB=clientdevbridge bash .github/client_benchmark.sh
 ```
 
+## Pull Request Comparison
+
+On every pull request, the `Benchmark Comparison` and `Client Benchmark Comparison` jobs of `.github/workflows/performance.yml`
+check out both the merge commit of the pull request and its first parent, the base branch commit it was merged onto,
+and run the benchmarks of both on the same runner.
+Results of different runners can not be compared, as their speed differs too much.
+The benchmarks of base and head run alternately, twice each (`BENCHMARK_RUNS`),
+and the comparison uses the median of both runs.
+Their results are never stored.
+
+The `Performance Comparison` job then renders a comparison with `.github/benchmark_results.py compare`,
+which is shown in the summary of the workflow run.
+The `Performance Comment` workflow (`.github/workflows/performance-comment.yml`) posts it as a comment on the pull request,
+and updates that comment on later pushes.
+It is a separate workflow, as workflows of pull requests from forks can not comment.
+GitHub only runs `workflow_run` workflows from the default branch,
+so comments are only posted once that workflow exists on the default branch.
+
+A difference is only listed as slower or faster when it exceeds both a factor and an absolute difference of its metric (see `THRESHOLDS` in `.github/benchmark_results.py`),
+and when no round of any run of base overlaps with a round of any run of head.
+As the client benchmarks measure a single round per run, their runs must not overlap.
+All other differences are noise, which is shown in the full table.
+The comparison warns when a pull request changes the benchmarks themselves, as base and head then measure different things.
+It then lists differences as higher or lower instead of slower or faster, since they do not show whether performance changed.
+
+### Calibrating the thresholds
+
+The thresholds must exceed the differences between two runs of the same commit on the same runner.
+These can be measured by running the `Performance` workflow manually (`workflow_dispatch`) without a `base` input,
+which compares a commit against itself.
+Run this several times (manual runs do not cancel each other), and set each threshold above the largest differences of its metric.
+The initial thresholds of the game test benchmarks were chosen from 8 runs of the same commit on a single machine,
+and the client thresholds are estimates.
+A first comparison of a commit against itself on a GitHub runner flagged nothing.
+The client benchmarks of four comparisons on GitHub runners, which all rendered the same code on both sides,
+showed that `CLIENT BLOCK ENTITIES: cables_size_16` differs up to 1.9x between launches on the same runner,
+so it has its own threshold of 1.5x.
+The `base` input can also be set to another commit, branch or tag, to compare against it without a pull request.
+
 ## Integration with CI/CD
 
 The performance workflow runs on:
-- Every push to any branch
-- Every pull request
+- Pushes to `master*` and `feature*` branches, whose results are tracked over time
+- Pull requests, which are compared against their base commit
+- Manual runs, which compare a commit against another commit or against itself
 
 Performance degradation is tracked across commits and branches, helping to identify performance regressions early in the development cycle.
 
