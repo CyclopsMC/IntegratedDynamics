@@ -240,6 +240,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: 'Install virtual display and software rendering'
         run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+      - name: 'Prepare the clients'
+        # Otherwise the first client start also sets up and compiles the project, which can exceed its start timeout
+        run: |
+          for side in base head; do
+            if [ -f "$side/.github/client_benchmark.sh" ]; then
+              (cd "$side" && ./gradlew integrationtestClasses) || echo "::warning::Preparing the $side client failed"
+            fi
+          done
+        env:
+          GITHUB_USER: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: 'Run client benchmarks'
         # Base and head run alternately, as runners can slow down over time.
         # The client benchmark may not exist yet in the base commit.
