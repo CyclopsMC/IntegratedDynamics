@@ -1,14 +1,26 @@
 name: "Performance"
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Commit, branch or tag to compare against. Defaults to the same commit, which measures the noise between two runs.'
+        required: false
+
+env:
+  # The number of runs per commit in comparisons, as separate runs of the same commit differ more than the rounds within a run
+  BENCHMARK_RUNS: 2
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Manual runs are not cancelled, so that several can be started at once to measure the noise.
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   benchmark:
     name: Benchmark
-    if: github.event.repository.fork != true && (startsWith(github.ref, 'refs/heads/master') || startsWith(github.ref, 'refs/heads/feature'))
+    if: github.event_name == 'push' && github.event.repository.fork != true && (startsWith(github.ref, 'refs/heads/master') || startsWith(github.ref, 'refs/heads/feature'))
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout'
@@ -67,7 +79,7 @@ jobs:
     name: Client Benchmark
     # Runs after the benchmark job, as both push to the same results repository
     needs: benchmark
-    if: ${{ !cancelled() && github.event.repository.fork != true && (startsWith(github.ref, 'refs/heads/master') || startsWith(github.ref, 'refs/heads/feature')) }}
+    if: ${{ !cancelled() && github.event_name == 'push' && github.event.repository.fork != true && (startsWith(github.ref, 'refs/heads/master') || startsWith(github.ref, 'refs/heads/feature')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -115,3 +127,170 @@ jobs:
           gh-repository: github.com/CyclopsMC/cyclops-performance-results
           gh-pages-branch: master
           benchmark-data-dir-path: ${{ env.BENCHMARK_DATA_DIR_PATH }}
+
+  # Pull requests are compared against their base commit, which is measured on the same runner,
+  # as results of different runners differ too much to be compared.
+  # Manual runs compare against the given base, which defaults to the same commit.
+  # Their results are never stored.
+  benchmark-comparison:
+    name: Benchmark Comparison
+    if: github.event.repository.fork != true && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base || github.sha }}
+    steps:
+      - name: 'Checkout'
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          path: head
+      - name: 'Checkout base'
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          path: base
+          ref: ${{ env.BASE_REF }}
+      - name: 'Setup Java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'microsoft'
+          java-version: 21
+      - name: 'Setup Gradle'
+        uses: gradle/actions/setup-gradle@v4
+      - name: 'Run performance benchmarks'
+        # Base and head run alternately, as runners can slow down over time.
+        # Both are parsed by the script of the head commit, so that their metrics are named alike.
+        run: |
+          for run in $(seq "$BENCHMARK_RUNS"); do
+            for side in base head; do
+              mkdir -p "results/$side"
+              (
+                cd "$side" &&
+                rm -rf runs/gameTestServer/world runs/gameTestServer/logs/benchmark_results.txt &&
+                ./gradlew runGameTestServer --rerun &&
+                bash ../head/.github/parse_benchmark_results.sh > /dev/null &&
+                cp benchmark_results.json "../results/$side/benchmark_results_$run.json"
+              ) || echo "::warning::Run $run of the $side benchmarks failed"
+            done
+          done
+        env:
+          PERFORMANCE_BENCHMARK_ENABLED: 'true'
+          GITHUB_USER: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 'Upload benchmark results'
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-comparison-results
+          path: results/
+
+  client-benchmark-comparison:
+    name: Client Benchmark Comparison
+    if: github.event.repository.fork != true && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base || github.sha }}
+    steps:
+      - name: 'Checkout'
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          path: head
+      - name: 'Checkout base'
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          path: base
+          ref: ${{ env.BASE_REF }}
+      - name: 'Setup Java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'microsoft'
+          java-version: 21
+      - name: 'Setup Gradle'
+        uses: gradle/actions/setup-gradle@v4
+      - name: 'Install virtual display and software rendering'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+      - name: 'Run client benchmarks'
+        # Base and head run alternately, as runners can slow down over time.
+        # The client benchmark may not exist yet in the base commit.
+        run: |
+          for run in $(seq "$BENCHMARK_RUNS"); do
+            for side in base head; do
+              mkdir -p "results/$side"
+              if [ -f "$side/.github/client_benchmark.sh" ]; then
+                (
+                  cd "$side" &&
+                  rm -f client_benchmark_results.json &&
+                  bash .github/client_benchmark.sh &&
+                  cp client_benchmark_results.json "../results/$side/client_benchmark_results_$run.json"
+                ) || echo "::warning::Run $run of the $side client benchmarks failed"
+              fi
+            done
+          done
+        env:
+          GITHUB_USER: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 'Upload client benchmark results'
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-benchmark-comparison-results
+          path: results/
+
+  performance-comparison:
+    name: Performance Comparison
+    needs:
+      - benchmark-comparison
+      - client-benchmark-comparison
+    if: ${{ !cancelled() && github.event.repository.fork != true && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base || github.sha }}
+    steps:
+      - name: 'Checkout'
+        uses: actions/checkout@v4
+      - name: 'Download benchmark results'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: benchmark-comparison-results
+          path: results
+      - name: 'Download client benchmark results'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: client-benchmark-comparison-results
+          path: results
+      - name: 'Assemble the comparison comment'
+        # Posted by the Performance Comment workflow, as pull requests from forks receive a read-only token
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -eu
+          git fetch --depth=1 origin "$BASE_REF"
+          base_sha=$(git rev-parse FETCH_HEAD)
+          # Base and head do not measure the same thing when the benchmarks themselves change
+          changed=$(git diff --name-only "$base_sha" HEAD | grep -E 'GameTestsPerformance|TickBenchmark|CommandGenerateNetwork|integrateddynamics_performance|client_benchmark\.sh' || true)
+          python3 .github/benchmark_results.py compare \
+            --suite server 'results/base/benchmark_results_*.json' 'results/head/benchmark_results_*.json' \
+            --suite client 'results/base/client_benchmark_results_*.json' 'results/head/client_benchmark_results_*.json' \
+            --head-sha "$HEAD_SHA" --base-sha "$base_sha" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --changed-benchmark-files $changed > comparison-comment.md
+          echo "$PULL_REQUEST_NUMBER" > comparison-pull-request.txt
+          cat comparison-comment.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 'Upload the comparison comment'
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-comparison
+          path: |
+            comparison-comment.md
+            comparison-pull-request.txt
