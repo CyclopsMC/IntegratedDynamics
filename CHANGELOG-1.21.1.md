@@ -1,8 +1,15 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.40.3"></a>
+## [1.21.1-1.40.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.2...1.21.1-1.40.3) - 2026-12-24 09:55:26
+
+
+### Fixed
+* Fix rare crash when moving or breaking cables with parts in Sable (#1836), Closes #1835
+
 <a name="1.21.1-1.40.2"></a>
-## [1.21.1-1.40.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.1...1.21.1-1.40.2) - 2026-12-21 12:37:11
+## [1.21.1-1.40.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.1...1.21.1-1.40.2) - 2026-12-21 12:37:11 +0100
 
 
 ### Added
