@@ -256,6 +256,7 @@ and when no round of any run of base overlaps with a round of any run of head.
 As the client benchmarks measure a single round per run, their runs must not overlap.
 All other differences are noise, which is shown in the full table.
 The comparison warns when a pull request changes the benchmarks themselves, as base and head then measure different things.
+It then lists differences as higher or lower instead of slower or faster, since they do not show whether performance changed.
 
 ### Calibrating the thresholds
 

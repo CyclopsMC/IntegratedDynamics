@@ -197,6 +197,12 @@ def compare(args):
 
     slower = sorted([row for row in rows if row[3] == 'slower'], key=lambda row: row[1]['value'] / row[2]['value'])
     faster = sorted([row for row in rows if row[3] == 'faster'], key=lambda row: row[2]['value'] / row[1]['value'])
+    differences = slower + faster
+    if args.changed_benchmark_files:
+        # Base and head run different benchmarks, so a difference is no slowdown or speedup
+        relabel = {'slower': 'higher', 'faster': 'lower'}
+        rows = [(name, base, head, relabel.get(status, status)) for name, base, head, status in rows]
+        differences = [(name, base, head, relabel[status]) for name, base, head, status in differences]
 
     lines = [MARKER, '### Performance comparison', '']
     lines.append('Head `%s` against base `%s`, both measured alternately on the same runner ([workflow run](%s)).'
@@ -206,8 +212,8 @@ def compare(args):
     lines.append('')
     if args.changed_benchmark_files:
         lines.append('> [!WARNING]')
-        lines.append('> This pull request changes the benchmarks themselves (%s), '
-                     'so base and head may not measure the same thing.'
+        lines.append('> This pull request changes the benchmarks themselves (%s), so base and head run different '
+                     'benchmarks, and the differences below do not show whether performance changed.'
                      % ', '.join('`%s`' % file for file in args.changed_benchmark_files))
         lines.append('')
     for note in notes:
@@ -218,10 +224,13 @@ def compare(args):
         lines.append('No benchmark results to compare.')
         print('\n'.join(lines))
         return
-    if slower or faster:
-        lines.append('**%d slower, %d faster** beyond the noise thresholds:' % (len(slower), len(faster)))
+    if differences:
+        if args.changed_benchmark_files:
+            lines.append('**%s** beyond the noise thresholds:' % plural(len(differences), 'difference'))
+        else:
+            lines.append('**%d slower, %d faster** beyond the noise thresholds:' % (len(slower), len(faster)))
         lines.append('')
-        lines.extend(table(slower + faster))
+        lines.extend(table(differences))
     else:
         lines.append('No changes beyond the noise thresholds.')
     lines.append('')
