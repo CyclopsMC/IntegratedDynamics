@@ -1,0 +1,5 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.31.0 or higher.
+
+Fixes:
+* Fix rare crash when moving or breaking cables with parts in Sable (#1836), Closes #1835
