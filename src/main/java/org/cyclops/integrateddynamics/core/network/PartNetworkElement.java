@@ -29,6 +29,7 @@ public class PartNetworkElement<P extends IPartType<P, S>, S extends IPartState<
     private final PartPos center;
 
     private S tempState = null;
+    private S lastPartState = null;
 
     public PartNetworkElement(P part, PartPos center) {
         this.part = part;
@@ -89,6 +90,7 @@ public class PartNetworkElement<P extends IPartType<P, S>, S extends IPartState<
     @Override
     public void setPriorityAndChannel(INetwork network, int priority, int channel) {
         S partState = getPartState();
+        this.lastPartState = partState;
         //noinspection deprecation
         part.setPriorityAndChannel(network, NetworkHelpers.getPartNetworkChecked(network), getTarget(partState), partState, priority, channel);
     }
@@ -191,6 +193,25 @@ public class PartNetworkElement<P extends IPartType<P, S>, S extends IPartState<
         }
     }
 
+    /**
+     * Get the part state for cleaning up this element,
+     * during which the block entity may already be gone, for example when it was moved by a contraption mod.
+     * @param blockState The block state, or null to use the one in the level.
+     * @param blockEntity The block entity, or null to use the one in the level.
+     * @return The part state, or the last known one if the part is not available anymore.
+     * @throws PartStateException If no part state is known.
+     */
+    protected S getPartStateForCleanup(@Nullable BlockState blockState, @Nullable BlockEntity blockEntity) throws PartStateException {
+        S partState = PartHelpers.getPartContainer(this.center.getPos(), this.center.getSide(), blockState, blockEntity)
+                .filter(partContainer -> partContainer.hasPart(this.center.getSide()))
+                .map(partContainer -> (S) partContainer.getPartState(this.center.getSide()))
+                .orElse(this.lastPartState);
+        if (partState == null) {
+            throw new PartStateException(this.center.getPos(), this.center.getSide());
+        }
+        return partState;
+    }
+
     @Override
     public int getConsumptionRate() {
         return getPart().getConsumptionRate(getPartState());
@@ -220,7 +241,7 @@ public class PartNetworkElement<P extends IPartType<P, S>, S extends IPartState<
 
     @Override
     public void beforeNetworkKill(INetwork network, @Nullable BlockState blockState, @Nullable BlockEntity blockEntity) {
-        S partState = getPartState(blockState, blockEntity);
+        S partState = getPartStateForCleanup(blockState, blockEntity);
         part.beforeNetworkKill(network, NetworkHelpers.getPartNetworkChecked(network), getTarget(partState), partState);
     }
 
@@ -247,6 +268,7 @@ public class PartNetworkElement<P extends IPartType<P, S>, S extends IPartState<
     public boolean onNetworkAddition(INetwork network) {
         IPartNetwork partNetwork = NetworkHelpers.getPartNetworkChecked(network);
         S partState = getPartState();
+        this.lastPartState = partState;
         boolean res = partNetwork.addPart(partState.getId(), this.center);
         if(res) {
             part.onNetworkAddition(network, partNetwork, getTarget(partState), partState);
@@ -258,7 +280,7 @@ public class PartNetworkElement<P extends IPartType<P, S>, S extends IPartState<
     @Override
     public void onNetworkRemoval(INetwork network, BlockState blockState, BlockEntity blockEntity) {
         IPartNetwork partNetwork = NetworkHelpers.getPartNetworkChecked(network);
-        S partState = getPartState(blockState, blockEntity);
+        S partState = getPartStateForCleanup(blockState, blockEntity);
         partNetwork.removePart(partState.getId());
         part.onNetworkRemoval(network, partNetwork, getTarget(partState), partState);
     }
