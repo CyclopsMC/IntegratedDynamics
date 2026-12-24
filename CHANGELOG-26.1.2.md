@@ -1,8 +1,15 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.38.1"></a>
+## [26.1.2-1.38.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.38.0...26.1.2-1.38.1) - 2026-12-24 09:57:57
+
+
+### Fixed
+* Fix rare crash when moving or breaking cables with parts in Sable (#1836), Closes #1835
+
 <a name="26.1.2-1.38.0"></a>
-## [26.1.2-1.38.0](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.3...26.1.2-1.38.0) - 2026-12-21 12:38:39
+## [26.1.2-1.38.0](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.37.3...26.1.2-1.38.0) - 2026-12-21 12:38:39 +0100
 
 
 ### Added
