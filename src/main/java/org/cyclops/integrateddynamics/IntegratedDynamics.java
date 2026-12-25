@@ -229,6 +229,13 @@ public class IntegratedDynamics extends ModBaseNeoForge<IntegratedDynamics> {
 
     @Override
     public Class<?>[] getGameTestClasses() {
+        // Benchmarks run without the other tests, as the structures of finished tests stay in the world and keep ticking
+        if (GameTestsPerformance.isBenchmarkingEnabled()) {
+            return new Class[]{
+                    GameTestsPerformance.class,
+                    GameTestsPerformanceIngredientIndex.class,
+            };
+        }
         return new Class[]{
                 GameTestsAdvancements.class,
                 GameTestsAspectsReadAudio.class,
@@ -262,6 +269,7 @@ public class IntegratedDynamics extends ModBaseNeoForge<IntegratedDynamics> {
                 GameTestsMechanicalSqueezer.class,
                 GameTestsMenrilLogs.class,
                 GameTestsNetwork.class,
+                GameTestsNetworkDiagnostics.class,
                 GameTestsOffsets.class,
                 GameTestsPartGuiRemoval.class,
                 GameTestsParts.class,
@@ -278,7 +286,8 @@ public class IntegratedDynamics extends ModBaseNeoForge<IntegratedDynamics> {
     }
 
     protected void registerIntegrationGameTests(RegisterGameTestsEvent event) {
-        if (!GameTestLoaderHelpers.areGameTestsEnabled(getModId())) {
+        // Benchmarks run without these tests, as in getGameTestClasses
+        if (!GameTestLoaderHelpers.areGameTestsEnabled(getModId()) || GameTestsPerformance.isBenchmarkingEnabled()) {
             return;
         }
         try {

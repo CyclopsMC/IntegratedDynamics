@@ -61,7 +61,9 @@ public final class TickHandler {
             for (INetwork network : NetworkWorldStorage.Access.getInstance(IntegratedDynamics._instance).get().getNetworks()) {
                 if (isBeingDiagnozed && (shouldSendTickDurationInfo || network.hasChanged())) {
                     NetworkDiagnostics.getInstance().sendNetworkUpdate(network);
-
+                }
+                // Only reset once per second, so network changes don't discard the durations of the current second
+                if (shouldSendTickDurationInfo) {
                     network.resetLastSecondDurations();
 
                     // Also reset durations of indexes

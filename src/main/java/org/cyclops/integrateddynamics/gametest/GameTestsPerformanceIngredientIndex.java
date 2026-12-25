@@ -54,18 +54,23 @@ public class GameTestsPerformanceIngredientIndex {
      */
     public static final int POSITIONS = 200;
     /**
-     * The number of measured operations per benchmark.
+     * The minimum duration of the unmeasured operations before each benchmark, to warm up the JIT.
+     * Durations instead of operation counts make each benchmark long enough, whatever the cost of its operation.
      */
-    public static final int OPERATIONS = 20_000;
+    public static final long WARMUP_NANOS = 200_000_000L;
     /**
-     * The number of unmeasured operations that are executed before each benchmark, to warm up the JIT.
+     * The minimum duration of each measured round.
      */
-    public static final int WARMUP_OPERATIONS = 5_000;
+    public static final long ROUND_NANOS = 200_000_000L;
     /**
      * The number of times each benchmark is repeated, of which the median is reported.
      * Repeating reduces the effect of garbage collections during a single measurement.
      */
-    public static final int ROUNDS = 3;
+    public static final int ROUNDS = 5;
+    /**
+     * The number of operations between checks of the elapsed time.
+     */
+    public static final int BATCH_OPERATIONS = 16;
 
     static {
         // Make sure that the results file is initialized by GameTestsPerformance before we append to it.
@@ -75,7 +80,7 @@ public class GameTestsPerformanceIngredientIndex {
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupExact(GameTestHelper helper) {
         // The lookup that is performed when a specific instance is extracted from a storage network
-        benchmark(helper, "index_lookup_exact", OPERATIONS, fixture ->
+        benchmark(helper, "index_lookup_exact", fixture ->
                 i -> fixture.countPositions(fixture.instance(i), IngredientComponent.ITEMSTACK.getMatcher()
                         .getExactMatchNoQuantityCondition()));
     }
@@ -83,7 +88,7 @@ public class GameTestsPerformanceIngredientIndex {
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupItem(GameTestHelper helper) {
         // The lookup that is performed when data components are to be ignored during extraction
-        benchmark(helper, "index_lookup_item", OPERATIONS, fixture ->
+        benchmark(helper, "index_lookup_item", fixture ->
                 i -> fixture.countPositions(fixture.instance(i), ItemMatch.ITEM));
     }
 
@@ -91,21 +96,21 @@ public class GameTestsPerformanceIngredientIndex {
     public void testPerformanceIndexLookupNonEmptyFirst(GameTestHelper helper) {
         // Quantity-based extractions iterate over the non-empty positions,
         // and stop as soon as a usable position is found.
-        benchmark(helper, "index_lookup_nonempty_first", OPERATIONS, fixture ->
+        benchmark(helper, "index_lookup_nonempty_first", fixture ->
                 i -> fixture.getIndex().getNonEmptyPositions().hasNext() ? 1 : 0);
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupNonEmptyAll(GameTestHelper helper) {
         // Worst case for the non-empty position lookup: all positions are consumed
-        benchmark(helper, "index_lookup_nonempty_all", OPERATIONS / 100, fixture ->
+        benchmark(helper, "index_lookup_nonempty_all", fixture ->
                 i -> count(fixture.getIndex().getNonEmptyPositions()));
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexModification(GameTestHelper helper) {
         // Index updates, as performed when the contents of a storage position change
-        benchmark(helper, "index_modification", OPERATIONS, fixture -> i -> {
+        benchmark(helper, "index_modification", fixture -> i -> {
             ItemStack instance = fixture.instance(i);
             PrioritizedPartPos pos = fixture.positionOf(i);
             fixture.getIndex().removePosition(instance, pos);
@@ -119,14 +124,14 @@ public class GameTestsPerformanceIngredientIndex {
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupExactSingleItem(GameTestHelper helper) {
-        benchmark(helper, "index_lookup_exact", OPERATIONS, Shape.SINGLE_ITEM, fixture ->
+        benchmark(helper, "index_lookup_exact", Shape.SINGLE_ITEM, fixture ->
                 i -> fixture.countPositions(fixture.instance(i), IngredientComponent.ITEMSTACK.getMatcher()
                         .getExactMatchNoQuantityCondition()));
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexModificationSingleItem(GameTestHelper helper) {
-        benchmark(helper, "index_modification", OPERATIONS, Shape.SINGLE_ITEM, fixture -> i -> {
+        benchmark(helper, "index_modification", Shape.SINGLE_ITEM, fixture -> i -> {
             ItemStack instance = fixture.instance(i);
             PrioritizedPartPos pos = fixture.positionOf(i);
             fixture.getIndex().removePosition(instance, pos);
@@ -137,14 +142,14 @@ public class GameTestsPerformanceIngredientIndex {
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupExactFewItems(GameTestHelper helper) {
-        benchmark(helper, "index_lookup_exact", OPERATIONS, Shape.FEW_ITEMS, fixture ->
+        benchmark(helper, "index_lookup_exact", Shape.FEW_ITEMS, fixture ->
                 i -> fixture.countPositions(fixture.instance(i), IngredientComponent.ITEMSTACK.getMatcher()
                         .getExactMatchNoQuantityCondition()));
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexModificationFewItems(GameTestHelper helper) {
-        benchmark(helper, "index_modification", OPERATIONS, Shape.FEW_ITEMS, fixture -> i -> {
+        benchmark(helper, "index_modification", Shape.FEW_ITEMS, fixture -> i -> {
             ItemStack instance = fixture.instance(i);
             PrioritizedPartPos pos = fixture.positionOf(i);
             fixture.getIndex().removePosition(instance, pos);
@@ -156,14 +161,14 @@ public class GameTestsPerformanceIngredientIndex {
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupExactHeavyComponents(GameTestHelper helper) {
         // Guards the opposite risk: a hash that includes components costs more per call
-        benchmark(helper, "index_lookup_exact", OPERATIONS, Shape.HEAVY_COMPONENTS, fixture ->
+        benchmark(helper, "index_lookup_exact", Shape.HEAVY_COMPONENTS, fixture ->
                 i -> fixture.countPositions(fixture.instance(i), IngredientComponent.ITEMSTACK.getMatcher()
                         .getExactMatchNoQuantityCondition()));
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexModificationHeavyComponents(GameTestHelper helper) {
-        benchmark(helper, "index_modification", OPERATIONS, Shape.HEAVY_COMPONENTS, fixture -> i -> {
+        benchmark(helper, "index_modification", Shape.HEAVY_COMPONENTS, fixture -> i -> {
             ItemStack instance = fixture.instance(i);
             PrioritizedPartPos pos = fixture.positionOf(i);
             fixture.getIndex().removePosition(instance, pos);
@@ -174,20 +179,20 @@ public class GameTestsPerformanceIngredientIndex {
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupExactPlain(GameTestHelper helper) {
-        benchmark(helper, "index_lookup_exact", OPERATIONS, Shape.PLAIN, fixture ->
+        benchmark(helper, "index_lookup_exact", Shape.PLAIN, fixture ->
                 i -> fixture.countPositions(fixture.instance(i), IngredientComponent.ITEMSTACK.getMatcher()
                         .getExactMatchNoQuantityCondition()));
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupItemPlain(GameTestHelper helper) {
-        benchmark(helper, "index_lookup_item", OPERATIONS, Shape.PLAIN, fixture ->
+        benchmark(helper, "index_lookup_item", Shape.PLAIN, fixture ->
                 i -> fixture.countPositions(fixture.instance(i), ItemMatch.ITEM));
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexModificationPlain(GameTestHelper helper) {
-        benchmark(helper, "index_modification", OPERATIONS, Shape.PLAIN, fixture -> i -> {
+        benchmark(helper, "index_modification", Shape.PLAIN, fixture -> i -> {
             ItemStack instance = fixture.instance(i);
             PrioritizedPartPos pos = fixture.positionOf(i);
             fixture.getIndex().removePosition(instance, pos);
@@ -198,20 +203,20 @@ public class GameTestsPerformanceIngredientIndex {
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupExactMixed(GameTestHelper helper) {
-        benchmark(helper, "index_lookup_exact", OPERATIONS, Shape.MIXED, fixture ->
+        benchmark(helper, "index_lookup_exact", Shape.MIXED, fixture ->
                 i -> fixture.countPositions(fixture.instance(i), IngredientComponent.ITEMSTACK.getMatcher()
                         .getExactMatchNoQuantityCondition()));
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupItemMixed(GameTestHelper helper) {
-        benchmark(helper, "index_lookup_item", OPERATIONS, Shape.MIXED, fixture ->
+        benchmark(helper, "index_lookup_item", Shape.MIXED, fixture ->
                 i -> fixture.countPositions(fixture.instance(i), ItemMatch.ITEM));
     }
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexModificationMixed(GameTestHelper helper) {
-        benchmark(helper, "index_modification", OPERATIONS, Shape.MIXED, fixture -> i -> {
+        benchmark(helper, "index_modification", Shape.MIXED, fixture -> i -> {
             ItemStack instance = fixture.instance(i);
             PrioritizedPartPos pos = fixture.positionOf(i);
             fixture.getIndex().removePosition(instance, pos);
@@ -222,7 +227,7 @@ public class GameTestsPerformanceIngredientIndex {
 
     @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 6000, environment = Reference.MOD_ID + ":performance_index")
     public void testPerformanceIndexLookupItemSingleItem(GameTestHelper helper) {
-        benchmark(helper, "index_lookup_item", OPERATIONS, Shape.SINGLE_ITEM, fixture ->
+        benchmark(helper, "index_lookup_item", Shape.SINGLE_ITEM, fixture ->
                 i -> fixture.countPositions(fixture.instance(i), ItemMatch.ITEM));
     }
 
@@ -241,15 +246,14 @@ public class GameTestsPerformanceIngredientIndex {
      *
      * @param helper A game test helper.
      * @param name The benchmark name.
-     * @param operations The number of measured operations.
      * @param operationFactory A factory for the operation to measure, taking an operation index.
      */
-    protected static void benchmark(GameTestHelper helper, String name, int operations,
+    protected static void benchmark(GameTestHelper helper, String name,
                                     Function<Fixture, IntUnaryOperator> operationFactory) {
-        benchmark(helper, name, operations, Shape.SPREAD, operationFactory);
+        benchmark(helper, name, Shape.SPREAD, operationFactory);
     }
 
-    protected static void benchmark(GameTestHelper helper, String name, int operations, Shape shape,
+    protected static void benchmark(GameTestHelper helper, String name, Shape shape,
                                     Function<Fixture, IntUnaryOperator> operationFactory) {
         name = name + shape.benchmarkSuffix();
         if (!GameTestsPerformance.isBenchmarkingEnabled()) {
@@ -260,36 +264,44 @@ public class GameTestsPerformanceIngredientIndex {
 
         GameTestsPerformance.ensureResultsDirectory();
 
+        IntUnaryOperator operation = operationFactory.apply(new Fixture(helper, shape));
+        // Accumulate all operation results, so that they can not be optimized away
+        long checksum = 0;
+        int i = 0;
+        long warmupStart = System.nanoTime();
+        while (System.nanoTime() - warmupStart < WARMUP_NANOS) {
+            for (int batch = 0; batch < BATCH_OPERATIONS; batch++) {
+                checksum += operation.applyAsInt(i++);
+            }
+        }
+
         double[] operationTimes = new double[ROUNDS];
         for (int round = 0; round < ROUNDS; round++) {
-            IntUnaryOperator operation = operationFactory.apply(new Fixture(helper, shape));
-
-            // Accumulate all operation results, so that they can not be optimized away
-            long checksum = 0;
-            for (int i = 0; i < Math.min(WARMUP_OPERATIONS, operations * 2); i++) {
-                checksum += operation.applyAsInt(i);
-            }
-
-            // Collect the garbage of the warmup phase, so that it can't be attributed to the measurement
+            // Collect the garbage of earlier rounds, so that it can't be attributed to this one
             System.gc();
 
+            int operations = 0;
+            long elapsed;
             long start = System.nanoTime();
-            for (int i = 0; i < operations; i++) {
-                checksum += operation.applyAsInt(i);
-            }
-            operationTimes[round] = ((double) (System.nanoTime() - start) / operations) / 1_000_000D;
-
-            if (checksum == Long.MIN_VALUE) {
-                throw new IllegalStateException("Unreachable");
-            }
+            do {
+                for (int batch = 0; batch < BATCH_OPERATIONS; batch++) {
+                    checksum += operation.applyAsInt(i++);
+                }
+                operations += BATCH_OPERATIONS;
+            } while ((elapsed = System.nanoTime() - start) < ROUND_NANOS);
+            operationTimes[round] = ((double) elapsed / operations) / 1_000_000D;
+        }
+        if (checksum == Long.MIN_VALUE) {
+            throw new IllegalStateException("Unreachable");
         }
         Arrays.sort(operationTimes);
 
         double averageOperationTime = operationTimes[ROUNDS / 2];
-        IntegratedDynamics.clog(Level.INFO, String.format("Benchmark %s: %.6f ms/op (min: %.6f, max: %.6f)",
+        IntegratedDynamics.clog(Level.INFO, String.format(Locale.ROOT, "Benchmark %s: %.6f ms/op (min: %.6f, max: %.6f)",
                 name, averageOperationTime, operationTimes[0], operationTimes[ROUNDS - 1]));
-        GameTestsPerformance.writeResults(Lists.newArrayList(String.format(
-                "preset=%s size=%d avgOperationTime=%.6f", name, INSTANCES, averageOperationTime)), true);
+        GameTestsPerformance.writeResults(Lists.newArrayList(String.format(Locale.ROOT,
+                "preset=%s size=%d avgOperationTime=%.6f minOperationTime=%.6f maxOperationTime=%.6f",
+                name, INSTANCES, averageOperationTime, operationTimes[0], operationTimes[ROUNDS - 1])), true);
 
         helper.succeed();
     }

@@ -20,7 +20,11 @@ import org.cyclops.integrateddynamics.Capabilities;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.network.IEnergyNetwork;
 import org.cyclops.integrateddynamics.api.network.INetworkElementProvider;
+import org.cyclops.integrateddynamics.api.network.INetworkIngredientsChannel;
 import org.cyclops.integrateddynamics.api.network.IPositionedAddonNetworkElement;
+import org.cyclops.integrateddynamics.api.network.IPositionedAddonsNetwork;
+import org.cyclops.integrateddynamics.api.network.PositionedAddonsNetworkIngredientsFilter;
+import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.block.BlockEnergyBatteryConfig;
 import org.cyclops.integrateddynamics.blockentity.BlockEntityEnergyBattery;
 import org.cyclops.integrateddynamics.capability.energystorage.SimpleEnergyHandlerCapacity;
@@ -258,6 +262,33 @@ public class GameTestsBattery {
                 .thenWaitUntil(() -> helper.assertTrue(element.isPositionedIn(getEnergyNetwork(helper, POS)), "Battery is not positioned in its network"))
                 .thenExecute(() -> helper.setBlock(POS.east(), Blocks.AIR))
                 .thenWaitUntil(() -> helper.assertFalse(element.isPositionedIn(getEnergyNetwork(helper, POS)), "Removed battery is still positioned in the network"))
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testBatteryExtractableAfterFilterRejectedExtraction(GameTestHelper helper) {
+        helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
+        helper.setBlock(POS.east(), RegistryEntries.BLOCK_ENERGY_BATTERY.value());
+        BlockEntityEnergyBattery battery = helper.getBlockEntity(POS.east(), BlockEntityEnergyBattery.class);
+        battery.setEnergyStored(10_000);
+        PositionedAddonsNetworkIngredientsFilter<Long> rejectExtractions = new PositionedAddonsNetworkIngredientsFilter<>(energy -> false, false, true, true);
+
+        helper.startSequence()
+                // Wait until the network has indexed the energy of the battery
+                .thenWaitUntil(() -> helper.assertValueEqual(getEnergyNetwork(helper, POS).getChannel(IPositionedAddonsNetwork.DEFAULT_CHANNEL).extract(1_000, true), 1_000L, "Battery is not extractable from the network"))
+                .thenExecute(() -> {
+                    IEnergyNetwork network = getEnergyNetwork(helper, POS);
+                    PartPos pos = network.getPositions(IPositionedAddonsNetwork.DEFAULT_CHANNEL).iterator().next();
+                    INetworkIngredientsChannel<Long, Boolean> channel = network.getChannel(IPositionedAddonsNetwork.DEFAULT_CHANNEL);
+                    for (boolean simulate : new boolean[]{true, false}) {
+                        network.setPositionedStorageFilter(pos, rejectExtractions);
+                        helper.assertValueEqual(channel.extract(1_000, simulate), 0L, "Filter did not reject the extraction");
+                        network.setPositionedStorageFilter(pos, null);
+                        helper.assertFalse(network.isPositionDisabled(pos), "Battery is still disabled after its filter rejected an extraction with simulate " + simulate);
+                    }
+                    helper.assertValueEqual(channel.extract(1_000, false), 1_000L, "Energy extracted from battery is incorrect");
+                    helper.assertValueEqual(battery.getEnergyStored(), 9_000, "Energy in battery is incorrect");
+                })
                 .thenSucceed();
     }
 
