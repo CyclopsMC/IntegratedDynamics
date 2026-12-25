@@ -239,8 +239,8 @@ On every pull request, the `Benchmark Comparison` and `Client Benchmark Comparis
 check out both the merge commit of the pull request and its first parent, the base branch commit it was merged onto,
 and run the benchmarks of both on the same runner.
 Results of different runners can not be compared, as their speed differs too much.
-The benchmarks of base and head run alternately, twice each (`BENCHMARK_RUNS`),
-and the comparison uses the median of both runs.
+The benchmarks of base and head run alternately, three times each (`BENCHMARK_RUNS`),
+and the comparison uses the median of their runs.
 Their results are never stored.
 
 The `Performance Comparison` job then renders a comparison with `.github/benchmark_results.py compare`,
@@ -271,6 +271,10 @@ A first comparison of a commit against itself on a GitHub runner flagged nothing
 The client benchmarks of four comparisons on GitHub runners, which all rendered the same code on both sides,
 showed that `CLIENT BLOCK ENTITIES: cables_size_16` differs up to 1.9x between launches on the same runner,
 so it has its own threshold of 1.5x.
+Two manual runs with 4 runs of base and head each showed that with 2 runs,
+31% and 5% of the comparisons of a commit against itself would list a change,
+for example in `INDEX LOAD: index_lookup_item_single_item_size_5000`, which settles at a different speed in each run.
+With 3 runs, such series are only listed when all runs of base and all runs of head differ, which happens far less often.
 The `base` input can also be set to another commit, branch or tag, to compare against it without a pull request.
 
 ## Integration with CI/CD

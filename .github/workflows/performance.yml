@@ -9,8 +9,9 @@ on:
         required: false
 
 env:
-  # The number of runs per commit in comparisons, as separate runs of the same commit differ more than the rounds within a run
-  BENCHMARK_RUNS: 2
+  # The number of runs per commit in comparisons, as separate runs of the same commit differ more than the rounds within a run,
+  # which a median of 2 runs does not always absorb
+  BENCHMARK_RUNS: 3
 
 concurrency:
   # Manual runs are not cancelled, so that several can be started at once to measure the noise.
