@@ -82,17 +82,7 @@ public class OnTheDynamicsOfIntegrationBook extends InfoBook {
         InfoBookParser.registerAppendixListFactory(Reference.MOD_ID + ":operators_output", new InfoBookParser.IAppendixListFactory() {
             @Override
             public List<SectionAppendix> create(final IInfoBook infoBook, Element node) throws InfoBookParser.InvalidAppendixException {
-                String categoryName = node.getTextContent();
-                List<IOperator> operators = Lists.newArrayList("*".equals(categoryName) ? Operators.REGISTRY.getOperators() : Operators.REGISTRY.getOperatorsInCategory(categoryName));
-                if (operators.isEmpty()) {
-                    operators = Lists.newArrayList();
-                    for (IOperator operator : Operators.REGISTRY.getOperators()) {
-                        if (operator.getUniqueName().toString().matches(categoryName)) {
-                            operators.add(operator);
-                        }
-                    }
-                }
-                return Lists.transform(operators, new Function<IOperator, SectionAppendix>() {
+                return Lists.transform(getOperators(node.getTextContent()), new Function<IOperator, SectionAppendix>() {
                     @Nullable
                     @Override
                     public SectionAppendix apply(IOperator input) {
@@ -101,6 +91,22 @@ public class OnTheDynamicsOfIntegrationBook extends InfoBook {
                 });
             }
         });
+    }
+
+    /**
+     * @param query "*", an operator category name, or a regex matching operator unique names.
+     * @return The operators matching the query of an operators_output appendix list.
+     */
+    public static List<IOperator> getOperators(String query) {
+        List<IOperator> operators = Lists.newArrayList("*".equals(query) ? Operators.REGISTRY.getOperators() : Operators.REGISTRY.getOperatorsInCategory(query));
+        if (operators.isEmpty()) {
+            for (IOperator operator : Operators.REGISTRY.getOperators()) {
+                if (operator.getUniqueName().toString().matches(query)) {
+                    operators.add(operator);
+                }
+            }
+        }
+        return operators;
     }
 
     private OnTheDynamicsOfIntegrationBook() {

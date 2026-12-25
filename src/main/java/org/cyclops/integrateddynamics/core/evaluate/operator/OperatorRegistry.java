@@ -2,7 +2,6 @@ package org.cyclops.integrateddynamics.core.evaluate.operator;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
@@ -53,7 +52,7 @@ public class OperatorRegistry implements IOperatorRegistry {
     private final Map<IValueType<?>, Map<String, IOperator>> scopedInteractOperators = Maps.newHashMap();
     private final Multimap<List<IValueType>, IOperator> inputTypedOperators = HashMultimap.create();
     private final Multimap<IValueType, IOperator> outputTypedOperators = HashMultimap.create();
-    private final Multimap<String, IOperator> categoryOperators = LinkedHashMultimap.create();
+    private final Multimap<String, IOperator> categoryOperators = HashMultimap.create();
     private final List<IOperatorSerializer> serializers = Lists.newArrayList();
     private final Map<String, IOperatorSerializer> namedSerializers = Maps.newHashMap();
     private final IOperatorSerializer DEFAULT_SERIALIZER = new OperatorSerializerDefault();
