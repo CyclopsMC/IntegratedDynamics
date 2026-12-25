@@ -197,7 +197,9 @@ neoForge {
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
-            systemProperty 'neoforge.enabledGameTestNamespaces', "cyclopscore,${mod_id}"
+            // Benchmarks run without the tests of Cyclops Core, as the structures of finished tests stay in the world and keep ticking
+            systemProperty 'neoforge.enabledGameTestNamespaces', System.getenv('PERFORMANCE_BENCHMARK_ENABLED') == 'true'
+                    ? "${mod_id}" : "cyclopscore,${mod_id}"
         }
     }
 
@@ -398,6 +400,8 @@ jacoco {
     toolVersion = "0.8.14"
     applyTo runGameTestServer
 }
+// Coverage instrumentation slows down the code that performance benchmarks measure
+runGameTestServer.jacoco.enabled = System.getenv('PERFORMANCE_BENCHMARK_ENABLED') != 'true'
 
 spotless {
     java {
