@@ -279,11 +279,12 @@ public class GameTestsAspectsReadMachine {
     public void testAspectsReadMachineGetRecipesByOutput(GameTestHelper helper) {
         helper.setBlock(POS.west(), Blocks.FURNACE);
         IMixedIngredients ingredients = MixedIngredients.ofInstance(IngredientComponents.ITEMSTACK, new ItemStack(Items.IRON_INGOT));
+        // At least, as other mods may add iron smelting recipes, e.g. Mekanism's dusts
         testReadAspectOperatorPredicate(POS, helper, PartTypes.MACHINE_READER, Aspects.Read.Machine.OPERATOR_GETRECIPESBYOUTPUT,
                 Lists.newArrayList(ValueObjectTypeIngredients.ValueIngredients.of(ingredients)),
                 value -> {
                     try {
-                        return value instanceof ValueTypeList.ValueList<?,?> list && list.getRawValue().getLength() == 3;
+                        return value instanceof ValueTypeList.ValueList<?,?> list && list.getRawValue().getLength() >= 3;
                     } catch (EvaluationException e) {
                         throw new RuntimeException(e);
                     }

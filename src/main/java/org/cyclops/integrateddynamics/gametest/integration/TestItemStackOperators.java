@@ -1,5 +1,7 @@
 package org.cyclops.integrateddynamics.gametest.integration;
 
+import java.util.Set;
+import com.google.common.collect.Sets;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
@@ -826,8 +828,13 @@ public class TestItemStackOperators {
         Asserts.check(res1 instanceof ValueTypeList.ValueList, "result is a list");
         TestHelpers.assertEqual(((ValueTypeList.ValueList) res1).getRawValue().getLength(), 4, "size(tag(stone)) = 4");
 
+        // Other mods may add the wrench to more tags, e.g. Mekanism's configurators
         IValue res2 = Operators.OBJECT_ITEMSTACK_TAG.evaluate(new IVariable[]{iWrench});
-        TestHelpers.assertEqual(((ValueTypeList.ValueList) res2).getRawValue().getLength(), 2, "size(tag(wrench)) = 2");
+        Set<String> wrenchTags = Sets.newHashSet();
+        for (Object tag : ((ValueTypeList.ValueList) res2).getRawValue()) {
+            wrenchTags.add(((ValueTypeString.ValueString) tag).getRawValue());
+        }
+        Asserts.check(wrenchTags.containsAll(Set.of("c:tools", "c:tools/wrench")), "tag(wrench) contains c:tools and c:tools/wrench, but got " + wrenchTags);
     }
 
     @IntegrationTest(expected = EvaluationException.class)
