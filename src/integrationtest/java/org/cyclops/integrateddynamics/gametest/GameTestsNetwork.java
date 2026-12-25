@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -2068,6 +2069,45 @@ public class GameTestsNetwork {
                     "Connected cables are invalid"
             );
         });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 200)
+    public void testNetworkMonodirectionalUnboundNotSearchingOnNetworkChange(GameTestHelper helper) {
+        helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
+        PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.WEST, PartTypes.CONNECTOR_MONO, new ItemStack(PartTypes.CONNECTOR_MONO.getItem()));
+
+        // Outside of the test area, within the range of the connector
+        BlockPos farPos = helper.absolutePos(POS).relative(Direction.WEST, 500);
+        int farChunkX = SectionPos.blockToSectionCoord(farPos.getX());
+        int farChunkZ = SectionPos.blockToSectionCoord(farPos.getZ());
+        helper.assertTrue(helper.getLevel().getChunkSource().hasChunk(farChunkX, farChunkZ), "Placing the connector did not look for a target");
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertFalse(helper.getLevel().getChunkSource().hasChunk(farChunkX, farChunkZ), "Chunk in front of the connector is still loaded"))
+                .thenExecute(() -> {
+                    helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
+                    helper.assertTrue(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null) == NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS.east()), null), "Cables are not in the same network");
+                    helper.assertFalse(helper.getLevel().getChunkSource().hasChunk(farChunkX, farChunkZ), "Changing the network looked for a target again");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testNetworkMonodirectionalReconnectsAfterTargetRemoved(GameTestHelper helper) {
+        BlockPos posMiddle = POS.south().south().south();
+        BlockPos posFar = posMiddle.south().south().south();
+        helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
+        helper.setBlock(posMiddle, RegistryEntries.BLOCK_CABLE.value());
+        helper.setBlock(posFar, RegistryEntries.BLOCK_CABLE.value());
+        PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.SOUTH, PartTypes.CONNECTOR_MONO, new ItemStack(PartTypes.CONNECTOR_MONO.getItem()));
+        PartHelpers.addPart(helper.getLevel(), helper.absolutePos(posMiddle), Direction.NORTH, PartTypes.CONNECTOR_MONO, new ItemStack(PartTypes.CONNECTOR_MONO.getItem()));
+        PartHelpers.addPart(helper.getLevel(), helper.absolutePos(posFar), Direction.NORTH, PartTypes.CONNECTOR_MONO, new ItemStack(PartTypes.CONNECTOR_MONO.getItem()));
+        helper.assertTrue(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null) == NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(posMiddle), null), "Nearest connectors are not connected");
+        helper.assertFalse(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null) == NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(posFar), null), "Far connector is connected while the nearest one is present");
+
+        PartHelpers.removePart(helper.getLevel(), helper.absolutePos(posMiddle), Direction.NORTH, null, false, false, false);
+
+        helper.succeedWhen(() -> helper.assertTrue(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null) == NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(posFar), null), "Connector did not connect to the next one after its target was removed"));
     }
 
     @GameTest(template = TEMPLATE_EMPTY)
