@@ -57,8 +57,9 @@ public class PartTypeConnectorMonoDirectional extends PartTypeConnector<PartType
     public void onNetworkAddition(INetwork network, IPartNetwork partNetwork, PartTarget target, State state) {
         super.onNetworkAddition(network, partNetwork, target, state);
 
-        // Find and link two parts
-        if (!state.hasTarget()) {
+        // Find and link two parts, only once, as looking for a target loads all chunks in front of the connector
+        if (!state.hasTarget() && !state.isTargetSearched()) {
+            state.setTargetSearched(true);
             int offset = findTargetOffset(target.getCenter());
             if (offset > 0) {
                 state.setTarget(offset);
@@ -144,6 +145,8 @@ public class PartTypeConnectorMonoDirectional extends PartTypeConnector<PartType
     public static class State extends PartTypeConnector.State<PartTypeConnectorMonoDirectional> {
 
         private int offset = 0;
+        // Not persisted, so that a loaded connector looks for a target again
+        private boolean targetSearched = false;
 
         @Override
         public Set<ISidedPathElement> getReachableElements() {
@@ -193,6 +196,18 @@ public class PartTypeConnectorMonoDirectional extends PartTypeConnector<PartType
 
         public void removeTarget() {
             setTarget(0);
+            this.targetSearched = false;
+        }
+
+        /**
+         * @return If this connector looked for a target since it was placed or loaded, or lost its target.
+         */
+        public boolean isTargetSearched() {
+            return this.targetSearched;
+        }
+
+        public void setTargetSearched(boolean targetSearched) {
+            this.targetSearched = targetSearched;
         }
 
         protected PartTypeConnectorMonoDirectional.State getTargetState(PartPos origin) {

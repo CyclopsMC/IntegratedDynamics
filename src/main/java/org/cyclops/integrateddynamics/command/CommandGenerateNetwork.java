@@ -188,9 +188,16 @@ public class CommandGenerateNetwork implements Command<CommandSourceStack> {
          * contain random parts facing outwards.
          */
         public static void generateIdleNetwork(ServerLevel level, BlockPos startPos, int size) {
+            generateIdleNetwork(level, startPos, size, new Random());
+        }
+
+        /**
+         * Generate a size x size x size cube of logic cables where all cables on the outer sides
+         * contain parts facing outwards, which are picked by the given random.
+         */
+        public static void generateIdleNetwork(ServerLevel level, BlockPos startPos, int size, Random random) {
             generateEmptyNetwork(level, startPos, size);
 
-            Random random = new Random();
             List<BlockPos> updatePositions = new ArrayList<>();
 
             addPartsToFace(level, startPos, size, 0, size - 1, size - 1, size - 1, 0, size - 1, Direction.UP, random, updatePositions);
@@ -215,14 +222,13 @@ public class CommandGenerateNetwork implements Command<CommandSourceStack> {
         /**
          * Add a random part to the NORTH face of a cable at the given position.
          */
-        public static void addPartToNorthFace(ServerLevel level, BlockPos pos) {
+        public static void addPartToNorthFace(ServerLevel level, BlockPos pos, Random random) {
             List<IPartType> partTypes = new ArrayList<>(PartTypeRegistry.getInstance().getPartTypes());
 
             if (partTypes.isEmpty()) {
                 return;
             }
 
-            Random random = new Random();
             IPartType partType = partTypes.get(random.nextInt(partTypes.size()));
             ItemStack itemStack = new ItemStack(partType.getItem());
             PartHelpers.addPart(level, pos, Direction.NORTH, partType, itemStack);
