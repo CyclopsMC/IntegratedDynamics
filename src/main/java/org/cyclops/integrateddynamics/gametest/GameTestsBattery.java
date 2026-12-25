@@ -269,7 +269,7 @@ public class GameTestsBattery {
     public void testBatteryExtractableAfterFilterRejectedExtraction(GameTestHelper helper) {
         helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
         helper.setBlock(POS.east(), RegistryEntries.BLOCK_ENERGY_BATTERY.value());
-        BlockEntityEnergyBattery battery = helper.getBlockEntity(POS.east());
+        BlockEntityEnergyBattery battery = helper.getBlockEntity(POS.east(), BlockEntityEnergyBattery.class);
         battery.setEnergyStored(10_000);
         PositionedAddonsNetworkIngredientsFilter<Long> rejectExtractions = new PositionedAddonsNetworkIngredientsFilter<>(energy -> false, false, true, true);
 

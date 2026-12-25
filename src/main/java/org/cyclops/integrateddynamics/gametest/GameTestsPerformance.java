@@ -75,7 +75,7 @@ public class GameTestsPerformance {
      *
      * @return true if PERFORMANCE_BENCHMARK_ENABLED environment variable is set to "true"
      */
-    static boolean isBenchmarkingEnabled() {
+    public static boolean isBenchmarkingEnabled() {
         // Check environment variable first
         String envVar = System.getenv("PERFORMANCE_BENCHMARK_ENABLED");
         if (envVar != null && "true".equalsIgnoreCase(envVar)) {
@@ -246,7 +246,7 @@ public class GameTestsPerformance {
 
     // Networks of other tests would be measured as well
     private static void logExistingNetworks(String preset) {
-        int networks = NetworkWorldStorage.getInstance(IntegratedDynamics._instance).getNetworks().size();
+        int networks = NetworkWorldStorage.Access.getInstance(IntegratedDynamics._instance).get().getNetworks().size();
         IntegratedDynamics.clog(networks > 0 ? Level.WARN : Level.INFO, String.format("Benchmark %s starts next to %s existing networks", preset, networks));
     }
 

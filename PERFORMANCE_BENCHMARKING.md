@@ -11,12 +11,12 @@ The performance benchmarking system consists of three main components:
    - On pushes to `master*` and `feature*` branches, runs the benchmarks and uses `benchmark-action/github-action-benchmark` to track performance evolution
    - On pull requests, compares the benchmarks of the pull request against its base commit (see [Pull Request Comparison](#pull-request-comparison))
 
-2. **Game Tests** (`src/integrationtest/java/org/cyclops/integrateddynamics/gametest/GameTestsPerformance.java`)
+2. **Game Tests** (`src/main/java/org/cyclops/integrateddynamics/gametest/GameTestsPerformance.java`)
    - Generates networks with different presets for benchmarking
    - Measures performance metrics for each preset
-   - Writes results to `runs/gameTestServer/logs/benchmark_results.txt`
+   - Writes results to `run/logs/benchmark_results.txt`
 
-   **Ingredient Index Game Tests** (`src/integrationtest/java/org/cyclops/integrateddynamics/gametest/GameTestsPerformanceIngredientIndex.java`)
+   **Ingredient Index Game Tests** (`src/main/java/org/cyclops/integrateddynamics/gametest/GameTestsPerformanceIngredientIndex.java`)
    - Measures the ingredient positions index operations that storage networks perform on every insertion and extraction
    - These are not covered by the network presets above, as those don't contain any storage positions
    - Writes results to the same `benchmark_results.txt` file
@@ -107,8 +107,9 @@ The benchmarks are designed so that two runs of the same commit report nearly th
   Index benchmarks measure for 200 ms per round, whatever the cost of the operation.
 - **Determinism**: Networks with random parts use a fixed seed, so that all runs measure the same network.
 - **Isolation**: The structures of finished game tests stay in the world, and their networks keep ticking.
-  Therefore, all performance tests use the `integrateddynamics_performance` template namespace,
-  and benchmark runs only enable that namespace (see `build.gradle`).
+  Therefore, benchmark runs only register the performance tests (`IntegratedDynamics#getGameTestClasses`),
+  and not the tests of Cyclops Core (see `build.gradle`).
+  Each network benchmark has its own test environment, so that it runs in its own batch.
   Each benchmark removes everything it created, including dropped items, which would otherwise tick in later rounds,
   and logs a warning if networks of earlier tests still exist when it starts.
 - **No coverage**: The JaCoCo agent is not attached to benchmark runs, as its instrumentation slows down the measured code.

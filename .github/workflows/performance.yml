@@ -193,7 +193,7 @@ jobs:
               mkdir -p "results/$side"
               (
                 cd "$side" &&
-                rm -rf runs/gameTestServer/world runs/gameTestServer/logs/benchmark_results.txt &&
+                rm -rf run/gametestserver run/logs/benchmark_results.txt &&
                 ./gradlew runGameTestServer --rerun &&
                 bash ../head/.github/parse_benchmark_results.sh > /dev/null &&
                 cp benchmark_results.json "../results/$side/benchmark_results_$run.json"
@@ -246,7 +246,7 @@ jobs:
         run: |
           for side in base head; do
             if [ -f "$side/.github/client_benchmark.sh" ]; then
-              (cd "$side" && ./gradlew integrationtestClasses) || echo "::warning::Preparing the $side client failed"
+              (cd "$side" && ./gradlew classes) || echo "::warning::Preparing the $side client failed"
             fi
           done
         env:
@@ -315,7 +315,7 @@ jobs:
           git fetch --depth=1 origin "$BASE_REF"
           base_sha=$(git rev-parse FETCH_HEAD)
           # Base and head do not measure the same thing when the benchmarks themselves change
-          changed=$(git diff --name-only "$base_sha" HEAD | grep -E 'GameTestsPerformance|TickBenchmark|CommandGenerateNetwork|integrateddynamics_performance|client_benchmark\.sh' || true)
+          changed=$(git diff --name-only "$base_sha" HEAD | grep -E 'GameTestsPerformance|TickBenchmark|CommandGenerateNetwork|test_environment/performance_|structure/empty10\.nbt|client_benchmark\.sh' || true)
           python3 .github/benchmark_results.py compare \
             --suite server 'results/base/benchmark_results_*.json' 'results/head/benchmark_results_*.json' \
             --suite client 'results/base/client_benchmark_results_*.json' 'results/head/client_benchmark_results_*.json' \
