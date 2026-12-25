@@ -236,6 +236,7 @@ public abstract class IngredientChannelAdapter<T, M> implements INetworkIngredie
                 try (var tx = Transaction.open(transaction)) {
                     T extractedSimulated = positionedStorage.extract(maxQuantity, tx);
                     if (!filter.testExtraction(extractedSimulated)) {
+                        this.network.enablePosition(pos);
                         continue;
                     }
                 }
