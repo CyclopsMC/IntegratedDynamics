@@ -22,6 +22,8 @@ MARKER = '<!-- performance-comparison -->'
 
 # Metrics in the results file: (field suffix, metric name prefix, unit)
 METRICS = [
+    ('PostTickTime', 'NETWORK LOAD', 'tick time (ms)'),
+    # The former name of PostTickTime, for comparisons against older base commits
     ('NetworkTickTime', 'NETWORK LOAD', 'tick time (ms)'),
     ('OperationTime', 'INDEX LOAD', 'operation time (ms)'),
     ('ServerTickTime', 'SERVER LOAD', 'tick time (ms)'),

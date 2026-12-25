@@ -74,7 +74,7 @@ The performance benchmarking system consists of three main components:
 
 The network benchmarks measure the following metrics per server tick:
 
-- **NETWORK LOAD** (`avgNetworkTickTime`, ms): The time that Integrated Dynamics takes to tick all networks, which happens at the end of each server tick.
+- **NETWORK LOAD** (`avgPostTickTime`, ms): The time of the post-tick event at the end of each server tick, in which Integrated Dynamics ticks all networks.
 - **SERVER LOAD** (`avgServerTickTime`, ms): The time of the entire server tick, including the network ticking, and the cables or parts that the modification benchmarks add or remove.
 - **SERVER ALLOCATION** (`avgServerAllocation`, bytes): The memory that the server thread allocates during a server tick.
   This does not depend on the speed of the machine, so it is the most stable metric across runs.
@@ -149,7 +149,7 @@ FUZZING_ITERATIONS=10 ./gradlew runGameTestServer
 
 Results are written in the following format:
 ```
-preset=idle size=10 avgNetworkTickTime=0.710203 minNetworkTickTime=0.698725 maxNetworkTickTime=0.736874 avgServerTickTime=0.961585 minServerTickTime=0.946083 maxServerTickTime=1.006337 avgServerAllocation=501195 minServerAllocation=501194 maxServerAllocation=501227
+preset=idle size=10 avgPostTickTime=0.710203 minPostTickTime=0.698725 maxPostTickTime=0.736874 avgServerTickTime=0.961585 minServerTickTime=0.946083 maxServerTickTime=1.006337 avgServerAllocation=501195 minServerAllocation=501194 maxServerAllocation=501227
 preset=index_lookup_exact size=5000 avgOperationTime=0.000399 minOperationTime=0.000392 maxOperationTime=0.000429
 ```
 
@@ -257,6 +257,7 @@ As the client benchmarks measure a single round per run, their runs must not ove
 All other differences are noise, which is shown in the full table.
 The comparison warns when a pull request changes the benchmarks themselves, as base and head then measure different things.
 It then lists differences as higher or lower instead of slower or faster, since they do not show whether performance changed.
+The ticks are timed by `TickBenchmark` of CyclopsCore, so a change to it arrives with a new CyclopsCore version, which the comparison does not warn about.
 
 ### Calibrating the thresholds
 
