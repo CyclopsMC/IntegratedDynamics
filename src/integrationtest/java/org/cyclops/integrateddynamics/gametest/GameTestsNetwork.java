@@ -7,11 +7,14 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -19,6 +22,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.cyclops.cyclopscore.client.particle.ParticleBlurData;
 import org.cyclops.cyclopscore.datastructure.DimPos;
+import org.cyclops.cyclopscore.datastructure.Wrapper;
 import org.cyclops.cyclopscore.helper.BlockEntityHelpers;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.Reference;
@@ -39,6 +43,7 @@ import org.cyclops.integrateddynamics.core.part.PartTypes;
 import org.cyclops.integrateddynamics.core.persist.world.NetworkWorldStorage;
 import org.cyclops.integrateddynamics.part.PartTypeConnector;
 
+import java.util.Collection;
 import java.util.Optional;
 
 @GameTestHolder(Reference.MOD_ID)
@@ -2170,6 +2175,112 @@ public class GameTestsNetwork {
                     "Connected cables are invalid"
             );
         });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testNetworkChangedWithUnlinkedPosition(GameTestHelper helper) {
+        // Place a row of cables, with a part on the last one
+        helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
+        helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
+        PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS.east()), Direction.UP, PartTypes.REDSTONE_WRITER, new ItemStack(PartTypes.REDSTONE_WRITER.getItem()));
+
+        helper.runAfterDelay(20, () -> {
+            INetwork networkOld = NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
+
+            // Simulate loading the last cable from disk, where the network is not yet attached
+            BlockEntityMultipartTicking blockEntity = BlockEntityHelpers.get(helper.getLevel(), helper.absolutePos(POS.east()), BlockEntityMultipartTicking.class).orElseThrow();
+            blockEntity.getNetworkCarrier().setNetwork(null);
+
+            // Change the network before the last cable was revalidated
+            helper.setBlock(POS.west(), RegistryEntries.BLOCK_CABLE.value());
+
+            INetwork networkNew = NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
+            helper.assertTrue(networkNew != networkOld, "Network was not recreated");
+            helper.assertTrue(blockEntity.getNetwork() == networkNew, "Unlinked cable is not in the new network");
+            assertInSingleNetwork(helper, helper.getLevel(), helper.absolutePos(POS.east()));
+            helper.assertValueEqual(networkOld.getCablesCount(), 0, "Old network still has cables");
+            helper.assertTrue(networkOld.getElements().isEmpty(), "Old network still has elements");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 400)
+    public void testNetworkOmnidirectionalChangedWhileChunkUnloaded(GameTestHelper helper) {
+        testNetworkOmnidirectionalChangedWhileChunkUnloaded(helper, helper.getLevel(), 10001);
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 400)
+    public void testNetworkOmnidirectionalChangedWhileChunkUnloadedOtherDimension(GameTestHelper helper) {
+        testNetworkOmnidirectionalChangedWhileChunkUnloaded(helper, helper.getLevel().getServer().getLevel(Level.END), 10002);
+    }
+
+    protected void testNetworkOmnidirectionalChangedWhileChunkUnloaded(GameTestHelper helper, ServerLevel levelFar, int group) {
+        // A position in a chunk that is only loaded when we force it
+        BlockPos posFar = helper.absolutePos(POS).offset(10000, 100, 0);
+        ChunkPos chunkFar = new ChunkPos(posFar);
+        levelFar.setChunkForced(chunkFar.x, chunkFar.z, true);
+
+        // Connect a cable here with a cable in the far chunk using omnidirectional connectors
+        ItemStack omniDirectionalConnector = new ItemStack(PartTypes.CONNECTOR_OMNI.getItem());
+        omniDirectionalConnector.set(RegistryEntries.DATACOMPONENT_OMNIDIRECTIONAL_GROUP, group);
+        helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
+        PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.UP, PartTypes.CONNECTOR_OMNI, omniDirectionalConnector.copy());
+        levelFar.setBlock(posFar, RegistryEntries.BLOCK_CABLE.value().defaultBlockState(), 3);
+        PartHelpers.addPart(levelFar, posFar, Direction.UP, PartTypes.CONNECTOR_OMNI, omniDirectionalConnector.copy());
+        PartHelpers.addPart(levelFar, posFar, Direction.WEST, PartTypes.REDSTONE_WRITER, new ItemStack(PartTypes.REDSTONE_WRITER.getItem()));
+
+        Wrapper<BlockEntityMultipartTicking> blockEntityFar = new Wrapper<>();
+        helper.startSequence()
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    blockEntityFar.set(BlockEntityHelpers.get(levelFar, posFar, BlockEntityMultipartTicking.class).orElseThrow());
+                    helper.assertTrue(blockEntityFar.get().getNetwork() == NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null), "Far cable is not connected");
+
+                    // Unload the far chunk
+                    levelFar.setChunkForced(chunkFar.x, chunkFar.z, false);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(blockEntityFar.get().isRemoved(), "Far chunk was not unloaded"))
+                .thenExecute(() -> {
+                    // Change the network while the far chunk is unloaded, which briefly loads that chunk to look for the far cable
+                    helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
+                    blockEntityFar.set(BlockEntityHelpers.get(levelFar, posFar, BlockEntityMultipartTicking.class).orElseThrow());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(blockEntityFar.get().isRemoved(), "Far chunk was not unloaded again"))
+                .thenExecute(() -> levelFar.setChunkForced(chunkFar.x, chunkFar.z, true))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    INetwork network = NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
+                    helper.assertTrue(NetworkHelpers.getNetworkChecked(levelFar, posFar, null) == network, "Far cable is not connected after its chunk was loaded again");
+                    assertInSingleNetwork(helper, levelFar, posFar);
+
+                    // Clean up the far chunk
+                    levelFar.setBlock(posFar, Blocks.AIR.defaultBlockState(), 3);
+                    levelFar.setChunkForced(chunkFar.x, chunkFar.z, false);
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Assert that the cable and all parts at the given position are only in the network that the cable refers to,
+     * and that the parts are valid in it.
+     */
+    protected static void assertInSingleNetwork(GameTestHelper helper, Level level, BlockPos pos) {
+        INetwork network = NetworkHelpers.getNetworkChecked(level, pos, null);
+        ISidedPathElement pathElement = SidedPathElement.of(new PathElementPosition(DimPos.of(level, pos)), null);
+        Collection<INetworkElement> elements = NetworkHelpers.getNetworkElementProvider(level, pos, null).orElseThrow().createNetworkElements(level, pos);
+        for (INetwork networkOther : NetworkWorldStorage.getInstance(IntegratedDynamics._instance).getNetworks()) {
+            if (networkOther != network) {
+                helper.assertFalse(networkOther.containsSidedPathElement(pathElement), "Cable is in another network");
+                for (INetworkElement element : elements) {
+                    helper.assertFalse(networkOther.getElements().stream().anyMatch(element::equals), "Part is in another network");
+                }
+            }
+        }
+        helper.assertTrue(network.containsSidedPathElement(pathElement), "Cable is not in its network");
+        for (INetworkElement element : elements) {
+            helper.assertTrue(network.getElements().contains(element), "Part is not in its network");
+            helper.assertTrue(network.isValid(element), "Part is not valid in its network");
+        }
     }
 
     @GameTest(template = TEMPLATE_EMPTY)
