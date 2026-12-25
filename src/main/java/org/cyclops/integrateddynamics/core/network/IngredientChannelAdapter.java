@@ -233,18 +233,19 @@ public abstract class IngredientChannelAdapter<T, M> implements INetworkIngredie
             if (filter != null && !simulate) {
                 T extractedSimulated = positionedStorage.extract(maxQuantity, true);
                 if (!filter.testExtraction(extractedSimulated)) {
+                    this.network.enablePosition(pos);
                     continue;
                 }
             }
 
             T extracted = positionedStorage.extract(maxQuantity, simulate);
+            this.network.enablePosition(pos);
 
             // If simulating, just check the output
             if (filter != null && simulate && !filter.testExtraction(extracted)) {
                 continue;
             }
 
-            this.network.enablePosition(pos);
             if (!matcher.isEmpty(extracted)) {
                 if (!simulate) {
                     markStoragePositionChanged(channel, pos);
