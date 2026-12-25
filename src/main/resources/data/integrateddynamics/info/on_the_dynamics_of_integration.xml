@@ -702,7 +702,66 @@
             <appendix type="minecraft:crafting">integrateddynamics:crafting/logic_programmer_from_portable</appendix>
             <appendix type="keybinding">key.integrateddynamics.logic_programmer_focus_search</appendix>
             <appendix type="keybinding">key.integrateddynamics.logic_programmer_open_rename</appendix>
-            <appendix_list factory="integrateddynamics:operators_output">*</appendix_list>
+        </section>
+
+        <section name="info_book.integrateddynamics.manual.operators">
+            <section name="operator.integrateddynamics.logical">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.logical</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.relational">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.relational</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.arithmetic">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.arithmetic</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.number">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.number</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.double">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.double</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.binary">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.binary</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.string">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.string</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.list">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.list</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.block">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.block</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.itemstack">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.itemstack</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.entity">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.entity</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.fluidstack">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.fluidstack</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.nbt">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.nbt</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.ingredients">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.ingredients</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.recipe">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.recipe</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.operator">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.operator</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.general">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.general</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.parse">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.parse</appendix_list>
+            </section>
+            <section name="operator.integrateddynamics.cast">
+                <appendix_list factory="integrateddynamics:operators_output">operator.integrateddynamics.cast</appendix_list>
+            </section>
         </section>
 
         <section name="info_book.integrateddynamics.manual.logic_programming.expressions">

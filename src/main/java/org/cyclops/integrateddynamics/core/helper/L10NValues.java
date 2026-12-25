@@ -59,6 +59,7 @@ public class L10NValues {
     public static final String GUI_LOGICPROGRAMMER_DECODE_TOOLTIP = "gui." + NS + ".logicprogrammer.decode.tooltip";
     public static final String GUI_LOGICPROGRAMMER_DECODE_HINT = "gui." + NS + ".logicprogrammer.decode.hint";
     public static final String GUI_INPUT = "gui." + NS + ".input";
+    public static final String GUI_INPUT_NUMBERED = "gui." + NS + ".input_numbered";
     public static final String GUI_OUTPUT = "gui." + NS + ".output";
     public static final String GUI_RECIPE_STRICTNBT = "gui." + NS + ".recipe.strictnbt";
     public static final String GUI_RECIPE_TAGVARIANTS = "gui." + NS + ".recipe.tagvariants";
