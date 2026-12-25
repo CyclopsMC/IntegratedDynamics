@@ -27,51 +27,56 @@ public class GameTester {
     public static GameTestHelper GAME_TEST_HELPER;
 
     public static void registerCommonTests(String modId, BiConsumer<Identifier, GameTestInstance> registrar, Registry<TestEnvironmentDefinition<?>> testEnvironmentRegistry) {
-        for (IntegrationMethodGameTestInstance testInstance : GameTester.integrationTests(modId, testEnvironmentRegistry)) {
+        registerIntegrationTests(modId, integrationTestClasses(), registrar, testEnvironmentRegistry);
+    }
+
+    /**
+     * Register all {@link IntegrationTest} methods in the given classes as game tests.
+     * @param modId The mod id that owns the tests.
+     * @param classes The classes containing integration test methods.
+     * @param registrar The game test registrar.
+     * @param testEnvironmentRegistry The test environment registry.
+     */
+    public static void registerIntegrationTests(String modId, Collection<Class<?>> classes, BiConsumer<Identifier, GameTestInstance> registrar, Registry<TestEnvironmentDefinition<?>> testEnvironmentRegistry) {
+        for (IntegrationMethodGameTestInstance testInstance : integrationTests(modId, classes, testEnvironmentRegistry)) {
             registrar.accept(testInstance.getId(), testInstance);
         }
     }
 
     public static Collection<IntegrationMethodGameTestInstance> integrationTests(String modId, Registry<TestEnvironmentDefinition<?>> testEnvironmentRegistry) {
+        return integrationTests(modId, integrationTestClasses(), testEnvironmentRegistry);
+    }
+
+    public static Collection<IntegrationMethodGameTestInstance> integrationTests(String modId, Collection<Class<?>> classes, Registry<TestEnvironmentDefinition<?>> testEnvironmentRegistry) {
+        Holder.Reference<TestEnvironmentDefinition<?>> environment = testEnvironmentRegistry.getOrThrow(ResourceKey.create(
+                Registries.TEST_ENVIRONMENT,
+                Identifier.parse("default")
+        ));
         List<IntegrationMethodGameTestInstance> testsList = Lists.newArrayList();
-
-        for(String className : CommandTest.CLASSES) {
-            try {
-                Class<?> clazz = Class.forName(className);
-
-                // Collect test methods
-                List<Method> tests = com.google.common.collect.Lists.newLinkedList();
-                for(Method method : clazz.getDeclaredMethods()) {
-                    if(method.isAnnotationPresent(IntegrationTest.class)) {
-                        tests.add(method);
-                    }
-                }
-
-                // Run tests
-                for(Method method : tests) {
-                    Holder.Reference<TestEnvironmentDefinition<?>> environment = testEnvironmentRegistry.getOrThrow(ResourceKey.create(
-                            Registries.TEST_ENVIRONMENT,
-                            Identifier.parse("default")
-                    ));
+        for (Class<?> clazz : classes) {
+            for (Method method : clazz.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(IntegrationTest.class)) {
                     testsList.add(new IntegrationMethodGameTestInstance(
-                            new TestData<Holder<TestEnvironmentDefinition<?>>>(
-                                    environment,
-                                    Identifier.parse("integrateddynamics:test"),
-                                    1,
-                                    1,
-                                    true,
-                                    Rotation.NONE
-                            ),
+                            new TestData<>(environment, Identifier.parse("integrateddynamics:test"), 1, 1, true, Rotation.NONE),
                             modId,
                             clazz.getName(),
                             method.getName()));
                 }
+            }
+        }
+        return testsList;
+    }
+
+    private static List<Class<?>> integrationTestClasses() {
+        List<Class<?>> classes = Lists.newArrayList();
+        for (String className : CommandTest.CLASSES) {
+            try {
+                classes.add(Class.forName(className));
             } catch (ClassNotFoundException e) {
                 throw new RuntimeException(e);
             }
         }
-
-        return testsList;
+        return classes;
     }
 
 }
