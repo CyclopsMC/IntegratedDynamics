@@ -101,6 +101,11 @@ public class OnTheDynamicsOfIntegrationBook extends InfoBook {
         super(IntegratedDynamics._instance, 2, Reference.BOOK_URL);
     }
 
+    @Override
+    public boolean isDistributeAppendixes() {
+        return false;
+    }
+
     public static synchronized OnTheDynamicsOfIntegrationBook getInstance() {
         if(_instance == null) {
             _instance = new OnTheDynamicsOfIntegrationBook();

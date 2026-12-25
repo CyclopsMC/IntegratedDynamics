@@ -1,15 +1,17 @@
 package org.cyclops.integrateddynamics.infobook.pageelement;
 
 import com.google.common.collect.Lists;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import org.cyclops.cyclopscore.helper.IModHelpers;
 import org.cyclops.cyclopscore.infobook.ScreenInfoBook;
 import org.cyclops.cyclopscore.infobook.pageelement.SectionAppendixClient;
 import org.cyclops.integrateddynamics.api.evaluate.operator.IOperator;
 import org.cyclops.integrateddynamics.api.evaluate.variable.IValueType;
-import org.cyclops.integrateddynamics.core.helper.L10NValues;
 
 import java.util.List;
 
@@ -25,38 +27,63 @@ public class OperatorAppendixClient extends SectionAppendixClient<OperatorAppend
     protected void drawElement(ScreenInfoBook gui, GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, int page, int mx, int my) {
         OperatorAppendix section = getSectionAppendix();
         IOperator operator = section.getOperator();
+        IModHelpers helpers = IModHelpers.get();
+        Font font = gui.getFont();
 
         int yOffset = 5;
-        gui.drawOuterBorder(guiGraphics, x - 1, y - 1 - yOffset, section.getWidth() + 2, section.getHeight() + 2, 0.5F, 0.5F, 0.5F, 0.4f);
-        gui.drawTextBanner(guiGraphics, x + width / 2, y - 2 - yOffset);
-        gui.drawScaledCenteredString(guiGraphics, IModHelpers.get().getL10NHelpers().localize("operator.integrateddynamics"), x, y - 2 - yOffset, width, 0.9f, gui.getBannerWidth() - 6, IModHelpers.get().getBaseHelpers().RGBAToInt(30, 20, 120, 255));
+        gui.drawAppendixFrame(guiGraphics, x - 1, y - 1 - yOffset, section.getWidth() + 2, section.getHeight() + 2,
+                helpers.getL10NHelpers().localize("operator.integrateddynamics"), x, width, ARGB.color(255, 30, 20, 120));
 
-        // Base information
-        String operatorName = IModHelpers.get().getL10NHelpers().localize(operator.getTranslationKey());
-        gui.drawScaledCenteredString(guiGraphics, IModHelpers.get().getL10NHelpers().localize(operatorName) + " (" + operator.getSymbol() + ")", x, y + 8, width, 1f, gui.getBannerWidth(), ARGB.opaque(0));
+        // Name and symbol
+        String operatorName = helpers.getL10NHelpers().localize(operator.getTranslationKey());
+        gui.drawScaledCenteredString(guiGraphics, operatorName + " (" + operator.getSymbol() + ")", x, y + 9, width, 1f, width - 4, gui.getTitleColor());
 
-        // Input/output types
-        IValueType[] inputTypes = operator.getInputTypes();
-        int offsetY = 14;
-        for(int i = 0; i < inputTypes.length; i++) {
-            guiGraphics.text(gui.getFont(), IModHelpers.get().getL10NHelpers().localize(L10NValues.GUI_INPUT, (i + 1) + ": "
-                    + inputTypes[i].getDisplayColorFormat() + IModHelpers.get().getL10NHelpers().localize(inputTypes[i].getTranslationKey())), x, y + offsetY, ARGB.opaque(0), false);
-            offsetY += 8;
+        // Type signature, such as 'Number, Number -> Number'
+        List<String> inputs = Lists.newArrayList();
+        for (IValueType<?> inputType : operator.getInputTypes()) {
+            inputs.add(inputType.getDisplayColorFormat() + helpers.getL10NHelpers().localize(inputType.getTranslationKey()) + ChatFormatting.RESET);
         }
-        String outputTypeName = IModHelpers.get().getL10NHelpers().localize(operator.getOutputType().getTranslationKey());
-        guiGraphics.text(gui.getFont(), IModHelpers.get().getL10NHelpers().localize(L10NValues.GUI_OUTPUT,
-                operator.getOutputType().getDisplayColorFormat() + outputTypeName), x, y + offsetY, ARGB.opaque(0), false);
+        String output = operator.getOutputType().getDisplayColorFormat() + helpers.getL10NHelpers().localize(operator.getOutputType().getTranslationKey());
+        String arrow = ChatFormatting.DARK_GRAY + " → " + ChatFormatting.RESET;
+        int offsetY = 20;
+        if (section.getSignatureLines() == 1) {
+            drawCentered(gui, guiGraphics, String.join(", ", inputs) + arrow + output, x, y + offsetY, width);
+        } else {
+            drawCentered(gui, guiGraphics, String.join(", ", inputs), x, y + offsetY, width);
+            drawCentered(gui, guiGraphics, arrow.substring(2) + output, x, y + offsetY + 10, width);
+        }
+        offsetY += section.getSignatureLines() * 10 + 2;
 
-        // Global/local names
-        offsetY += 8;
-        gui.drawScaledCenteredString(guiGraphics, IModHelpers.get().getL10NHelpers().localize(L10NValues.GUI_OPERATOR_GLOBALNAME,
-                operator.getGlobalInteractName()), x, y + offsetY + 6, width, 1f, gui.getBannerWidth(), ARGB.opaque(0));
-        offsetY += 8;
+        guiGraphics.fill(x + 4, y + offsetY, x + width - 4, y + offsetY + 1, ARGB.color(70, gui.getTitleColor()));
+        offsetY += 5;
+
+        // Global and local names, as used in expressions
+        drawLabeled(gui, guiGraphics, "info_book.integrateddynamics.operator.global", operator.getGlobalInteractName(), x + 4, y + offsetY, width - 8);
         if (operator.getInputTypes().length > 0) {
-            String scopedTypeName = IModHelpers.get().getL10NHelpers().localize(operator.getInputTypes()[0].getTranslationKey());
-            gui.drawScaledCenteredString(guiGraphics, IModHelpers.get().getL10NHelpers().localize(L10NValues.GUI_OPERATOR_LOCALNAME,
-                    operator.getInputTypes()[0].getDisplayColorFormat() + scopedTypeName + "." + operator.getScopedInteractName()), x, y + offsetY + 6, width, 1f, gui.getBannerWidth(), ARGB.opaque(0));
+            String scopedTypeName = helpers.getL10NHelpers().localize(operator.getInputTypes()[0].getTranslationKey());
+            drawLabeled(gui, guiGraphics, "info_book.integrateddynamics.operator.method",
+                    operator.getInputTypes()[0].getDisplayColorFormat() + scopedTypeName + "." + operator.getScopedInteractName(), x + 4, y + offsetY + 10, width - 8);
         }
+    }
+
+    private static void drawCentered(ScreenInfoBook gui, GuiGraphicsExtractor guiGraphics, String text, int x, int y, int width) {
+        FormattedCharSequence line = gui.remapColors(Component.literal(text).getVisualOrderText());
+        int textWidth = gui.getFont().width(line);
+        if (textWidth > width - 4) {
+            gui.drawScaledCenteredString(guiGraphics, text, x, y, width, 1f, width - 4, gui.getTextColor());
+        } else {
+            guiGraphics.text(gui.getFont(), line, x + (width - textWidth) / 2, y, gui.getTextColor(), false);
+        }
+    }
+
+    private static void drawLabeled(ScreenInfoBook gui, GuiGraphicsExtractor guiGraphics, String labelKey, String value, int x, int y, int width) {
+        String text = ChatFormatting.DARK_GRAY + IModHelpers.get().getL10NHelpers().localize(labelKey) + "  " + ChatFormatting.RESET + value;
+        FormattedCharSequence line = gui.remapColors(Component.literal(text).getVisualOrderText());
+        Font font = gui.getFont();
+        if (font.width(line) > width) {
+            line = gui.remapColors(Component.literal(font.plainSubstrByWidth(text, width - font.width("…")) + "…").getVisualOrderText());
+        }
+        guiGraphics.text(font, line, x, y, gui.getTextColor(), false);
     }
 
     @Override

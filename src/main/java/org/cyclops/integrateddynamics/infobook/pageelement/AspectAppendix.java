@@ -41,12 +41,12 @@ public class AspectAppendix extends SectionAppendix<AspectAppendixClient> {
 
     @Override
     protected int getWidth() {
-        return 100;
+        return 120;
     }
 
     @Override
     protected int getHeight() {
-        return 30 + (aspect.hasProperties() ? 10 * (aspect.getPropertyTypes().size() + 1) : 0);
+        return aspect.hasProperties() ? 52 + 10 * aspect.getPropertyTypes().size() : 38;
     }
 
     @Override

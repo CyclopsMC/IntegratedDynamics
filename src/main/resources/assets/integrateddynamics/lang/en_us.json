@@ -482,6 +482,10 @@
     "aspect.integrateddynamics.error.no_value_interface": "No valid value interface was found.",
     "aspect.integrateddynamics.error.no_value_interface_value": "No valid value interface value was found.",
     "aspect.integrateddynamics.name": "Aspect",
+    "info_book.integrateddynamics.aspect.read": "READ",
+    "info_book.integrateddynamics.aspect.write": "WRITE",
+    "info_book.integrateddynamics.operator.global": "Global",
+    "info_book.integrateddynamics.operator.method": "Method",
 
     "_comment": "# Audio aspects",
     "aspect.integrateddynamics.read.integer.audio.instrument.harp": "Harp Note",

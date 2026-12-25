@@ -30,12 +30,19 @@ public class OperatorAppendix extends SectionAppendix<OperatorAppendixClient> {
 
     @Override
     protected int getWidth() {
-        return 100;
+        return 120;
     }
 
     @Override
     protected int getHeight() {
-        return 46 + (operator.getInputTypes().length) * 8;
+        return 52 + getSignatureLines() * 10;
+    }
+
+    /**
+     * @return The number of lines used for the type signature.
+     */
+    public int getSignatureLines() {
+        return operator.getInputTypes().length <= 1 ? 1 : 2;
     }
 
     @Override
