@@ -1,6 +1,5 @@
 package org.cyclops.integrateddynamics.client.gui.container;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
@@ -69,7 +68,7 @@ public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<Co
 
     @Override
     protected int getPageYOffset() {
-        return 24;
+        return 26;
     }
 
     @Override
@@ -89,7 +88,7 @@ public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<Co
 
     @Override
     protected int getFootnoteOffsetY() {
-        return -31;
+        return -27;
     }
 
     @Override
@@ -105,7 +104,7 @@ public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<Co
 
     @Override
     protected int getOffsetXForPageBase(int page) {
-        return page == 0 ? 20 : 10;
+        return page == 0 ? 18 : 12;
     }
 
     @Override
@@ -133,18 +132,6 @@ public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<Co
     public void drawSectionTitle(GuiGraphics guiGraphics, InfoSection section, int x, int y, int width) {
         drawScaledCenteredString(guiGraphics, section.getLocalizedTitle(), x, y + 8, width, 2f, width, getTitleColor());
         drawHorizontalRule(guiGraphics, x + width / 2, y + 24);
-    }
-
-    @Override
-    public void drawPageFootnote(GuiGraphics guiGraphics, InfoSection section, int x, int y, int width, int page) {
-        String title = ChatFormatting.stripFormatting(section.getLocalizedTitle());
-        String pageNumber = " · " + (page + 1) + " / " + section.getPages();
-        if (getFont().width(title + pageNumber) > width) {
-            title = getFont().plainSubstrByWidth(title, width - getFont().width("…" + pageNumber)) + "…";
-        }
-        // The title of the book itself is already on its cover.
-        String footnote = section.isRoot() ? (page + 1) + " / " + section.getPages() : title + pageNumber;
-        guiGraphics.drawString(getFont(), footnote, x + (width - getFont().width(footnote)) / 2, y, COLOR_SECONDARY, false);
     }
 
     @Override
