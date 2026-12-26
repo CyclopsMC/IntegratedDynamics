@@ -1,11 +1,13 @@
 package org.cyclops.integrateddynamics.client.gui.container;
 
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.cyclops.cyclopscore.helper.IModHelpers;
+import org.cyclops.cyclopscore.infobook.InfoSection;
 import org.cyclops.cyclopscore.infobook.ScreenInfoBook;
 import org.cyclops.integrateddynamics.Reference;
 import org.cyclops.integrateddynamics.RegistryEntries;
@@ -18,28 +20,65 @@ import org.cyclops.integrateddynamics.inventory.container.ContainerOnTheDynamics
  */
 public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<ContainerOnTheDynamicsOfIntegration> {
 
+    private static final int TEXTURE_PAGE_WIDTH = 142;
+    private static final int TEXTURE_PAGE_HEIGHT = 180;
+    private static final int MAX_PAGE_WIDTH = 220;
+    private static final int MAX_HEIGHT = 252;
+    private static final int BINDING_HEIGHT = 12;
+    private static final int MARGIN = 4;
+    private static final int FOOTER_HEIGHT = 34;
+    private static final int COLOR_SECONDARY = 0xFF625032;
+
     public ContainerScreenOnTheDynamicsOfIntegration(ContainerOnTheDynamicsOfIntegration container, Inventory playerInventory, Component title) {
         super(container, playerInventory, title, OnTheDynamicsOfIntegrationBook.getInstance());
     }
 
     @Override
     protected int getGuiWidth() {
-        return 283;
+        return getPageWidth() * 2 - 1;
     }
 
     @Override
     protected int getGuiHeight() {
-        return 180;
+        // The binding in the texture repeats every 12 pixels
+        int available = Math.min(MAX_HEIGHT, this.height - 16) - TEXTURE_PAGE_HEIGHT;
+        return TEXTURE_PAGE_HEIGHT + Math.max(0, available / BINDING_HEIGHT * BINDING_HEIGHT);
     }
 
     @Override
     protected int getPageWidth() {
-        return 142;
+        return Math.clamp(this.width / 2 - MARGIN, TEXTURE_PAGE_WIDTH, MAX_PAGE_WIDTH);
+    }
+
+    @Override
+    protected int getTexturePageWidth() {
+        return TEXTURE_PAGE_WIDTH;
+    }
+
+    @Override
+    protected int getTexturePageHeight() {
+        return TEXTURE_PAGE_HEIGHT;
+    }
+
+    @Override
+    protected int[] getPageTextureInsets() {
+        // The parchment between these edges has no stains, and holds whole repetitions of the binding
+        return new int[]{76, 34, 92, 28};
     }
 
     @Override
     protected int getPageYOffset() {
-        return 9;
+        return 26;
+    }
+
+    @Override
+    protected int getMaxLines(int lineHeight) {
+        return (getGuiHeight() - getPageYOffset() - FOOTER_HEIGHT) / lineHeight;
+    }
+
+    @Override
+    protected int getLinkOffsetY() {
+        return 0;
     }
 
     @Override
@@ -49,7 +88,7 @@ public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<Co
 
     @Override
     protected int getFootnoteOffsetY() {
-        return -8;
+        return -27;
     }
 
     @Override
@@ -59,12 +98,40 @@ public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<Co
 
     @Override
     protected int getPrevNextOffsetX() {
-        return 16;
+        // Keeps the buttons clear of the buttons that JEI places in the corners of the window
+        return -4;
     }
 
     @Override
     protected int getOffsetXForPageBase(int page) {
-        return page == 0 ? 20 : 10;
+        return page == 0 ? 18 : 12;
+    }
+
+    @Override
+    protected boolean hasBreadcrumbs() {
+        return true;
+    }
+
+    @Override
+    protected int getBreadcrumbOffsetY() {
+        return 12;
+    }
+
+    @Override
+    protected int getSecondaryTextColor() {
+        return COLOR_SECONDARY;
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        extractBackgroundSuper(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    public void drawSectionTitle(GuiGraphicsExtractor guiGraphics, InfoSection section, int x, int y, int width) {
+        drawScaledCenteredString(guiGraphics, section.getLocalizedTitle(), x, y + 8, width, 2f, width, getTitleColor());
+        drawHorizontalRule(guiGraphics, x + width / 2, y + 24);
     }
 
     @Override

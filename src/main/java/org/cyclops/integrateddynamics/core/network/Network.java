@@ -102,7 +102,7 @@ public class Network implements INetwork {
         this.baseCluster = pathElements;
         gatherCapabilities();
         onConstruct();
-        deriveNetworkElements(baseCluster);
+        deriveNetworkElements(baseCluster, true);
     }
 
     protected void gatherCapabilities() {
@@ -123,7 +123,11 @@ public class Network implements INetwork {
 
     }
 
-    private void deriveNetworkElements(Cluster pathElements) {
+    /**
+     * @param pathElements The path elements to derive the network elements from.
+     * @param detachUnlinked If positions that do not refer to a network must be removed from the other networks that hold them.
+     */
+    private void deriveNetworkElements(Cluster pathElements, boolean detachUnlinked) {
         if(!killIfEmpty()) {
             for (ISidedPathElement sidedPathElement : pathElements) {
                 Level world = sidedPathElement.getPathElement().getPosition().getLevel(true);
@@ -135,6 +139,8 @@ public class Network implements INetwork {
                     INetwork network = networkCarrier.getNetwork();
                     if (network != null) {
                         network.removePathElement(sidedPathElement.getPathElement(), side, world.getBlockState(pos), world.getBlockEntity(pos));
+                    } else if (detachUnlinked) {
+                        removePathElementFromOtherNetworks(sidedPathElement, world.getBlockState(pos), world.getBlockEntity(pos));
                     }
                     networkCarrier.setNetwork(null);
                     networkCarrier.setNetwork(this);
@@ -146,6 +152,26 @@ public class Network implements INetwork {
                 });
             }
             onNetworkChanged();
+        }
+    }
+
+    /**
+     * Remove the given path element from all other networks that hold it.
+     *
+     * Positions that were loaded again do not refer to their network until they are revalidated.
+     * If this network would take over such a position without this,
+     * the position would stay behind in its previous network as well.
+     *
+     * @param sidedPathElement The path element this network is taking over.
+     * @param blockState The block state at the position of the path element.
+     * @param blockEntity The block entity at the position of the path element.
+     */
+    private void removePathElementFromOtherNetworks(ISidedPathElement sidedPathElement, BlockState blockState, BlockEntity blockEntity) {
+        ISidedPathElement unsidedPathElement = SidedPathElement.of(sidedPathElement.getPathElement(), null);
+        for (INetwork network : NetworkWorldStorage.Access.getInstance(IntegratedDynamics._instance).get().getNetworks()) {
+            if (network != this && network.containsSidedPathElement(unsidedPathElement)) {
+                network.removePathElement(sidedPathElement.getPathElement(), sidedPathElement.getSide(), blockState, blockEntity);
+            }
         }
     }
 
@@ -189,7 +215,8 @@ public class Network implements INetwork {
     public void fromParamsEffective(NetworkParams networkParams) {
         this.baseCluster.fromParams(networkParams.pathElements());
         this.crashed = networkParams.crashed();
-        deriveNetworkElements(baseCluster);
+        // All positions are unlinked when loading, and stored networks do not share positions.
+        deriveNetworkElements(baseCluster, false);
         initialize(true);
     }
 
