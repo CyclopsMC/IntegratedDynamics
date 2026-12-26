@@ -2,6 +2,7 @@ package org.cyclops.integrateddynamics.infobook;
 
 import com.google.common.base.Function;
 import com.google.common.collect.Lists;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.ResourceLocation;
 import org.cyclops.cyclopscore.infobook.IInfoBook;
 import org.cyclops.cyclopscore.infobook.InfoBook;
@@ -105,6 +106,21 @@ public class OnTheDynamicsOfIntegrationBook extends InfoBook {
 
     private OnTheDynamicsOfIntegrationBook() {
         super(IntegratedDynamics._instance, 2, Reference.BOOK_URL);
+    }
+
+    @Override
+    public boolean isFlowLayout() {
+        return true;
+    }
+
+    @Override
+    public ChatFormatting getTermFormatting() {
+        return ChatFormatting.BOLD;
+    }
+
+    @Override
+    public int getLinkColor() {
+        return 0x125482;
     }
 
     public static synchronized OnTheDynamicsOfIntegrationBook getInstance() {

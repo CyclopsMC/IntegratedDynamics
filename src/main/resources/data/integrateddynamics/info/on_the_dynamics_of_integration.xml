@@ -14,12 +14,12 @@
         <section name="info_book.integrateddynamics.tutorials.menrilBasics">
             <paragraph>info_book.integrateddynamics.tutorials.menrilBasics.text1</paragraph>
             <paragraph>info_book.integrateddynamics.tutorials.menrilBasics.text2</paragraph>
-            <paragraph>info_book.integrateddynamics.tutorials.menrilBasics.text3</paragraph>
-            <paragraph>info_book.integrateddynamics.tutorials.menrilBasics.text4</paragraph>
             <appendix type="minecraft:crafting">integrateddynamics:crafting/squeezer</appendix>
             <appendix type="minecraft:crafting">integrateddynamics:crafting/drying_basin</appendix>
+            <paragraph>info_book.integrateddynamics.tutorials.menrilBasics.text3</paragraph>
             <appendix type="integrateddynamics:squeezer">integrateddynamics:squeezer/base/menril_resin_logs</appendix>
             <appendix type="integrateddynamics:drying_basin">integrateddynamics:drying_basin/base/crystalized_menril_block</appendix>
+            <paragraph>info_book.integrateddynamics.tutorials.menrilBasics.text4</paragraph>
             <appendix type="advancement_rewards" id="integrateddynamics:meneglin_basics">
                 <advancements>
                     <advancement id="integrateddynamics:meneglin_basics/meneglin_discovery" />
