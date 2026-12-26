@@ -541,10 +541,12 @@ public abstract class ContainerLogicProgrammerBase extends ScrollingInventoryCon
 
     @Override
     public void clicked(int slotId, int mouseButton, ClickType clickType, Player player) {
+        // Nested elements, such as list entries, own the temporary slots instead of the active element.
+        ILogicProgrammerElement clickElement = this.temporarySlotsElement != null ? this.temporarySlotsElement : this.activeElement;
         // Handle cases where the client may have more (phantom) slots than the server.
-        if (slotId >= this.slots.size() || (this.activeElement != null
+        if (slotId >= this.slots.size() || (clickElement != null
                 && this.slots.size() > slotId && slotId >= 0
-                && this.activeElement.slotClick(slotId, this.getSlot(slotId), mouseButton, clickType, player))) {
+                && clickElement.slotClick(slotId, this.getSlot(slotId), mouseButton, clickType, player))) {
             return;
         }
         super.clicked(slotId, mouseButton, clickType, player);
