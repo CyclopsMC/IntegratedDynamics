@@ -123,9 +123,9 @@ public class ContainerScreenOnTheDynamicsOfIntegration extends ScreenInfoBook<Co
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        extractBackgroundSuper(guiGraphics, mouseX, mouseY, partialTicks);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        extractBackgroundSuper(guiGraphics);
+        super.extractRenderState(guiGraphics);
     }
 
     @Override
