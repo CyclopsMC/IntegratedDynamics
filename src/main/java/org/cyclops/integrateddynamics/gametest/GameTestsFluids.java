@@ -13,8 +13,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.cyclops.cyclopscore.gametest.GameTest;
 import org.cyclops.integrateddynamics.RegistryEntries;
+import org.cyclops.integrateddynamics.core.logicprogrammer.ValueTypeRecipeLPElement;
 
 /**
  * Game tests for fluid block interaction (bucket pickup, block replacement).
@@ -115,6 +118,20 @@ public class GameTestsFluids {
                     result.getItem() == RegistryEntries.ITEM_BUCKET_LIQUID_CHORUS.get(),
                     Component.literal("Bucket pickup returned wrong item: " + result));
         });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testRecipeLPElementFluidBucketWater(GameTestHelper helper) {
+        ItemStack bucket = ValueTypeRecipeLPElement.getFluidBucket(new FluidStack(Fluids.WATER, 250));
+        helper.assertTrue(bucket.getItem() == Items.WATER_BUCKET, Component.literal("Expected a water bucket, got " + bucket));
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testRecipeLPElementFluidBucketModded(GameTestHelper helper) {
+        ItemStack bucket = ValueTypeRecipeLPElement.getFluidBucket(new FluidStack(RegistryEntries.FLUID_MENRIL_RESIN.value(), 1000));
+        helper.assertTrue(bucket.getItem() == RegistryEntries.ITEM_BUCKET_MENRIL_RESIN.get(), Component.literal("Expected a menril resin bucket, got " + bucket));
+        helper.succeed();
     }
 
 }
