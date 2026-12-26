@@ -18,9 +18,17 @@ import org.apache.commons.lang3.function.TriFunction;
 import org.cyclops.integrateddynamics.Reference;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.block.cable.ICableRayTraceHandler;
+import org.cyclops.integrateddynamics.api.evaluate.EvaluationException;
+import org.cyclops.integrateddynamics.api.evaluate.variable.IValue;
+import org.cyclops.integrateddynamics.api.evaluate.variable.IVariable;
 import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.core.block.BlockRayTraceResultComponent;
 import org.cyclops.integrateddynamics.core.block.cable.CableRayTraceHandlers;
+import org.cyclops.integrateddynamics.core.evaluate.operator.Operators;
+import org.cyclops.integrateddynamics.core.evaluate.variable.ValueObjectTypeBlock;
+import org.cyclops.integrateddynamics.core.evaluate.variable.ValueTypeBoolean;
+import org.cyclops.integrateddynamics.core.evaluate.variable.ValueTypes;
+import org.cyclops.integrateddynamics.core.evaluate.variable.Variable;
 import org.cyclops.integrateddynamics.core.helper.PartHelpers;
 import org.cyclops.integrateddynamics.core.part.PartTypes;
 
@@ -123,5 +131,14 @@ public class GameTestsCableRayTraceHandlers {
             helper.assertItemEntityPresent(PartTypes.DISPLAY_PANEL.getItem());
             helper.assertBlockPresent(RegistryEntries.BLOCK_CABLE.value(), POS);
         });
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testCableRayTraceHandlerOpaqueOperator(GameTestHelper helper) throws EvaluationException {
+        registerHandlers();
+        IVariable<?> cable = new Variable<>(ValueTypes.OBJECT_BLOCK, ValueObjectTypeBlock.ValueBlock.of(RegistryEntries.BLOCK_CABLE.value().defaultBlockState()));
+        IValue result = Operators.OBJECT_BLOCK_OPAQUE.evaluate(cable);
+        helper.assertValueEqual(((ValueTypeBoolean.ValueBoolean) result).getRawValue(), false, "isOpaque(cable)");
+        helper.succeed();
     }
 }
