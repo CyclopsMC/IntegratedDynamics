@@ -1,8 +1,23 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.38.2"></a>
+## [26.1.2-1.38.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.38.1...26.1.2-1.38.2) - 2026-12-26 15:08:37
+
+
+### Changed
+* Let unbound monodirectional connectors look for a target only once (#1848)
+  This improves performance of network updates
+* Make info book larger for bigger screens (#1849)
+
+### Fixed
+* Fix network elements still being included in old networks after reload (#1853), Closes #1851
+* Fix positions staying disabled after their filter rejected an extraction (#1843)
+* Fix network diagnostics discarding durations on network changes (#1839)
+* Fix networks keeping positions that were taken over while unloaded, Closes #1851
+
 <a name="26.1.2-1.38.1"></a>
-## [26.1.2-1.38.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.38.0...26.1.2-1.38.1) - 2026-12-24 09:57:57
+## [26.1.2-1.38.1](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.38.0...26.1.2-1.38.1) - 2026-12-24 09:57:57 +0100
 
 
 ### Fixed
