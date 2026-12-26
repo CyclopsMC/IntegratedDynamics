@@ -2208,7 +2208,12 @@ public class GameTestsNetwork {
             assertInSingleNetwork(helper, helper.getLevel(), helper.absolutePos(POS.east()));
             helper.assertValueEqual(networkOld.getCablesCount(), 0, Component.literal("Old network still has cables"));
             helper.assertTrue(networkOld.getElements().isEmpty(), Component.literal("Old network still has elements"));
-            helper.succeed();
+
+            // The emptied network is removed in its next tick
+            helper.runAfterDelay(1, () -> {
+                assertNetworkRemoved(helper, networkOld);
+                helper.succeed();
+            });
         });
     }
 
@@ -2238,9 +2243,11 @@ public class GameTestsNetwork {
         PartHelpers.addPart(levelFar, posFar, Direction.WEST, PartTypes.REDSTONE_WRITER, new ItemStack(PartTypes.REDSTONE_WRITER.getItem()));
 
         Wrapper<BlockEntityMultipartTicking> blockEntityFar = new Wrapper<>();
+        Wrapper<INetwork> networkOld = new Wrapper<>();
         helper.startSequence()
                 .thenIdle(5)
                 .thenExecute(() -> {
+                    networkOld.set(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null));
                     blockEntityFar.set(IModHelpers.get().getBlockEntityHelpers().get(levelFar, posFar, BlockEntityMultipartTicking.class).orElseThrow());
                     helper.assertTrue(blockEntityFar.get().getNetwork() == NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null), Component.literal("Far cable is not connected"));
 
@@ -2260,6 +2267,7 @@ public class GameTestsNetwork {
                     INetwork network = NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
                     helper.assertTrue(NetworkHelpers.getNetworkChecked(levelFar, posFar, null) == network, Component.literal("Far cable is not connected after its chunk was loaded again"));
                     assertInSingleNetwork(helper, levelFar, posFar);
+                    assertNetworkRemoved(helper, networkOld.get());
 
                     // Clean up the far chunk
                     levelFar.setBlock(posFar, Blocks.AIR.defaultBlockState(), 3);
@@ -2289,6 +2297,13 @@ public class GameTestsNetwork {
             helper.assertTrue(network.getElements().contains(element), Component.literal("Part is not in its network"));
             helper.assertTrue(network.isValid(element), Component.literal("Part is not valid in its network"));
         }
+    }
+
+    /**
+     * Assert that the given network is not stored anymore.
+     */
+    protected static void assertNetworkRemoved(GameTestHelper helper, INetwork network) {
+        helper.assertTrue(NetworkWorldStorage.Access.getInstance(IntegratedDynamics._instance).get().getNetworks().stream().noneMatch(other -> other == network), Component.literal("Emptied network was not removed"));
     }
 
     @GameTest(template = TEMPLATE_EMPTY)
