@@ -1,8 +1,15 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.40.5"></a>
+## [1.21.1-1.40.5](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.4...1.21.1-1.40.5) - 2026-12-26 14:44:09
+
+
+### Fixed
+* Bump minimum CyclopsCore version
+
 <a name="1.21.1-1.40.4"></a>
-## [1.21.1-1.40.4](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.3...1.21.1-1.40.4) - 2026-12-26 14:42:28
+## [1.21.1-1.40.4](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.3...1.21.1-1.40.4) - 2026-12-26 14:42:28 +0100
 
 
 ### Changed
