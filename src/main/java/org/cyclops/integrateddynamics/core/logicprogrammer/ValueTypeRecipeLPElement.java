@@ -247,7 +247,6 @@ public class ValueTypeRecipeLPElement extends ValueTypeLPElementBase<ValueTypeRe
     }
 
     public static ItemStack getFluidBucket(FluidStack fluidStack) {
-        // A handler-backed access is needed, as ItemAccess.forStack can not change the item from empty to filled bucket.
         ItemAccess itemAccess = ItemAccess.forHandlerIndexStrict(new ItemStacksResourceHandler(NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.BUCKET))), 0);
         ResourceHandler<FluidResource> fluidHandler = itemAccess.getCapability(Capabilities.Fluid.ITEM);
         try (var tx = Transaction.openRoot()) {
