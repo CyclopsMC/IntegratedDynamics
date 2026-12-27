@@ -114,7 +114,13 @@ jobs:
             `;
             
                         if (fuzzingLogs.length > 0) {
-                          issueBody += `\`\`\`\n${fuzzingLogs.join('\n')}\n\`\`\`\n`;
+                          // GitHub limits issue bodies to 65536 characters, so only keep the last log lines
+                          const maxLogChars = 40000;
+                          let logText = fuzzingLogs.join('\n');
+                          if (logText.length > maxLogChars) {
+                            logText = '[... truncated, see workflow logs for full output ...]\n' + logText.slice(-maxLogChars);
+                          }
+                          issueBody += `\`\`\`\n${logText}\n\`\`\`\n`;
                         } else {
                           issueBody += `No [Fuzzing] log lines found.\n`;
                         }

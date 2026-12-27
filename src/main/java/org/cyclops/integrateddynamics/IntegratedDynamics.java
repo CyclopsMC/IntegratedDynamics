@@ -265,6 +265,7 @@ public class IntegratedDynamics extends ModBaseNeoForge<IntegratedDynamics> {
                 GameTestsGenerator.class,
                 GameTestsIngredientObserver.class,
                 GameTestsIngredientPositionsIndex.class,
+                GameTestsLogicProgrammerList.class,
                 GameTestsMaterializer.class,
                 GameTestsMechanicalDryingBasin.class,
                 GameTestsMechanicalSqueezer.class,
