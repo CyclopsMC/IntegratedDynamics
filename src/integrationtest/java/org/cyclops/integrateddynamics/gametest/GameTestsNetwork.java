@@ -2246,13 +2246,19 @@ public class GameTestsNetwork {
                     // Unload the far chunk
                     levelFar.setChunkForced(chunkFar.x, chunkFar.z, false);
                 })
-                .thenWaitUntil(() -> helper.assertTrue(blockEntityFar.get().isRemoved(), "Far chunk was not unloaded"))
+                .thenWaitUntil(() -> {
+                    driveChunkUnloads(levelFar);
+                    helper.assertTrue(blockEntityFar.get().isRemoved(), "Far chunk was not unloaded");
+                })
                 .thenExecute(() -> {
                     // Change the network while the far chunk is unloaded, which briefly loads that chunk to look for the far cable
                     helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
                     blockEntityFar.set(BlockEntityHelpers.get(levelFar, posFar, BlockEntityMultipartTicking.class).orElseThrow());
                 })
-                .thenWaitUntil(() -> helper.assertTrue(blockEntityFar.get().isRemoved(), "Far chunk was not unloaded again"))
+                .thenWaitUntil(() -> {
+                    driveChunkUnloads(levelFar);
+                    helper.assertTrue(blockEntityFar.get().isRemoved(), "Far chunk was not unloaded again");
+                })
                 .thenExecute(() -> levelFar.setChunkForced(chunkFar.x, chunkFar.z, true))
                 .thenIdle(5)
                 .thenExecute(() -> {
@@ -2266,6 +2272,14 @@ public class GameTestsNetwork {
                     levelFar.setChunkForced(chunkFar.x, chunkFar.z, false);
                 })
                 .thenSucceed();
+    }
+
+    /**
+     * Vanilla only processes queued chunk unloads while the server tick has time left,
+     * so on an overloaded server chunks may never unload within the test timeout.
+     */
+    protected static void driveChunkUnloads(ServerLevel level) {
+        level.getChunkSource().tick(() -> true, false);
     }
 
     /**
