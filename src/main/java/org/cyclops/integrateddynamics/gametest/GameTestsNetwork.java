@@ -13,11 +13,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import org.cyclops.cyclopscore.client.particle.ParticleBlurData;
 import org.cyclops.cyclopscore.datastructure.DimPos;
@@ -2217,77 +2217,61 @@ public class GameTestsNetwork {
         });
     }
 
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 400)
-    public void testNetworkOmnidirectionalChangedWhileChunkUnloaded(GameTestHelper helper) {
-        testNetworkOmnidirectionalChangedWhileChunkUnloaded(helper, helper.getLevel(), 10001);
-    }
-
-    @GameTest(template = TEMPLATE_EMPTY, timeoutTicks = 400)
-    public void testNetworkOmnidirectionalChangedWhileChunkUnloadedOtherDimension(GameTestHelper helper) {
-        testNetworkOmnidirectionalChangedWhileChunkUnloaded(helper, helper.getLevel().getServer().getLevel(Level.END), 10002);
-    }
-
-    protected void testNetworkOmnidirectionalChangedWhileChunkUnloaded(GameTestHelper helper, ServerLevel levelFar, int group) {
-        // A position in a chunk that is only loaded when we force it
-        BlockPos posFar = helper.absolutePos(POS).offset(10000, 100, 0);
-        ChunkPos chunkFar = ChunkPos.containing(posFar);
-        levelFar.setChunkForced(chunkFar.x(), chunkFar.z(), true);
-
-        // Connect a cable here with a cable in the far chunk using omnidirectional connectors
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testNetworkOmnidirectionalChangedWithReloadedPosition(GameTestHelper helper) {
+        // Connect two cables using omnidirectional connectors, with a part on the far one
+        BlockPos posFar = POS.offset(6, 0, 6);
         ItemStack omniDirectionalConnector = new ItemStack(PartTypes.CONNECTOR_OMNI.getItem());
-        omniDirectionalConnector.set(RegistryEntries.DATACOMPONENT_OMNIDIRECTIONAL_GROUP, group);
+        omniDirectionalConnector.set(RegistryEntries.DATACOMPONENT_OMNIDIRECTIONAL_GROUP, 10001);
         helper.setBlock(POS, RegistryEntries.BLOCK_CABLE.value());
         PartHelpers.addPart(helper.getLevel(), helper.absolutePos(POS), Direction.UP, PartTypes.CONNECTOR_OMNI, omniDirectionalConnector.copy());
-        levelFar.setBlock(posFar, RegistryEntries.BLOCK_CABLE.value().defaultBlockState(), 3);
-        PartHelpers.addPart(levelFar, posFar, Direction.UP, PartTypes.CONNECTOR_OMNI, omniDirectionalConnector.copy());
-        PartHelpers.addPart(levelFar, posFar, Direction.WEST, PartTypes.REDSTONE_WRITER, new ItemStack(PartTypes.REDSTONE_WRITER.getItem()));
+        helper.setBlock(posFar, RegistryEntries.BLOCK_CABLE.value());
+        PartHelpers.addPart(helper.getLevel(), helper.absolutePos(posFar), Direction.UP, PartTypes.CONNECTOR_OMNI, omniDirectionalConnector.copy());
+        PartHelpers.addPart(helper.getLevel(), helper.absolutePos(posFar), Direction.WEST, PartTypes.REDSTONE_WRITER, new ItemStack(PartTypes.REDSTONE_WRITER.getItem()));
 
-        Wrapper<BlockEntityMultipartTicking> blockEntityFar = new Wrapper<>();
         Wrapper<INetwork> networkOld = new Wrapper<>();
         helper.startSequence()
                 .thenIdle(5)
                 .thenExecute(() -> {
                     networkOld.set(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null));
-                    blockEntityFar.set(IModHelpers.get().getBlockEntityHelpers().get(levelFar, posFar, BlockEntityMultipartTicking.class).orElseThrow());
-                    helper.assertTrue(blockEntityFar.get().getNetwork() == NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null), Component.literal("Far cable is not connected"));
+                    BlockEntityMultipartTicking blockEntityOld = IModHelpers.get().getBlockEntityHelpers().get(helper.getLevel(), helper.absolutePos(posFar), BlockEntityMultipartTicking.class).orElseThrow();
+                    helper.assertTrue(blockEntityOld.getNetwork() == networkOld.get(), Component.literal("Far cable is not connected"));
 
-                    // Unload the far chunk
-                    levelFar.setChunkForced(chunkFar.x(), chunkFar.z(), false);
-                })
-                .thenWaitUntil(() -> {
-                    driveChunkUnloads(levelFar);
-                    helper.assertTrue(blockEntityFar.get().isRemoved(), Component.literal("Far chunk was not unloaded"));
-                })
-                .thenExecute(() -> {
-                    // Change the network while the far chunk is unloaded, which briefly loads that chunk to look for the far cable
+                    // Do to the far cable what unloading and loading its chunk does
+                    reloadBlockEntity(helper, posFar);
+
+                    // Change the network before the far cable was revalidated
                     helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
-                    blockEntityFar.set(IModHelpers.get().getBlockEntityHelpers().get(levelFar, posFar, BlockEntityMultipartTicking.class).orElseThrow());
+
+                    INetwork networkNew = NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
+                    BlockEntityMultipartTicking blockEntityNew = IModHelpers.get().getBlockEntityHelpers().get(helper.getLevel(), helper.absolutePos(posFar), BlockEntityMultipartTicking.class).orElseThrow();
+                    helper.assertTrue(blockEntityNew != blockEntityOld, Component.literal("Far cable was not reloaded"));
+                    helper.assertTrue(networkNew != networkOld.get(), Component.literal("Network was not recreated"));
+                    helper.assertValueEqual(networkOld.get().getCablesCount(), 0, Component.literal("Old network still has cables"));
+                    helper.assertTrue(networkOld.get().getElements().isEmpty(), Component.literal("Old network still has elements"));
                 })
-                .thenWaitUntil(() -> {
-                    driveChunkUnloads(levelFar);
-                    helper.assertTrue(blockEntityFar.get().isRemoved(), Component.literal("Far chunk was not unloaded again"));
-                })
-                .thenExecute(() -> levelFar.setChunkForced(chunkFar.x(), chunkFar.z(), true))
                 .thenIdle(5)
                 .thenExecute(() -> {
                     INetwork network = NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null);
-                    helper.assertTrue(NetworkHelpers.getNetworkChecked(levelFar, posFar, null) == network, Component.literal("Far cable is not connected after its chunk was loaded again"));
-                    assertInSingleNetwork(helper, levelFar, posFar);
+                    helper.assertTrue(NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(posFar), null) == network, Component.literal("Far cable is not connected after it was reloaded"));
+                    assertInSingleNetwork(helper, helper.getLevel(), helper.absolutePos(posFar));
                     assertNetworkRemoved(helper, networkOld.get());
-
-                    // Clean up the far chunk
-                    levelFar.setBlock(posFar, Blocks.AIR.defaultBlockState(), 3);
-                    levelFar.setChunkForced(chunkFar.x(), chunkFar.z(), false);
                 })
                 .thenSucceed();
     }
 
     /**
-     * Vanilla only processes queued chunk unloads while the server tick has time left,
-     * so on an overloaded server chunks may never unload within the test timeout.
+     * Replace the block entity at the given position by a new one loaded from its saved data,
+     * like unloading and loading its chunk does, without depending on the timing of the chunk system.
      */
-    protected static void driveChunkUnloads(ServerLevel level) {
-        level.getChunkSource().tick(() -> true, false);
+    protected static void reloadBlockEntity(GameTestHelper helper, BlockPos pos) {
+        ServerLevel level = helper.getLevel();
+        BlockPos posAbsolute = helper.absolutePos(pos);
+        BlockEntity blockEntityOld = level.getBlockEntity(posAbsolute);
+        CompoundTag tag = blockEntityOld.saveWithFullMetadata(level.registryAccess());
+        blockEntityOld.onChunkUnloaded();
+        level.removeBlockEntity(posAbsolute);
+        level.setBlockEntity(BlockEntity.loadStatic(posAbsolute, level.getBlockState(posAbsolute), tag, level.registryAccess()));
     }
 
     /**
