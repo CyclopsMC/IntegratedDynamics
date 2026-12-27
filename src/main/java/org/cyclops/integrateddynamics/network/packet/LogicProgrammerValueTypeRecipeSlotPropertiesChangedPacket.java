@@ -61,7 +61,7 @@ public class LogicProgrammerValueTypeRecipeSlotPropertiesChangedPacket extends P
     @Override
     public void actionServer(Level world, ServerPlayer player) {
         if(player.containerMenu instanceof ContainerLogicProgrammerBase) {
-            ILogicProgrammerElement element = ((ContainerLogicProgrammerBase) player.containerMenu).getActiveElement();
+            ILogicProgrammerElement element = ((ContainerLogicProgrammerBase) player.containerMenu).getTemporarySlotsElement();
             if(element instanceof ValueTypeRecipeLPElement) {
                 ItemMatchProperties props = ((ValueTypeRecipeLPElement) element).getInputStacks().get(slot);
                 props.setNbt(nbt);

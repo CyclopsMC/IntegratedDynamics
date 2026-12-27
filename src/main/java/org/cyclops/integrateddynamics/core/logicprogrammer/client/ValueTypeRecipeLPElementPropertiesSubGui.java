@@ -35,5 +35,9 @@ class ValueTypeRecipeLPElementPropertiesSubGui extends ValueTypeRecipeAdapterLPE
     public void saveGuiToState() {
         super.saveGuiToState();
         element.sendSlotPropertiesToServer(slotId, getSlotProperties());
+        // Parent elements, such as lists, sync their value to the server when the container is marked dirty.
+        if ((Object) container.getActiveElement() != element) {
+            container.onDirty();
+        }
     }
 }
