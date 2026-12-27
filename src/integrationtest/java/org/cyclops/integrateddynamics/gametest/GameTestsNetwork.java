@@ -7,6 +7,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -45,6 +46,8 @@ import org.cyclops.integrateddynamics.part.PartTypeConnector;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 
 @GameTestHolder(Reference.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -2244,6 +2247,7 @@ public class GameTestsNetwork {
                     helper.assertTrue(blockEntityFar.get().getNetwork() == NetworkHelpers.getNetworkChecked(helper.getLevel(), helper.absolutePos(POS), null), "Far cable is not connected");
 
                     // Unload the far chunk
+                    awaitChunkWork(helper, levelFar, chunkFar);
                     levelFar.setChunkForced(chunkFar.x, chunkFar.z, false);
                 })
                 .thenWaitUntil(() -> {
@@ -2254,6 +2258,7 @@ public class GameTestsNetwork {
                     // Change the network while the far chunk is unloaded, which briefly loads that chunk to look for the far cable
                     helper.setBlock(POS.east(), RegistryEntries.BLOCK_CABLE.value());
                     blockEntityFar.set(BlockEntityHelpers.get(levelFar, posFar, BlockEntityMultipartTicking.class).orElseThrow());
+                    awaitChunkWork(helper, levelFar, chunkFar);
                 })
                 .thenWaitUntil(() -> {
                     driveChunkUnloads(levelFar);
@@ -2280,6 +2285,24 @@ public class GameTestsNetwork {
      */
     protected static void driveChunkUnloads(ServerLevel level) {
         level.getChunkSource().tick(() -> true, false);
+    }
+
+    /**
+     * Loading a chunk also loads or generates the chunks around it in the background,
+     * and the chunk can only unload once that is done.
+     * Game test servers tick as fast as they can, so on a busy server the test can time out before that.
+     * So we block until it is done, like a synchronous chunk load does.
+     */
+    protected static void awaitChunkWork(GameTestHelper helper, ServerLevel level, ChunkPos pos) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
+        ChunkHolder chunkHolder;
+        while ((chunkHolder = level.getChunkSource().chunkMap.getVisibleChunkIfPresent(pos.toLong())) != null
+                && !chunkHolder.isReadyForSaving() && System.nanoTime() < deadline) {
+            if (!level.getChunkSource().pollTask()) {
+                LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(1));
+            }
+        }
+        helper.assertTrue(chunkHolder == null || chunkHolder.isReadyForSaving(), "Chunk work around the far chunk did not finish");
     }
 
     /**
