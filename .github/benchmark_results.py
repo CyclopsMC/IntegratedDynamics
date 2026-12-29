@@ -87,7 +87,7 @@ def load(pattern):
     Load the results of all runs that match the given glob, and combine them per benchmark,
     into the median of their values, and the range of all their rounds,
     or of their values if they have no rounds.
-    Return None if no run produced results, otherwise the results and the number of runs.
+    Return None if no run produced results.
     """
     runs = [run for run in (load_file(path) for path in sorted(glob.glob(pattern))) if run is not None]
     if not runs:
@@ -112,7 +112,7 @@ def load(pattern):
             entry['min'] = values[0]
             entry['max'] = values[-1]
         combined[name] = entry
-    return combined, len(runs)
+    return combined
 
 
 def threshold(name):
@@ -180,19 +180,14 @@ def table(rows):
 def compare(args):
     rows = []
     notes = []
-    runs = []
     for label, base_pattern, head_pattern in args.suite:
         base, head = load(base_pattern), load(head_pattern)
         if head is None:
             notes.append('The %s benchmarks of the head commit produced no results.' % label)
             continue
-        head, head_runs = head
         if base is None:
             notes.append('The %s benchmarks of the base commit produced no results.' % label)
-            base, base_runs = {}, 0
-        else:
-            base, base_runs = base
-        runs.append('%s: %s of base and %s of head' % (label, plural(base_runs, 'run'), plural(head_runs, 'run')))
+            base = {}
         for name, head_entry in head.items():
             base_entry = base.get(name)
             rows.append((name, base_entry, head_entry, change(base_entry, head_entry) if base_entry else 'new'))
@@ -209,12 +204,16 @@ def compare(args):
         rows = [(name, base, head, relabel.get(status, status)) for name, base, head, status in rows]
         differences = [(name, base, head, relabel[status]) for name, base, head, status in differences]
 
-    lines = [MARKER, '### Performance comparison', '']
-    lines.append('Head `%s` against base `%s`, both measured alternately on the same runner ([workflow run](%s)).'
-                 % (args.head_sha[:7], args.base_sha[:7], args.run_url))
-    if runs:
-        lines.append('Measured %s.' % '; '.join(runs))
-    lines.append('')
+    if not rows:
+        summary = 'no benchmark results to compare.'
+    elif not differences:
+        summary = 'no changes beyond the noise thresholds.'
+    elif args.changed_benchmark_files:
+        summary = '**%s** beyond the noise thresholds.' % plural(len(differences), 'difference')
+    else:
+        summary = '**%d slower, %d faster** beyond the noise thresholds.' % (len(slower), len(faster))
+    lines = [MARKER, '**Performance comparison** of head `%s` against base `%s` ([workflow run](%s)): %s'
+             % (args.head_sha[:7], args.base_sha[:7], args.run_url, summary), '']
     if args.changed_benchmark_files:
         lines.append('> [!WARNING]')
         lines.append('> This pull request changes the benchmarks themselves (%s), so base and head run different '
@@ -225,30 +224,15 @@ def compare(args):
         lines.append('> [!NOTE]')
         lines.append('> ' + note)
         lines.append('')
-    if not rows:
-        lines.append('No benchmark results to compare.')
-        print('\n'.join(lines))
-        return
     if differences:
-        if args.changed_benchmark_files:
-            lines.append('**%s** beyond the noise thresholds:' % plural(len(differences), 'difference'))
-        else:
-            lines.append('**%d slower, %d faster** beyond the noise thresholds:' % (len(slower), len(faster)))
-        lines.append('')
         lines.extend(table(differences))
-    else:
-        lines.append('No changes beyond the noise thresholds.')
-    lines.append('')
-    lines.append('<details><summary>All %d benchmarks</summary>' % len(rows))
-    lines.append('')
-    lines.extend(table(rows))
-    lines.append('')
-    lines.append('</details>')
-    lines.append('')
-    lines.append('<sub>Values are the median over all runs of a commit, with the range of all their rounds below them '
-                 '(game test benchmarks measure several rounds per run, client benchmarks one). '
-                 'A difference is only listed when it exceeds both a factor and an absolute difference per metric, '
-                 'and when the ranges of base and head do not overlap.</sub>')
+        lines.append('')
+    if rows:
+        lines.append('<details><summary>All %d benchmarks</summary>' % len(rows))
+        lines.append('')
+        lines.extend(table(rows))
+        lines.append('')
+        lines.append('</details>')
     print('\n'.join(lines))
 
 

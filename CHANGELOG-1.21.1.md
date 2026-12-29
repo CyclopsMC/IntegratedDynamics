@@ -1,8 +1,16 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.40.6"></a>
+## [1.21.1-1.40.6](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.5...1.21.1-1.40.6) - 2026-12-29 07:36:37
+
+
+### Fixed
+* Fix slot properties of recipes in lists not being editable in LP, Closes #1857 (#1859)
+* Fix isOpaque operator crash on cables with ray trace handlers (#1855)
+
 <a name="1.21.1-1.40.5"></a>
-## [1.21.1-1.40.5](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.4...1.21.1-1.40.5) - 2026-12-26 14:44:09
+## [1.21.1-1.40.5](https://github.com/CyclopsMC/IntegratedDynamics/compare/1.21.1-1.40.4...1.21.1-1.40.5) - 2026-12-26 14:44:09 +0100
 
 
 ### Fixed
