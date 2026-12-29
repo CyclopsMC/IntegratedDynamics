@@ -1,0 +1,7 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.32.1 or higher.
+
+Fixes:
+* Fix slot properties of recipes in lists not being editable in LP, Closes #1857 (#1859)
+* Fix isOpaque operator crash on cables with ray trace handlers (#1855)
+* Fix JEI recipe transfer putting empty buckets in LP fluid slots (#1860), Closes #1858

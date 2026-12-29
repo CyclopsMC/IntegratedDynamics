@@ -1,8 +1,17 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.38.3"></a>
+## [26.1.2-1.38.3](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.38.2...26.1.2-1.38.3) - 2026-12-29 07:39:30
+
+
+### Fixed
+* Fix slot properties of recipes in lists not being editable in LP, Closes #1857 (#1859)
+* Fix isOpaque operator crash on cables with ray trace handlers (#1855)
+* Fix JEI recipe transfer putting empty buckets in LP fluid slots (#1860), Closes #1858
+
 <a name="26.1.2-1.38.2"></a>
-## [26.1.2-1.38.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.38.1...26.1.2-1.38.2) - 2026-12-26 15:08:37
+## [26.1.2-1.38.2](https://github.com/CyclopsMC/IntegratedDynamics/compare/26.1.2-1.38.1...26.1.2-1.38.2) - 2026-12-26 15:08:37 +0100
 
 
 ### Changed
