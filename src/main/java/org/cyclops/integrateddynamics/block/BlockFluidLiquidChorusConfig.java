@@ -5,6 +5,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockConfig;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
 
@@ -24,7 +26,11 @@ public class BlockFluidLiquidChorusConfig extends BlockConfig {
                 "block_liquid_chorus",
                 eConfig -> new BlockFluidLiquidChorus(Block.Properties.of()
                         .noCollission()
-                        .strength(100.0F)),
+                        .strength(100.0F)
+                        .mapColor(MapColor.COLOR_PURPLE)
+                        .replaceable()
+                        .pushReaction(PushReaction.DESTROY)
+                        .liquid()),
                 (eConfig, block) -> new BlockItem(block, new Item.Properties())
         );
     }

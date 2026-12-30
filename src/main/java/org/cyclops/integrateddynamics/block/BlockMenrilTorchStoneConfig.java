@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockConfig;
@@ -33,7 +34,8 @@ public class BlockMenrilTorchStoneConfig extends BlockConfig {
                         .noCollission()
                         .strength(0)
                         .lightLevel((blockState) -> 14)
-                        .sound(SoundType.STONE)) {
+                        .sound(SoundType.STONE)
+                        .pushReaction(PushReaction.DESTROY)) {
                     @Override
                     @OnlyIn(Dist.CLIENT)
                     public void animateTick(BlockState stateIn, Level worldIn, BlockPos pos, RandomSource rand) {
