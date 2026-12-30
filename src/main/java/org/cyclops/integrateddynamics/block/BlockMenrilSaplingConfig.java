@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockConfig;
 import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.Reference;
@@ -39,7 +41,9 @@ public class BlockMenrilSaplingConfig extends BlockConfig {
                         .noCollission()
                         .randomTicks()
                         .strength(0)
-                        .sound(SoundType.GRASS)),
+                        .sound(SoundType.GRASS)
+                        .mapColor(MapColor.PLANT)
+                        .pushReaction(PushReaction.DESTROY)),
                 getDefaultItemConstructor(IntegratedDynamics._instance)
         );
     }
