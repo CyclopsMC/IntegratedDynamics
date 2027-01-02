@@ -15,6 +15,8 @@ import org.cyclops.integrateddynamics.Reference;
 import org.cyclops.integrateddynamics.core.persist.world.LabelsWorldStorage;
 import org.cyclops.integrateddynamics.inventory.container.ContainerLabeller;
 
+import javax.annotation.Nullable;
+
 /**
  * Packet for notifying onLabelPacket changes.
  * @author rubensworks
@@ -28,16 +30,24 @@ public class ActionLabelPacket extends PacketCodec {
     @CodecField
     private int variableId;
     @CodecField
-    private String label; // If null, this action is assumed to be a removal.
+    private String label;
+    @CodecField
+    private boolean remove;
 
     public ActionLabelPacket() {
         super(TYPE);
     }
 
-    public ActionLabelPacket(int variableId, String label) {
+    /**
+     * @param variableId The variable id.
+     * @param label The label, or null to remove the label.
+     */
+    public ActionLabelPacket(int variableId, @Nullable String label) {
         super(TYPE);
         this.variableId = variableId;
-        this.label = label;
+        // A null string can not be encoded, so removals are marked separately
+        this.label = label == null ? "" : label;
+        this.remove = label == null;
     }
 
     @Override
@@ -48,7 +58,7 @@ public class ActionLabelPacket extends PacketCodec {
     @Override
     @OnlyIn(Dist.CLIENT)
     public void actionClient(Level world, Player player) {
-        if(label == null) {
+        if(remove) {
             LabelsWorldStorage.getInstance(IntegratedDynamics._instance).removeUnsafe(variableId);
         } else {
             LabelsWorldStorage.getInstance(IntegratedDynamics._instance).putUnsafe(variableId, label);
@@ -61,10 +71,10 @@ public class ActionLabelPacket extends PacketCodec {
         if (!(player.containerMenu instanceof ContainerLabeller containerLabeller) || !containerLabeller.hasVariable(variableId)) {
             return;
         }
-        if (label != null && label.length() > LabelsWorldStorage.MAX_LABEL_LENGTH) {
+        if (label.length() > LabelsWorldStorage.MAX_LABEL_LENGTH) {
             return;
         }
-        if(label == null) {
+        if(remove) {
             LabelsWorldStorage.getInstance(IntegratedDynamics._instance).remove(variableId);
         } else {
             LabelsWorldStorage.getInstance(IntegratedDynamics._instance).put(variableId, label);

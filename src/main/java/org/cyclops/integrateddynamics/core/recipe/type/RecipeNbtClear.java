@@ -9,7 +9,12 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
+import org.cyclops.cyclopscore.helper.MinecraftHelpers;
+import org.cyclops.integrateddynamics.IntegratedDynamics;
 import org.cyclops.integrateddynamics.RegistryEntries;
+import org.cyclops.integrateddynamics.api.evaluate.variable.ValueDeseralizationContext;
+import org.cyclops.integrateddynamics.core.persist.world.LabelsWorldStorage;
+import org.cyclops.integrateddynamics.item.ItemVariable;
 
 import java.lang.ref.WeakReference;
 
@@ -106,7 +111,28 @@ public class RecipeNbtClear extends CustomRecipe {
 
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput inv) {
+        if (!MinecraftHelpers.isClientSideThread()) {
+            for (int j = 0; j < inv.size(); j++) {
+                removeVariableLabel(inv.getItem(j));
+            }
+        }
         return NonNullList.withSize(inv.size(), ItemStack.EMPTY);
+    }
+
+    /**
+     * Remove the label of a variable card that is being cleared, as its variable no longer exists afterwards.
+     * Otherwise, the label stays in use, and becomes ambiguous once another card gets the same label. (#1872)
+     * @param itemStack An item stack that is being cleared.
+     */
+    protected void removeVariableLabel(ItemStack itemStack) {
+        // The other cards in a stack refer to the same variable, so they keep it in use
+        if (itemStack.getCount() == 1 && itemStack.getItem() instanceof ItemVariable itemVariable) {
+            int variableId = itemVariable.getVariableFacade(ValueDeseralizationContext.ofAllEnabled(), itemStack).getId();
+            LabelsWorldStorage labels = LabelsWorldStorage.getInstance(IntegratedDynamics._instance);
+            if (labels.getLabel(variableId) != null) {
+                labels.remove(variableId);
+            }
+        }
     }
 
     @Override
